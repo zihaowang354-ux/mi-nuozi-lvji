@@ -378,6 +378,58 @@ p{text-wrap:pretty}
 h2.big{font-size:clamp(26px,7vw,32px)}
 .chip,.btn,.smallbtn{word-break:keep-all}
 
+/* v22 全站流光玻璃 + 天气条重设 */
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:
+ radial-gradient(560px 380px at 12% 0%,color-mix(in srgb,var(--accent,#f59e0b) 34%,transparent),transparent 65%),
+ radial-gradient(520px 420px at 92% 18%,rgba(56,182,227,.30),transparent 65%),
+ radial-gradient(620px 460px at 50% 105%,rgba(236,72,153,.26),transparent 65%),
+ linear-gradient(180deg,var(--bg),var(--bg));
+ animation:glassDrift 16s ease-in-out infinite alternate}
+@keyframes glassDrift{from{transform:translate3d(-1.5%,0,0) scale(1)}to{transform:translate3d(1.5%,1.5%,0) scale(1.04)}}
+.card,.pinkcard,.nextrow,.transrow,.nearcard,.itemcard,.alert{
+ background:color-mix(in srgb,var(--card) 74%,transparent);
+ backdrop-filter:blur(14px) saturate(165%);-webkit-backdrop-filter:blur(14px) saturate(165%);
+ border:1px solid rgba(255,255,255,.55);
+ box-shadow:0 12px 34px rgba(150,90,20,.13),inset 0 1px 0 rgba(255,255,255,.65)}
+.pinkcard{background:color-mix(in srgb,var(--pink) 72%,transparent)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.36),transparent 40%);pointer-events:none}
+.chip,.smallbtn{background:color-mix(in srgb,var(--card) 72%,transparent);backdrop-filter:blur(10px) saturate(160%);-webkit-backdrop-filter:blur(10px) saturate(160%);border:1px solid rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.chip.on,.smallbtn.solid{background:linear-gradient(120deg,color-mix(in srgb,var(--accent,#f59e0b) 88%,#fff),var(--accent,#f59e0b));color:#fff}
+.inp{background:color-mix(in srgb,var(--card) 68%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.inp:focus{border-color:var(--accent,#f59e0b);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#f59e0b) 25%,transparent)}
+.guide{position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.65);box-shadow:0 12px 30px rgba(150,90,20,.14),inset 0 1px 0 rgba(255,255,255,.7)}
+.guide::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-45%;width:36%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.5),transparent);transform:skewX(-18deg);transition:left .7s ease;pointer-events:none}
+.guide:active::after{left:115%}
+.plus{background:linear-gradient(135deg,#fbbf24,var(--accent,#f59e0b) 60%,#ec4899);box-shadow:0 10px 26px color-mix(in srgb,var(--accent,#f59e0b) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.65)}
+.toast{background:color-mix(in srgb,var(--ink) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.35)}
+header{background:linear-gradient(180deg,color-mix(in srgb,var(--accent,#f59e0b) 22%,transparent),transparent)}
+.alert.warn{background:color-mix(in srgb,var(--yel) 78%,transparent)}
+.alert.ok{background:color-mix(in srgb,#dff5e6 80%,transparent)}
+/* 天气条：紧凑一条，日子小玻璃格，预警小标签 */
+.wxcard{padding:14px 16px!important;background:linear-gradient(125deg,rgba(56,182,227,.30),rgba(255,255,255,.38) 55%,rgba(236,72,153,.20))!important;overflow:hidden}
+.wxcard::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-35%;width:32%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);animation:glassFlow 6s ease-in-out infinite;pointer-events:none}
+.wx-head{display:flex;align-items:center;gap:8px}
+.wx-temp{flex:none;font-weight:900;color:#0b7ea8;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:3px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
+.wx-days{display:flex;gap:7px;margin:11px 0 2px}
+.wx-day{flex:1;min-width:0;text-align:center;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.65);border-radius:15px;padding:8px 2px 7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.75)}
+.wx-day .ic{font-size:20px;line-height:1.25}
+.wx-day .hi{font-weight:900}
+.wx-day .lo{color:#0b7ea8;font-weight:700}
+.wx-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.wx-tag{font-size:12.5px;font-weight:700;line-height:1.35;background:rgba(255,237,184,.78);color:#7a5b00;border:1px solid rgba(255,255,255,.65);border-radius:999px;padding:5px 11px}
+.wx-tag.ok{background:rgba(223,245,230,.85);color:#137a4f}
+.wx-foot{display:flex;align-items:center;gap:8px;margin-top:10px}
+@media(prefers-color-scheme:dark){
+ .card,.pinkcard,.nextrow,.transrow,.nearcard,.itemcard,.alert{border-color:rgba(255,255,255,.14);box-shadow:0 12px 34px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.1)}
+ .card::after{background:linear-gradient(115deg,rgba(255,255,255,.1),transparent 40%)}
+ .chip,.smallbtn,.inp{border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+ .wx-day{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16)}
+ .wx-temp{background:rgba(255,255,255,.12);color:#7dd3fc}
+ .wx-tag{background:rgba(61,53,23,.85);color:#f2d06b}
+ .wx-tag.ok{background:rgba(23,58,42,.85);color:#7fe0b2}
+}
+@media(prefers-reduced-motion:reduce){body::before,.wxcard::after{animation:none}}
+
 </style>
 </head>
 <body>
@@ -628,7 +680,7 @@ function render(){
  document.body.dataset.section=ui.tab==="travel"?ui.travel:ui.tab;
  var nav=[["home","🏠","首页"],["travel","🧭","旅行"],["find","✨","发现"],["mine","👥","我的"]];
  var h='<header><div class="wrap"><div class="hrow"><div class="logo"><img src="'+DOLL1+'" alt="咪和诺子公仔"></div>'
- +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v21</p></div>'
+ +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v22</p></div>'
  +'<nav class="topnav" aria-label="主导航">'+nav.map(function(n){return '<button data-act="tab" data-v="'+n[0]+'" class="'+(ui.tab===n[0]?"on":"")+'">'+n[2]+'</button>'}).join("")+'</nav>'
  +(t?'<button class="smallbtn" data-act="members">👥 '+members(t).length+'人</button>':"")
  +'</div>';
@@ -698,12 +750,11 @@ function loadWxReminder(t,g,key){
   var hi=Math.max.apply(null,idx.map(function(i){return d.temperature_2m_max[i]}));
   var cloth=hi>=30?"短袖短裤+防晒":hi>=24?"夏装+薄外套":hi>=18?"长袖+薄外套":hi>=12?"卫衣+防风外套":hi>=5?"厚外套/薄羽绒":"羽绒服全副武装";
   var title=(left==null?"天气提醒":left>0?"出发天气提醒 · 还有 "+left+" 天":left===0?"今天出发 · 天气提醒":"今日天气提醒");
-  var html='<div class="row"><b class="grow">🌦️ '+title+' · '+esc(g.city)+'</b><span style="color:#159fd6;font-weight:900">'+Math.round(lo)+'~'+Math.round(hi)+'℃</span></div>'
+  var html='<div class="wx-head"><b class="grow trunc">🌦️ '+title+' · '+esc(g.city)+'</b><span class="wx-temp">'+Math.round(lo)+'~'+Math.round(hi)+'℃</span></div>'
    +(note?'<p class="xs mut" style="margin:6px 0 0">'+esc(note)+'</p>':"")
-   +'<div class="wxrow" style="grid-template-columns:repeat('+idx.length+',1fr)">'+idx.map(function(i){return '<div class="wx"><div class="xs mut">'+d.time[i].slice(5).replace("-",".")+'</div><div style="font-size:22px">'+wxIcon(d.weather_code[i])+'</div><div class="xs b">'+wxName(d.weather_code[i])+'</div><b>'+Math.round(d.temperature_2m_max[i])+'°</b><div class="xs" style="color:#159fd6">'+Math.round(d.temperature_2m_min[i])+'°</div>'+(((d.precipitation_probability_max||[])[i]||0)>=30?'<div class="xs" style="color:#159fd6">💧'+Math.round(d.precipitation_probability_max[i])+'%</div>':"")+'</div>'}).join("")+'</div>'
-   +(alerts.length?alerts.map(function(a){return '<div class="alert warn" style="margin-bottom:8px">'+esc(a)+'</div>'}).join(""):'<div class="alert ok" style="margin-bottom:8px">✅ 出发这几天天气不错，按计划走就行</div>')
-   +'<div class="row" style="flex-wrap:wrap"><span class="sm sub grow">👕 穿衣建议：'+cloth+'</span><button class="smallbtn" data-act="go" data-v="pack">去行李表检查</button></div>'
-   +'<div class="xs mut" style="margin-top:6px">Open-Meteo 实时预报 · 每天打开自动更新</div>';
+   +'<div class="wx-days">'+idx.map(function(i){return '<div class="wx-day"><div class="xs mut">'+d.time[i].slice(5).replace("-",".")+'</div><div class="ic">'+wxIcon(d.weather_code[i])+'</div><div class="xs b">'+wxName(d.weather_code[i])+'</div><div class="sm"><span class="hi">'+Math.round(d.temperature_2m_max[i])+'°</span> <span class="lo">'+Math.round(d.temperature_2m_min[i])+'°</span></div>'+(((d.precipitation_probability_max||[])[i]||0)>=30?'<div class="xs" style="color:#0b7ea8">💧'+Math.round(d.precipitation_probability_max[i])+'%</div>':"")+'</div>'}).join("")+'</div>'
+   +'<div class="wx-tags">'+(alerts.length?alerts.map(function(a){return '<span class="wx-tag">'+esc(a)+'</span>'}).join(""):'<span class="wx-tag ok">✅ 这几天天气不错，按计划走</span>')+'</div>'
+   +'<div class="wx-foot"><span class="sm sub grow">👕 '+cloth+'</span><button class="smallbtn" data-act="go" data-v="pack">查行李 ›</button></div>';
   WX_CACHE[key]={html:html};
   var box=document.getElementById("wx-remind");if(box)box.innerHTML=html;
  }).catch(function(){
@@ -1748,7 +1799,7 @@ function walkFinish(){
 render();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=21",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=22",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
