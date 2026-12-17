@@ -1135,6 +1135,10 @@ body:has(.generate-bar) main{padding-bottom:calc(292px + env(safe-area-inset-bot
 /* v45 选地点放加安排上面；展开后加安排仍在选地点列表之后 */
 .places-above-add{scroll-margin-top:76px;margin:0 0 12px}.places-open{margin-top:4px;min-height:54px;font-size:16px}
 
+/* v46 城市横滑不瞬移：保留横向位置，滑动不误触 */
+#city-chips{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-behavior:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+#city-chips::-webkit-scrollbar{display:none}
+
 </style>
 </head>
 <body>
@@ -1385,14 +1389,22 @@ function discoverEntry(){
 }
 function render(){
  var t=trip(),app=document.getElementById("app");
+ var _pageKey=ui.tab+'/'+ui.travel,_samePage=window._lastPage===_pageKey,_hScroll={};
+ if(_samePage&&app){app.querySelectorAll("#city-chips,.tripchips,.daychips,.tabs").forEach(function(el,i){var key=el.id||(el.className+"|"+i);_hScroll[key]=el.scrollLeft})}
+ function restoreHScroll(){
+  if(!_samePage||!app)return;
+  app.querySelectorAll("#city-chips,.tripchips,.daychips,.tabs").forEach(function(el,i){var key=el.id||(el.className+"|"+i);if(_hScroll[key]!=null)el.scrollLeft=_hScroll[key]});
+  var city=document.getElementById("city-chips"),on=city&&city.querySelector(".chip.on");
+  if(city&&on&&!_hScroll["city-chips"]){var left=on.offsetLeft,right=left+on.offsetWidth;if(left<city.scrollLeft||right>city.scrollLeft+city.clientWidth)city.scrollLeft=Math.max(0,left-(city.clientWidth-on.offsetWidth)/2)}
+ }
  document.body.dataset.section=ui.tab==="travel"?ui.travel:ui.tab;
  var nav=[["home","🏠","首页"],["travel","🧭","旅行"],["find","✨","发现"],["mine","👥","我的"]];
  var h='';
  if(S.trips.length>1){
    h+='<div class="wrap"><div class="tripchips" style="margin-top:calc(10px + env(safe-area-inset-top,0px))">'+S.trips.map(function(x){return '<button class="chip '+(t&&t.id===x.id?"on":"")+'" data-act="sel-trip" data-id="'+x.id+'">'+esc(x.title)+'</button>'}).join("")
-  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v45</span></div></div>';
+  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v46</span></div></div>';
  }
- var _pk=ui.tab+'/'+ui.travel;var _anim=_pk!==window._lastPage;window._lastPage=_pk;h+='<main class="wrap'+(_anim?' page-in':'')+'">';
+ var _pk=_pageKey;var _anim=!_samePage;window._lastPage=_pk;h+='<main class="wrap'+(_anim?' page-in':'')+'">';
  if(ui.tab==="home")h+=viewHome(t);
  else if(ui.tab==="find")h+=viewFind(t);
  else if(!t&&ui.tab==="travel")h+=viewTravel(null);
@@ -1407,7 +1419,7 @@ function render(){
  +'<button data-act="tab" data-v="find" '+(ui.tab==="find"?'aria-current="page" ':"")+'class="'+(ui.tab==="find"?"on":"")+'"><span class="ic">✨</span>发现</button>'
  +'<button data-act="tab" data-v="mine" '+(ui.tab==="mine"?'aria-current="page" ':"")+'class="'+(ui.tab==="mine"?"on":"")+'"><span class="ic">👥</span>我的</button>'
  +'</div></nav>';
- app.innerHTML=h;noAutofill(app);
+ app.innerHTML=h;noAutofill(app);restoreHScroll();
  if(ui.tab==="travel"&&ui.travel==="walk")drawWalkMap();
  if(t&&window.autoGeoTrip)setTimeout(function(){autoGeoTrip(t)},600);
 }
@@ -2401,6 +2413,12 @@ function discardWalk(){
  render();toast("这次记录删掉了");
 }
 function scrollPlaces(){setTimeout(function(){var el=document.getElementById("places-above-add");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},60)}
+/* 横滑城市时手指滑动不误触城市按钮，避免滑到一半瞬移切换 */
+(function(){var sx=0,sy=0,moved=false;
+ document.addEventListener("pointerdown",function(e){if(e.target.closest&&e.target.closest("#city-chips")){sx=e.clientX;sy=e.clientY;moved=false}},true);
+ document.addEventListener("pointermove",function(e){if(Math.abs(e.clientX-sx)>10&&Math.abs(e.clientX-sx)>Math.abs(e.clientY-sy))moved=true},true);
+ document.addEventListener("click",function(e){if(moved&&e.target.closest&&e.target.closest("#city-chips")){e.preventDefault();e.stopPropagation();moved=false}},true);
+})();
 document.addEventListener("click",function(e){
  var el=e.target.closest("[data-act]");if(!el)return;
  var act=el.dataset.act,id=el.dataset.id,v=el.dataset.v,t=trip();
@@ -2584,7 +2602,7 @@ document.addEventListener("input",function(e){
  }
  if(e.target.id==="guide-q"){ui.guideQ=e.target.value;
   var grid=document.getElementById("guide-grid");if(grid)grid.innerHTML=guideListHTML();
-  var chips=document.getElementById("city-chips");if(chips)chips.innerHTML=cityChipsHTML();
+  var chips=document.getElementById("city-chips");if(chips){var _sl=chips.scrollLeft;chips.innerHTML=cityChipsHTML();chips.scrollLeft=_sl}
  }
  if(e.target.classList&&e.target.classList.contains("calc-inp")){
   ui.calc=ui.calc||{days:3,people:2,transport:800,hotel:350,food:180,ticket:120,other:300};
@@ -2652,7 +2670,7 @@ function walkFinish(){
 render();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=45",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=46",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
