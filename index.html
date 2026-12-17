@@ -1450,8 +1450,8 @@ render();
      var b=Array.isArray((baseData||{})[k])?baseData[k]:[];
      var l=Array.isArray((localData||{})[k])?localData[k]:[];
      var r=Array.isArray((remoteData||{})[k])?remoteData[k]:[];
-     var bMap={},lMap={},result=[],pos={};
-     b.forEach(function(x){bMap[keyOf(x)]=JSON.stringify(x)});
+     var bMap={},bObj={},lMap={},result=[],pos={};
+     b.forEach(function(x){bMap[keyOf(x)]=JSON.stringify(x);bObj[keyOf(x)]=x});
      l.forEach(function(x){lMap[keyOf(x)]=x});
      r.forEach(function(x){
        var key=keyOf(x);
@@ -1460,8 +1460,13 @@ render();
      });
      l.forEach(function(x){
        var key=keyOf(x),sx=JSON.stringify(x);
-       if(bMap[key]==null||bMap[key]!==sx){ /* local addition/change wins for same record */
-         if(pos[key]!=null)result[pos[key]]=clone(x);
+       if(bMap[key]==null||bMap[key]!==sx){ /* local addition/change */
+         if(pos[key]!=null&&bObj[key]){ /* field-level merge: both sides editing different fields (e.g. noteA vs noteB) keep both */
+           var merged=clone(result[pos[key]]);
+           Object.keys(x).forEach(function(f){if(JSON.stringify(x[f])!==JSON.stringify(bObj[key][f]))merged[f]=clone(x[f])});
+           result[pos[key]]=merged;
+         }
+         else if(pos[key]!=null)result[pos[key]]=clone(x);
          else{pos[key]=result.length;result.push(clone(x))}
        }
      });
