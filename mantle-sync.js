@@ -3,7 +3,7 @@
  var qs=new URLSearchParams(location.search);
  var code=(qs.get('code')||'').toLowerCase().replace(/[^a-z0-9]/g,'');
  if(code.length<6){var a="abcdefghjkmnpqrstuvwxyz23456789";code="";for(var i=0;i<12;i++)code+=a[Math.floor(Math.random()*a.length)];qs.set('code',code);history.replaceState(null,'',location.pathname+'?'+qs.toString());}
- var NS='lvji-'+code, BASE='https://mantledb.sh/v2/'+NS+'/';
+ var BASE='https://mi-nuozi-lvji.vercel.app/api/trip?code='+code;
  var ready=false,lastHash='',remoteHash='',base=null,initial=null,saveTimer=null,saving=false,queued=false,polling=false,loading=false,dirtySince=0,LS='lvji-backup-'+code;
  var bar=document.createElement('div');
  bar.id='cloud-bar';bar.style.cssText='position:fixed;right:10px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9999;background:#fff8ec;border:1px solid #f2c063;color:#7a4a00;border-radius:999px;padding:6px 8px;font:12px system-ui;box-shadow:0 4px 16px rgba(0,0,0,.15);display:flex;gap:6px;align-items:center;max-width:calc(100vw - 20px);flex-wrap:nowrap;box-sizing:border-box';
@@ -42,13 +42,24 @@
    }
    return new TextDecoder().decode(unb64(p.slice(4)));
  }
- function api(path,method,body){
-   var opt={method:method||'GET',cache:'no-store'};
-   if(body){opt.headers={'Content-Type':'application/json'};opt.body=JSON.stringify(body)}
-   return fetch(BASE+path,opt).then(function(r){
-     if(r.status===404)return null;
-     if(!r.ok)throw new Error('http '+r.status);
-     return r.json();
+ function api(method,body){
+   function once(){
+     var ctl=(typeof AbortController!=='undefined')?new AbortController():null;
+     var timer=ctl?setTimeout(function(){ctl.abort()},9000):null;
+     var opt={method:method||'GET',cache:'no-store'};
+     if(ctl)opt.signal=ctl.signal;
+     if(body){opt.headers={'Content-Type':'application/json'};opt.body=JSON.stringify(body)}
+     return fetch(BASE,opt).then(function(r){
+       if(timer)clearTimeout(timer);
+       if(r.status===404)return null;
+       if(r.status===409)return r.json().then(function(j){var e=new Error('conflict');e.conflict=j;throw e});
+       if(!r.ok)throw new Error('http '+r.status);
+       return r.json();
+     },function(e){if(timer)clearTimeout(timer);throw e});
+   }
+   return once().catch(function(e){
+     if(e&&e.conflict)throw e;
+     return new Promise(function(rs){setTimeout(rs,1200)}).then(once);
    });
  }
  function setState(data){
@@ -86,21 +97,19 @@
    });
    return out;
  }
- async function loadRemote(meta){
-   meta=meta||await api('meta');
-   if(!meta||!meta.chunks)return null;
-   var prefix=meta.rev?('r'+meta.rev+'c'):'c',parts=[];
-   for(var i=0;i<meta.chunks;i++){var c=await api(prefix+i);if(!c||typeof c.d!=='string')throw new Error('chunk missing');parts.push(c.d)}
-   var data=JSON.parse(await unpack(parts.join('')));
+ async function loadRemote(){
+   var rec=await api('GET');
+   if(!rec||typeof rec.payload!=='string')return null;
+   var data=JSON.parse(await unpack(rec.payload));
    if(!data||typeof data!=='object')throw new Error('bad data');
-   return {meta:meta,data:data};
+   return {meta:{hash:rec.hash,updated:rec.updated},data:data};
  }
  function markSynced(meta,snapStr){
    if(snapStr){base=JSON.parse(snapStr);lastHash=hash(snapStr)}else{base=clone(S);lastHash=stateHash()}
    remoteHash=(meta&&meta.hash)||lastHash;dirtySince=0;clearBackup(lastHash);
  }
  async function reconcileRemote(meta){
-   var remote=await loadRemote(meta);
+   var remote=await loadRemote();
    if(!remote)return false;
    var local=clone(S),clean=stateHash()===lastHash;
    var merged=clean?remote.data:merge3(base||initial||{},local,remote.data);
@@ -115,28 +124,20 @@
    if(stateHash()===lastHash)return;
    saving=true;status('☁️ 保存中…');
    try{
-     var meta=await api('meta');
-     if(meta&&meta.hash&&meta.hash!==remoteHash){
-       await reconcileRemote(meta);
-       saving=false;
-       if(stateHash()!==lastHash)schedule();
-       return;
-     }
      var str=JSON.stringify(S),h=hash(str);
      if(h===lastHash){saving=false;return}
      var payload=await pack(str);
-     if(payload.length>950000){status('☁️ 照片太多存不下，先导出备份');saving=false;return}
-     var chunks=[];for(var i=0;i<payload.length;i+=40000)chunks.push(payload.slice(i,i+40000));
-     var rev=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-     for(var j=0;j<chunks.length;j++)await api('r'+rev+'c'+j,'POST',{d:chunks[j]});
-     var now=Date.now();
-     await api('meta','POST',{updated:now,chunks:chunks.length,hash:h,rev:rev});
+     if(payload.length>2400000){status('☁️ 照片太多存不下，先导出备份');saving=false;return}
+     await api('POST',{hash:h,payload:payload,baseHash:remoteHash||''});
      markSynced({hash:h},str);status('☁️ 已自动保存 · '+S.trips.length+'个计划');if(stateHash()!==h)schedule(200);
-   }catch(e){status('☁️ 保存失败，稍后自动重试');setTimeout(schedule,8000)}
+   }catch(e){
+     if(e&&e.conflict){saving=false;try{await reconcileRemote()}catch(_){}if(stateHash()!==lastHash)schedule();return}
+     status('☁️ 保存失败，自动重试中');setTimeout(schedule,5000);
+   }
    saving=false;
    if(queued){queued=false;schedule()}
  }
- function schedule(delay){if(!ready)return;backup();var now=Date.now();if(!dirtySince)dirtySince=now;var wait=Math.min(delay==null?700:delay,Math.max(0,2000-(now-dirtySince)));clearTimeout(saveTimer);saveTimer=setTimeout(save,wait)}
+ function schedule(delay){if(!ready)return;backup();var now=Date.now();if(!dirtySince)dirtySince=now;var wait=Math.min(delay==null?1000:delay,Math.max(0,3500-(now-dirtySince)));clearTimeout(saveTimer);saveTimer=setTimeout(save,wait)}
  var origRender=render;
  render=function(){origRender();schedule()};
  initial=clone(S);base=clone(S);lastHash=stateHash();
@@ -164,17 +165,18 @@
  async function poll(){
    if(!ready||saving||polling)return;polling=true;
    try{
-     var meta=await api('meta');
-     if(meta&&meta.hash&&meta.hash!==remoteHash){
-       await reconcileRemote(meta);
+     var rec=await api('GET');
+     if(rec&&rec.hash&&rec.hash!==remoteHash){
+       await reconcileRemote();
      }else if(stateHash()!==lastHash&&Date.now()-dirtySince>700){
        save();
      }
    }catch(e){}
    polling=false;
  }
+ function pollLoop(){setTimeout(function(){poll().then(pollLoop,pollLoop)},document.hidden?15000:3000)}
  initialLoad();
- setInterval(poll,2000);
+ pollLoop();
  document.addEventListener('input',function(){backup();schedule(700)});
  document.addEventListener('change',function(){backup();schedule(300)});
  document.addEventListener('focusout',function(){backup();schedule(150);setTimeout(poll,400)});
