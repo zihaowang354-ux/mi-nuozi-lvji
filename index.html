@@ -1169,7 +1169,7 @@ function pinkCard(i,t,prev){
  var k=KINDS[i.kind]||KINDS.other,d=prev?itemDist(prev,i):null;
  var h="";
  if(prev)h+='<div class="distrow"><button class="distbtn" data-act="transport" data-from="'+prev.id+'" data-to="'+i.id+'">🔗 直线距离 <b>'+fmtDist(d)+'</b> ⌄</button><a class="navlink" href="'+navUrl(i,t,"car")+'" target="_blank" rel="noopener">导航 ›</a></div>';
- h+='<div class="pinkcard"><div class="row"><span class="xs mut grow">'+kindLabel(i.kind)+'</span><button class="plusmini" data-act="item-edit" data-id="'+i.id+'" aria-label="编辑">+</button></div>'
+ h+='<div class="pinkcard"><div class="row"><span class="xs mut grow">'+kindLabel(i.kind)+'</span><button class="plusmini" data-act="item-edit" data-id="'+i.id+'" aria-label="编辑">+</button><button class="plusmini" data-act="item-del-card" data-id="'+i.id+'" aria-label="删除'+esc(i.title)+'" title="删除这条行程" style="color:#d92d20;font-size:17px">🗑️</button></div>'
  +'<button class="pinkmain" data-act="item-detail" data-id="'+i.id+'">'
  +(safeImg(i.imageUrl)?'<img class="pinkthumb" src="'+safeImg(i.imageUrl)+'" alt="">':'<span class="pinkthumb icon">'+k[2]+'</span>')
  +'<span class="grow"><b>'+esc((i.mood?i.mood+" ":"")+i.title)+'</b>'
@@ -1199,7 +1199,7 @@ function render(){
  document.body.dataset.section=ui.tab==="travel"?ui.travel:ui.tab;
  var nav=[["home","🏠","首页"],["travel","🧭","旅行"],["find","✨","发现"],["mine","👥","我的"]];
  var h='<header><div class="wrap"><div class="hrow"><div class="logo"><img src="'+DOLL1+'" alt="咪和诺子公仔"></div>'
- +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v28</p></div>'
+ +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v29</p></div>'
  +'<nav class="topnav" aria-label="主导航">'+nav.map(function(n){return '<button data-act="tab" data-v="'+n[0]+'" class="'+(ui.tab===n[0]?"on":"")+'">'+n[2]+'</button>'}).join("")+'</nav>'
  +(t?'<button class="smallbtn" data-act="members">👥 '+members(t).length+'人</button>':"")
  +'</div>';
@@ -2134,6 +2134,7 @@ document.addEventListener("click",function(e){
   case "item-edit":closeSheet();itemSheet(byId(S.items,id));break;
   case "item-detail":itemDetail(byId(S.items,id));break;
   case "item-del":S.items=S.items.filter(function(x){return x.id!==+id});closeSheet();render();toast("删掉了");break;
+  case "item-del-card":{var di=byId(S.items,id);if(!di){render();toast("这条行程已经不在了");break}if(!confirm("删除行程「"+di.title+"」？\n同伴那边也会同步删除。"))break;S.items=S.items.filter(function(x){return x.id!==di.id});render();toast("「"+di.title+"」删掉了");break}
   case "reserve-done":{var it=byId(S.items,id);if(it){it.reserveDone=1;closeSheet();render();toast("🎫 「"+it.title+"」预约好了")}break}
   case "paste":pasteSheet();break;
   case "exp-new":expenseSheet(null);break;
@@ -2183,8 +2184,8 @@ document.addEventListener("click",function(e){
   case "doc-edit":docSheet(byId(S.docs,id));break;
   case "doc-del":S.docs=S.docs.filter(function(x){return x.id!==+id});closeSheet();render();toast("删掉了");break;
   case "food-new":foodSheet(null);break;
-  case "food-add-name":{var ft=curTrip();if(ft&&v&&!S.foods.some(function(f){return f.tripId===ft.id&&f.name===v})){S.foods.push({id:nid(),tripId:ft.id,name:v,note:"",rating:0,done:0});render();toast("加进美食打卡了")}break}
-  case "food-add-all":{var ft2=curTrip();if(ft2){var g2=cityGeo(ft2),c2=g2?g2.city:String(ft2.destination||"").trim(),inf2=GUIDE_INFO[c2],added=0;if(inf2&&inf2.food)inf2.food.split("、").forEach(function(x){x=x.trim();if(x&&!S.foods.some(function(f){return f.tripId===ft2.id&&f.name===x})){S.foods.push({id:nid(),tripId:ft2.id,name:x,note:c2+"必吃",rating:0,done:0});added++}});render();toast(added?"已加入 "+added+" 样当地美食":"推荐的都已在清单里")}break}
+  case "food-add-name":{var ft=trip();if(!ft){toast("先新建一次旅程");break}if(!v){toast("没认出这道美食，刷新再试");break}if(S.foods.some(function(f){return f.tripId===ft.id&&f.name===v})){render();toast("「"+v+"」已经在清单里了");break}S.foods.push({id:nid(),tripId:ft.id,name:v,note:"",rating:0,done:0});render();toast("「"+v+"」加进美食打卡了");break}
+  case "food-add-all":{var ft2=trip();if(ft2){var g2=cityGeo(ft2),c2=g2?g2.city:String(ft2.destination||"").trim(),inf2=GUIDE_INFO[c2],added=0;if(inf2&&inf2.food)inf2.food.split("、").forEach(function(x){x=x.trim();if(x&&!S.foods.some(function(f){return f.tripId===ft2.id&&f.name===x})){S.foods.push({id:nid(),tripId:ft2.id,name:x,note:c2+"必吃",rating:0,done:0});added++}});render();toast(added?"已加入 "+added+" 样当地美食":"推荐的都已在清单里")}break}
   case "food-edit":foodSheet(byId(S.foods,id));break;
   case "food-del":S.foods=S.foods.filter(function(x){return x.id!==+id});closeSheet();render();toast("删掉了");break;
   case "food-toggle":{var fd2=byId(S.foods,id);if(fd2){fd2.done=fd2.done?0:1;render();if(fd2.done)toast("🍜 「"+fd2.name+"」打卡成功")}break}
@@ -2318,7 +2319,7 @@ function walkFinish(){
 render();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=28",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=29",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
