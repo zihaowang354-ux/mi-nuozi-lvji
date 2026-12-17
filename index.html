@@ -1166,6 +1166,18 @@ body.nav-hidden>.generate-bar{bottom:calc(10px + env(safe-area-inset-bottom,0px)
 /* v51 选地点按钮改棕色，和新建按钮同棕色系，醒目不被忽略 */
 .btn.ghost.places-open{background:linear-gradient(120deg,#9a6a35,#7a4e21 60%,#65401a);color:#fff;border:1px solid rgba(101,64,26,.55);box-shadow:0 10px 24px rgba(122,78,33,.34)}
 
+/* v52 底栏+二选一全贴屏幕底：body 层 dock 固定视口底，内容父层照常滑动；
+   不再滚动隐藏（隐藏动画正是飘中间的帮凶），二选一紧贴底栏上方 */
+#bottom-dock{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 14px calc(10px + env(safe-area-inset-bottom,0px));pointer-events:none}
+#bottom-dock>*{pointer-events:auto;width:100%;max-width:616px;margin:0}
+#bottom-dock>.generate-bar{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:auto}
+#bottom-dock>.bottomnav{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important;z-index:auto;transform:none!important;opacity:1!important;pointer-events:auto!important;transition:none}
+body.nav-hidden #bottom-dock>.bottomnav{transform:none!important;opacity:1!important;pointer-events:auto!important}
+body.nav-hidden #bottom-dock>.generate-bar{bottom:auto!important}
+body:has(.generate-bar) #cloud-bar,body:has(.generate-bar) #cloud-mini{bottom:calc(208px + env(safe-area-inset-bottom,0px))!important}
+body:not(:has(.generate-bar)) #cloud-bar,body:not(:has(.generate-bar)) #cloud-mini{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+@media(min-width:860px){#bottom-dock>.bottomnav{display:none!important}#bottom-dock{padding-bottom:18px}}
+
 </style>
 </head>
 <body>
@@ -1414,6 +1426,24 @@ function guideCard(g){
 function discoverEntry(){
  return '<button class="card row discover-entry" data-act="go-places"><span class="discover-ic">📍</span><span class="grow"><b>选地点</b><br><span class="sm sub">'+GUIDES.length+' 城 · 每城 25+ 景点美食，勾选生成行程</span></span><b style="color:var(--blue)">去选 ›</b></button>';
 }
+/* v52 iOS Safari 工具栏伸缩/滚动时 visualViewport 与 layout viewport 不一致，
+   fixed 会飘到中间；按 visualViewport 实时把 dock 推回可视区底部 */
+function pinBottomDock(){
+ var dock=document.getElementById("bottom-dock");if(!dock)return;
+ var vv=window.visualViewport;
+ if(!vv){dock.style.transform="";return}
+ var gap=Math.max(0,Math.round(window.innerHeight-(vv.offsetTop+vv.height)));
+ dock.style.transform=gap>0?"translateY("+gap+"px)":"";
+}
+if(window.visualViewport&&!window._dockPinBound){
+ window._dockPinBound=1;var _pinRaf=0;
+ var _pin=function(){if(_pinRaf)return;_pinRaf=requestAnimationFrame(function(){_pinRaf=0;pinBottomDock()})};
+ window.visualViewport.addEventListener("resize",_pin);
+ window.visualViewport.addEventListener("scroll",_pin);
+ window.addEventListener("resize",_pin);
+ window.addEventListener("scroll",_pin,{passive:true});
+ window.addEventListener("orientationchange",function(){setTimeout(pinBottomDock,60);setTimeout(pinBottomDock,320)});
+}
 function render(){
  var t=trip(),app=document.getElementById("app");
  var _pageKey=ui.tab+'/'+ui.travel,_samePage=window._lastPage===_pageKey,_hScroll={};
@@ -1429,7 +1459,7 @@ function render(){
  var h='';
  if(S.trips.length>1){
    h+='<div class="wrap"><div class="tripchips" style="margin-top:calc(10px + env(safe-area-inset-top,0px))">'+S.trips.map(function(x){return '<button class="chip '+(t&&t.id===x.id?"on":"")+'" data-act="sel-trip" data-id="'+x.id+'">'+esc(x.title)+'</button>'}).join("")
-  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v51</span></div></div>';
+  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v52</span></div></div>';
  }
  var _pk=_pageKey;var _anim=!_samePage;window._lastPage=_pk;h+='<main class="wrap'+(_anim?' page-in':'')+'">';
  if(ui.tab==="home")h+=viewHome(t);
@@ -1447,9 +1477,14 @@ function render(){
  +'<button data-act="tab" data-v="mine" '+(ui.tab==="mine"?'aria-current="page" ':"")+'class="'+(ui.tab==="mine"?"on":"")+'"><span class="ic">👥</span>我的</button>'
  +'</div></nav>';
  app.innerHTML=h;noAutofill(app);restoreHScroll();
- /* v51 二选一栏移出父层挂到 body 最外层：父层动画/滤镜会让 fixed 按长页面定位跑到中间，挂 body 后滚动始终贴底 */
- document.querySelectorAll("body>.generate-bar").forEach(function(el){el.remove()});
- var _gb=app.querySelector(".generate-bar");if(_gb)document.body.appendChild(_gb);
+ /* v52 底栏+二选一合成 body 最外层 dock：内容父层随页面滑动，dock 不在内容层里，
+    不受父层动画/滤镜/长页面影响，整体贴屏幕底；二选一在上、底栏在下，中间不留空 */
+ var _oldDock=document.getElementById("bottom-dock");if(_oldDock)_oldDock.remove();
+ document.querySelectorAll("body>.generate-bar,body>.bottomnav").forEach(function(el){el.remove()});
+ var _dock=document.createElement("div");_dock.id="bottom-dock";
+ var _gb=app.querySelector(".generate-bar");if(_gb)_dock.appendChild(_gb);
+ var _nav=app.querySelector(".bottomnav");if(_nav)_dock.appendChild(_nav);
+ document.body.appendChild(_dock);pinBottomDock();
  if(ui.tab==="travel"&&ui.travel==="walk")drawWalkMap();
  if(t&&window.autoGeoTrip)setTimeout(function(){autoGeoTrip(t)},600);
 }
@@ -2700,7 +2735,7 @@ function walkFinish(){
 render();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=49",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=52",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
