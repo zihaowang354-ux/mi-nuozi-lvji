@@ -1224,7 +1224,7 @@ function render(){
  document.body.dataset.section=ui.tab==="travel"?ui.travel:ui.tab;
  var nav=[["home","🏠","首页"],["travel","🧭","旅行"],["find","✨","发现"],["mine","👥","我的"]];
  var h='<header><div class="wrap"><div class="hrow"><div class="logo"><img src="'+DOLL1+'" alt="咪和诺子公仔"></div>'
- +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v31</p></div>'
+ +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v32</p></div>'
  +'<nav class="topnav" aria-label="主导航">'+nav.map(function(n){return '<button data-act="tab" data-v="'+n[0]+'" class="'+(ui.tab===n[0]?"on":"")+'">'+n[2]+'</button>'}).join("")+'</nav>'
  +(t?'<button class="smallbtn" data-act="members">👥 '+members(t).length+'人</button>':"")
  +'</div>';
@@ -1466,7 +1466,7 @@ function viewPack(t){
  +(pp.total&&pp.both===pp.total?'<p class="b" style="color:var(--green);margin:10px 0 0">🎉 全部装好，可以出发了！</p>':"")
  +'</section>';
  h+=duoSection("不去的景点打×",S.spots.filter(function(s){return s.tripId===t.id}),"spot");
- h+='<div class="row" style="flex-wrap:wrap;margin:4px 0 12px"><span class="sm sub" style="flex:1 1 100%">蓝/粉格直接点进去写：行李填数量或备注（如 4、我带大的、用你的），景点填想法；格子左边圆圈打勾装好 / 切换去不去，点名称改分类、合并行或删除</span>'
+ h+='<div class="row" style="flex-wrap:wrap;margin:4px 0 12px"><span class="sm sub" style="flex:1 1 100%">左右两格直接点进去写：行李填数量或备注（如 4、我带大的、用你的），景点填想法；格子左边圆圈打勾装好 / 切换去不去，点名称改分类、合并行或删除</span>'
  +'<button class="smallbtn" style="margin-left:auto" data-act="tpl-save">存为我的模板</button><button class="smallbtn solid" data-act="pack-new">+ 加行李</button></div>';
  if(S.templates.length)h+='<div class="row" style="flex-wrap:wrap;margin-bottom:12px">'+S.templates.map(function(x){return '<span class="chip" style="background:var(--yel)"><button data-act="tpl-apply" data-id="'+x.id+'" style="min-height:24px;font-weight:700">套用「'+esc(x.name)+'」</button> <button data-act="tpl-del" data-id="'+x.id+'" aria-label="删除模板" style="min-height:24px">✕</button></span>'}).join("")+'</div>';
  var packing=S.packing.filter(function(p){return p.tripId===t.id});
@@ -1908,7 +1908,7 @@ function membersSheet(){
   +mem.map(function(m,idx){return '<div class="row" style="background:var(--soft);border-radius:15px;padding:11px 14px;margin-bottom:8px"><span class="grow"><b>'+(idx===0?"🧢":idx===1?"🌸":"🧳")+" "+esc(m)+'</b></span>'
    +(mem.length>1?'<button class="smallbtn" type="button" data-act="member-del" data-v="'+idx+'" aria-label="移除'+esc(m)+'">✕</button>':"")+'</div>'}).join("")
   +'<div class="row" style="margin-top:12px"><input class="inp grow" id="member-new" maxlength="20" placeholder="加一位同行成员" aria-label="新成员名字"><button class="smallbtn solid" type="button" data-act="member-add" style="padding:11px 18px">添加</button></div>'
-  +'<p class="xs mut">前两位是双人表蓝/粉列的主人；全部成员都会出现在账单 AA 分摊里。</p>'
+  +'<p class="xs mut">前两位是双人表左右两列的主人；全部成员都会出现在账单 AA 分摊里。</p>'
   +'<button class="btn" type="button" data-act="sheet-close">完成</button>',null);
 }
 function guideDetail(city){
