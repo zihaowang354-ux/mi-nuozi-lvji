@@ -177,14 +177,16 @@
    var payload=body.payload;
    /* 直连 Mantle 时尽量存 raw:,对方手机不用解压也能读 */
    if(payload.indexOf('gz:')===0&&typeof DecompressionStream!=='undefined'){
-     try{var str=await unpack(payload);if(str.length<220000)payload='raw:'+b64(new TextEncoder().encode(str).buffer)}catch(e){}
+     try{var str=await unpack(payload);var raw='raw:'+b64(new TextEncoder().encode(str).buffer);if(raw.length<=50000)payload=raw}catch(e){}
    }
    /* 固定键覆盖写,避免 Mantle 条目上限被 rev 新键打满 */
-   var chunks=[];for(var j=0;j<payload.length;j+=58000)chunks.push(payload.slice(j,j+58000));
+   var chunks=[];for(var j=0;j<payload.length;j+=40000)chunks.push(payload.slice(j,j+40000));
    if(!chunks.length)chunks.push('');
    for(var k=0;k<chunks.length;k++)await fetchJson(MANTLE+'c'+k,'POST',{d:chunks[k]},10000);
    var now=Date.now();
    await fetchJson(MANTLE+'meta','POST',{updated:now,chunks:chunks.length,hash:body.hash,rev:''},10000);
+   var verify=await fetchJson(MANTLE+'meta','GET',null,10000);
+   if(!verify||verify.hash!==body.hash||verify.chunks!==chunks.length)throw new Error('mantle verify mismatch');
    return {ok:true,hash:body.hash,updated:now};
  }
  async function api(method,body){

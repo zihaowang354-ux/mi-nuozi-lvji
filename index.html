@@ -978,13 +978,16 @@ function viewFind(t){
  if(ui.findMode==="places"){
   var popPlaces=[];popG.items.forEach(function(i){if(!popPlaces.some(function(p){return p.title===i.title}))popPlaces.push(i)});
   var popCount=Object.keys(ui.popSel).filter(function(k){return ui.popSel[k]&&k.indexOf(popG.city+"|")===0}).length;
-  var shownPlaces=ui.popMore?popPlaces:popPlaces.slice(0,18);
+  var placeList=popPlaces.filter(function(i){return i.kind!=="food"}),foodList=popPlaces.filter(function(i){return i.kind==="food"});
+  var kindList=ui.popKind==="food"?foodList:placeList;
+  var shownPlaces=ui.popMore?kindList:kindList.slice(0,18);
   h+='<div class="row daychips" id="city-chips" style="margin-bottom:10px">'+cityChipsHTML()+'</div>'
-  +'<section class="card"><div class="row"><b class="grow">'+esc(popG.city)+' · '+popPlaces.length+' 个景点美食</b><button class="smallbtn" data-act="guide-detail" data-city="'+esc(popG.city)+'">攻略</button></div>'
+  +'<section class="card"><div class="row"><b class="grow">'+esc(popG.city)+'</b><button class="smallbtn" data-act="guide-detail" data-city="'+esc(popG.city)+'">攻略</button></div>'
+  +'<div class="tabs find-tabs" style="margin:12px 0 4px"><button class="chip '+(ui.popKind!=="food"?"on":"")+'" data-act="pop-kind" data-v="place">📍 地点 '+placeList.length+'</button><button class="chip '+(ui.popKind==="food"?"on":"")+'" data-act="pop-kind" data-v="food">🍜 美食 '+foodList.length+'</button></div>'
   +shownPlaces.map(function(i){var k=KINDS[i.kind]||KINDS.other,on=ui.popSel[popG.city+"|"+i.title];
     return '<div class="poprow"><span class="kindic">'+k[2]+'</span><span class="grow"><b>'+esc(i.title)+'</b><br><span class="sm sub">'+esc(i.detail||kindLabel(i.kind))+'</span></span>'
     +'<button class="selbtn '+(on?"on":"")+'" data-act="pop-toggle" data-v="'+esc(i.title)+'" aria-label="'+(on?'取消选择':'选择')+esc(i.title)+'">'+(on?"✓":"+")+'</button></div>'}).join("")
-  +(popPlaces.length>18?'<button class="btn ghost" style="margin-top:12px" data-act="pop-more">'+(ui.popMore?'收起地点':'展开全部 '+popPlaces.length+' 个地点')+'</button>':'')
+  +(kindList.length>18?'<button class="btn ghost" style="margin-top:12px" data-act="pop-more">'+(ui.popMore?'收起':'展开全部 '+kindList.length+' 个')+'</button>':'')
   +'</section>'
   +(popCount?'<div class="sticky-action"><button class="btn" data-act="pop-gen">生成计划（已选 '+popCount+'）</button></div>':'');
  }else if(ui.findMode==="guides"){
@@ -1542,6 +1545,7 @@ document.addEventListener("click",function(e){
   case "find-mode":ui.findMode=v;render();break;
   case "city-all":ui.cityAll=!ui.cityAll;render();break;
   case "guide-all":ui.guideAll=!ui.guideAll;render();break;
+  case "pop-kind":ui.popKind=v;ui.popMore=false;render();break;
   case "pop-more":ui.popMore=!ui.popMore;render();break;
   case "food-more":ui.foodMore=!ui.foodMore;render();break;
   case "recover-plan":{var jb=document.getElementById("cloud-join");if(jb)jb.click();else toast("同步条还没加载好，稍等一下")}break;
@@ -1917,14 +1921,16 @@ render();
    var payload=body.payload;
    /* 直连 Mantle 时尽量存 raw:,对方手机不用解压也能读 */
    if(payload.indexOf('gz:')===0&&typeof DecompressionStream!=='undefined'){
-     try{var str=await unpack(payload);if(str.length<220000)payload='raw:'+b64(new TextEncoder().encode(str).buffer)}catch(e){}
+     try{var str=await unpack(payload);var raw='raw:'+b64(new TextEncoder().encode(str).buffer);if(raw.length<=50000)payload=raw}catch(e){}
    }
    /* 固定键覆盖写,避免 Mantle 条目上限被 rev 新键打满 */
-   var chunks=[];for(var j=0;j<payload.length;j+=58000)chunks.push(payload.slice(j,j+58000));
+   var chunks=[];for(var j=0;j<payload.length;j+=40000)chunks.push(payload.slice(j,j+40000));
    if(!chunks.length)chunks.push('');
    for(var k=0;k<chunks.length;k++)await fetchJson(MANTLE+'c'+k,'POST',{d:chunks[k]},10000);
    var now=Date.now();
    await fetchJson(MANTLE+'meta','POST',{updated:now,chunks:chunks.length,hash:body.hash,rev:''},10000);
+   var verify=await fetchJson(MANTLE+'meta','GET',null,10000);
+   if(!verify||verify.hash!==body.hash||verify.chunks!==chunks.length)throw new Error('mantle verify mismatch');
    return {ok:true,hash:body.hash,updated:now};
  }
  async function api(method,body){
