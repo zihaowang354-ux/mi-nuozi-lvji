@@ -1357,7 +1357,7 @@ function render(){
  document.body.dataset.section=ui.tab==="travel"?ui.travel:ui.tab;
  var nav=[["home","🏠","首页"],["travel","🧭","旅行"],["find","✨","发现"],["mine","👥","我的"]];
  var h='<header><div class="wrap"><div class="hrow"><div class="logo"><img src="'+DOLL1+'" alt="咪和诺子公仔"></div>'
- +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v36</p></div>'
+ +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v37</p></div>'
  +'<nav class="topnav" aria-label="主导航">'+nav.map(function(n){return '<button data-act="tab" data-v="'+n[0]+'" class="'+(ui.tab===n[0]?"on":"")+'">'+n[2]+'</button>'}).join("")+'</nav>'
  +(t?'<button class="smallbtn" data-act="members">👥 '+members(t).length+'人</button>':"")
  +'</div>';
@@ -1737,7 +1737,7 @@ function viewSelectPlaces(t){
     +'<button class="selbtn '+(on?"on":"")+'" data-act="pop-toggle" data-v="'+esc(i.title)+'" aria-label="'+(on?'取消选择':'选择')+esc(i.title)+'">'+(on?"✓":"+")+'</button></div>'}).join("")
   +(kindList.length>18?'<button class="btn ghost" style="margin-top:12px" data-act="pop-more">'+(ui.popMore?'收起':'展开全部 '+kindList.length+' 个')+'</button>':'')
   +'</section>'
-  +(popCount?'<div class="sticky-action row" style="gap:8px"><button class="btn grow" data-act="pop-gen">生成计划（已选 '+popCount+'）</button><button class="btn ghost" style="width:auto;flex:none;padding-left:16px;padding-right:16px" data-act="pop-clear">清空已选</button></div>':'');
+  +(popCount?'<div class="sticky-action row" style="gap:8px"><button class="btn grow" data-act="pop-gen">'+(t?'生成并并入当前行程':'生成计划')+'（已选 '+popCount+'）</button><button class="btn ghost" style="width:auto;flex:none;padding-left:16px;padding-right:16px" data-act="pop-clear">清空已选</button></div>':'');
  return h;
 }
 function viewPlanShell(t){
@@ -1850,10 +1850,16 @@ function itemSheet(existing){
  var t=trip();if(!t){toast("先新建一次旅程");return}
  var i=existing||{kind:"sight",title:"",detail:"",day:ui.day||1,startTime:"",endTime:"",costCents:0,rating:0,note:"",mood:"",lat:null,lng:null,reserve:0,reserveDate:"",grabAt:""};
  var hasMore=!!(existing&&(i.detail||i.endTime||i.costCents||i.rating||i.mood||i.note||i.reserve||i.reserveDate||i.grabAt));
+ var pickGuide=GUIDES.filter(function(x){return x.city===String(t.destination||"").trim()})[0]||GUIDES.filter(function(x){return x.city===ui.popCity})[0];
+ var pickList=[];if(pickGuide){var seenP={};pickGuide.items.forEach(function(x){if(!seenP[x.title]){seenP[x.title]=1;pickList.push(x)}})}
+ itemSheet._pick=pickList;
  openSheet(existing?"编辑行程":"加安排",
   F("去哪 / 做什么 *","title",i.title,'placeholder="如：滕王阁 / 酒店 / 火车" maxlength="80"')
   +'<div class="f3">'+F("第几天","day",i.day,'type="number" min="1" max="30"')+F("开始时间","startTime",i.startTime,'type="time"')
   +SEL("类型","kind",Object.keys(KINDS).map(function(k){return [k,KINDS[k][2]+" "+KINDS[k][0]]}),i.kind)+'</div>'
+  +(pickList.length?'<details class="simple-details item-more"><summary>从发现里选（可选）· '+esc(pickGuide.city)+' '+pickList.length+' 个景点美食</summary><div class="item-more-body"><div class="gd-extras" style="margin:0">'
+   +pickList.map(function(x,idx){var k=KINDS[x.kind]||KINDS.other;return '<button type="button" data-act="item-pick" data-v="'+idx+'" style="background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;min-height:40px">'+k[2]+' '+esc(x.title)+'</button>'}).join("")
+   +'</div><p class="xs mut" style="margin:10px 0 0">点一个自动填好名称、介绍和类型，再改天数时间就行。</p></div></details>':"")
   +'<details class="simple-details item-more"'+(hasMore?" open":"")+'><summary>更多（可选）</summary><div class="item-more-body">'
   +F("一句话介绍","detail",i.detail,'placeholder="可选" maxlength="80"')
   +'<div class="f2">'+F("结束时间","endTime",i.endTime,'type="time"')+F("预计花费（元）","cost",i.costCents?i.costCents/100:"",'type="number" inputmode="decimal" placeholder="0"')+'</div>'
@@ -1975,17 +1981,23 @@ function popGen(){
  var info=GUIDE_INFO[g.city]||{},budget=0,mm=(info.budget||"").match(/(\d+)-(\d+)/);
  if(mm)budget=Math.round((+mm[1]+ +mm[2])/2)*2*100;
  var days=Math.max(1,Math.ceil(places.length/3));
- var t={id:nid(),title:g.city+days+"日游",destination:g.city,startDate:"",budgetCents:budget,memberA:"我",memberB:"同伴",members:["我","同伴"],inviteCode:inviteCode()};
- S.trips.unshift(t);ui.tripId=t.id;
- var times=["09:30","14:00","18:30"];
- places.forEach(function(i,idx){
-  S.items.push({id:nid(),tripId:t.id,day:Math.floor(idx/3)+1,kind:i.kind,title:i.title,detail:i.detail,startTime:times[idx%3],endTime:"",costCents:0,rating:0,note:i.note,mood:"",lat:null,lng:null,imageUrl:"",
+ var cur=trip(),t=cur,merged=!!cur,added=0,skipped=0;
+ if(!t){
+  t={id:nid(),title:g.city+days+"日游",destination:g.city,startDate:"",budgetCents:budget,memberA:"我",memberB:"同伴",members:["我","同伴"],inviteCode:inviteCode()};
+  S.trips.unshift(t);ui.tripId=t.id;applyPackTemplate(t.id);
+ }
+ var existing=S.items.filter(function(i){return i.tripId===t.id});
+ var startDay=existing.length?Math.max.apply(null,existing.map(function(i){return i.day}))+1:1;
+ var times=["09:30","14:00","18:30"],slot=0;
+ places.forEach(function(i){
+  if(merged&&existing.some(function(x){return x.title===i.title})){skipped++;return}
+  S.items.push({id:nid(),tripId:t.id,day:startDay+Math.floor(slot/3),kind:i.kind,title:i.title,detail:i.detail,startTime:times[slot%3],endTime:"",costCents:0,rating:0,note:i.note,mood:"",lat:null,lng:null,imageUrl:"",
    reserve:/预约|抢票|购票/.test(i.note||"")?1:0,reserveDate:"",grabAt:"",reserveDone:0});
+  slot++;added++;
  });
- applyPackTemplate(t.id);
- if(info.food)info.food.split("、").slice(0,10).forEach(function(f){S.foods.push({id:nid(),tripId:t.id,name:f.trim(),note:g.city+"必吃",rating:0,done:0})});
+ if(info.food)info.food.split("、").slice(0,10).forEach(function(f){f=f.trim();if(f&&!S.foods.some(function(x){return x.tripId===t.id&&x.name===f}))S.foods.push({id:nid(),tripId:t.id,name:f,note:g.city+"必吃",rating:0,done:0})});
  ui.popSel={};ui.tab="travel";ui.travel="plan";ui.day=0;ui.planMode="list";render();
- toast("已生成「"+t.title+"」"+places.length+" 个地点，坐标自动定位中");autoGeoTrip(t);
+ toast(merged?("已并入「"+t.title+"」"+added+" 个地点"+(skipped?"，已有的 "+skipped+" 个没重复加":"")+"，坐标自动定位中"):("已生成「"+t.title+"」"+added+" 个地点，坐标自动定位中"));autoGeoTrip(t);
 }
 function expenseSheet(existing){
  var t=trip();if(!t){toast("先新建一次旅程");return}
@@ -2358,6 +2370,7 @@ document.addEventListener("click",function(e){
   case "sel-trip-go":ui.tripId=+id;ui.tab="travel";ui.travel="plan";ui.planMode="list";render();break;
   case "new-trip":tripSheet(null);break;
   case "edit-trip":if(t)tripSheet(t,v==="budget");break;
+  case "item-pick":{var pk=(itemSheet._pick||[])[+v];if(pk){var f=document.getElementById("sheet-form");if(f){f.title.value=pk.title;if(f.detail)f.detail.value=pk.detail||"";if(f.kind)f.kind.value=pk.kind;if(f.startTime&&pk.startTime&&!f.startTime.value)f.startTime.value=pk.startTime;var d=el.closest("details");if(d)d.open=false;toast("已选「"+pk.title+"」")}}break}
   case "guide-places":{ui.popCity=el.dataset.city;ui.popTouched=true;ui.popSel={};ui.popMore=false;closeSheet();ui.tab="travel";ui.travel="plan";ui.planMode="places";render();break}
   case "trip-del":if(t)deleteTrip(t.id);break;
   case "trip-del-id":deleteTrip(+id);break;
@@ -2468,8 +2481,10 @@ document.addEventListener("click",function(e){
   case "box-clear":ui.box=null;render();toast("盲盒结果不要了");break;
   case "plan-import":
    if(!t){toast("先新建一次旅程，或从攻略一键复用");break}
-   if(ui.planResult){ui.planResult.items.forEach(function(i){S.items.push({id:nid(),tripId:t.id,day:i.day,kind:i.kind,title:i.title,detail:i.detail,startTime:i.startTime,endTime:i.endTime,costCents:0,rating:0,note:i.note,mood:"",lat:null,lng:null,imageUrl:"",reserve:/预约|抢票/.test(i.note||"")?1:0,reserveDate:"",grabAt:"",reserveDone:0})});
-    ui.tab="travel";ui.travel="plan";ui.planMode="list";ui.day=1;render();toast("已导入 "+ui.planResult.items.length+" 条到行程")}break;
+   if(ui.planResult){var have=S.items.filter(function(x){return x.tripId===t.id}),imp=0,skip=0;
+    ui.planResult.items.forEach(function(i){if(have.some(function(x){return x.title===i.title&&x.day===i.day})){skip++;return}S.items.push({id:nid(),tripId:t.id,day:i.day,kind:i.kind,title:i.title,detail:i.detail,startTime:i.startTime,endTime:i.endTime,costCents:0,rating:0,note:i.note,mood:"",lat:null,lng:null,imageUrl:"",reserve:/预约|抢票/.test(i.note||"")?1:0,reserveDate:"",grabAt:"",reserveDone:0});imp++});
+    var total=ui.planResult.items.length;ui.planResult=null;
+    ui.tab="travel";ui.travel="plan";ui.planMode="list";ui.day=0;render();toast("已并入当前行程 "+imp+" 条"+(skip?"，已有的 "+skip+" 条没重复加":""));autoGeoTrip(t)}break;
   case "box-roll":ui.rolling=true;render();var n=0;
    var bt=setInterval(function(){ui.box=BLINDBOX[Math.floor(Math.random()*BLINDBOX.length)];var bx=document.getElementById('box-face');if(bx)bx.innerHTML='<div><b>'+esc(ui.box[0])+'</b><div class="sm sub">'+esc(ui.box[2])+'</div></div>';if(++n>10){clearInterval(bt);ui.rolling=false;render()}},90);break;
   case "box-add":
@@ -2588,7 +2603,7 @@ function walkFinish(){
 render();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=36",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=37",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
