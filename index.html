@@ -1178,6 +1178,9 @@ body:has(.generate-bar) #cloud-bar,body:has(.generate-bar) #cloud-mini{bottom:ca
 body:not(:has(.generate-bar)) #cloud-bar,body:not(:has(.generate-bar)) #cloud-mini{bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
 @media(min-width:860px){#bottom-dock>.bottomnav{display:none!important}#bottom-dock{padding-bottom:18px}}
 
+/* v54 晕染光晕减弱：背景光晕透明度约减半，页面更干净 */
+body{background:radial-gradient(560px 360px at 105% -80px,rgba(159,96,14,.06),transparent 65%),radial-gradient(520px 340px at -120px 22%,rgba(236,137,95,.05),transparent 65%),var(--bg);background-attachment:fixed}
+
 </style>
 </head>
 <body>
@@ -1459,7 +1462,7 @@ function render(){
  var h='';
  if(S.trips.length>1){
    h+='<div class="wrap"><div class="tripchips" style="margin-top:calc(10px + env(safe-area-inset-top,0px))">'+S.trips.map(function(x){return '<button class="chip '+(t&&t.id===x.id?"on":"")+'" data-act="sel-trip" data-id="'+x.id+'">'+esc(x.title)+'</button>'}).join("")
-  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v53</span></div></div>';
+  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v54</span></div></div>';
  }
  var _pk=_pageKey;var _anim=!_samePage;window._lastPage=_pk;h+='<main class="wrap'+(_anim?' page-in':'')+'">';
  if(ui.tab==="home")h+=viewHome(t);
@@ -2745,7 +2748,7 @@ function walkFinish(){
 render();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=53",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=54",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
