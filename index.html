@@ -193,23 +193,12 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;flex:none}
 .overviewday{background:var(--bluecell);border-radius:14px;padding:10px 16px;font-weight:900;margin:18px 0 8px}
 .ovrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 4px}
 .ovdist{color:var(--mut);font-size:13px;margin-left:58px;border-left:1px solid var(--line);padding:4px 0 4px 14px}
-.mapfab{position:sticky;bottom:calc(176px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));float:right;background:#1c2b33;color:#fff;border-radius:999px;padding:13px 22px;font-weight:800;box-shadow:0 10px 26px rgba(0,0,0,.28);z-index:5}
-@media(min-width:860px){.mapfab{bottom:24px}}
-.mapstrip{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:6px 2px 12px}
-.mapnum{width:34px;height:34px;min-height:34px;border-radius:50%;background:#ff8fab;color:#fff;font-weight:900;flex:none}
-.mapnum.on{background:#38b6e3}
-.mapdist{color:var(--mut);font-size:12px;text-align:center;flex:none;line-height:1.3}
-.mapwrap{position:relative}
-.maptools{position:absolute;right:12px;top:12px;background:var(--card);border-radius:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
-.maptools button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 14px;font-size:18px;border-bottom:1px solid var(--line)}
-.maptools button span{font-size:12px;color:#159fd6;font-weight:700}
 .transrow{display:flex;justify-content:space-between;align-items:center;background:var(--soft);border-radius:18px;padding:16px;margin-bottom:10px;text-decoration:none;color:var(--ink);font-size:16px}
 .transrow.on{background:#38b6e3;color:#fff}
 .nearcard{background:rgba(255,255,255,.65);border-radius:16px;padding:13px 15px;margin-bottom:9px;color:#1c2b33}
 @media(prefers-color-scheme:dark){.nearcard{background:rgba(0,0,0,.25);color:var(--ink)}}
 .wxrow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin:12px 0}
 .poprow{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line)}
-.heart{font-size:22px;width:44px;color:var(--mut)}
 .selbtn{width:38px;height:38px;min-height:38px;border-radius:50%;border:2px solid var(--ink);font-size:20px;font-weight:900;flex:none}
 .selbtn.on{background:#38b6e3;border-color:#38b6e3;color:#fff}
 
@@ -229,9 +218,7 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;flex:none}
  .pinkcard{padding:12px 14px;border-radius:20px}
  .pinkthumb{width:52px;height:52px}
  .distrow{margin-bottom:8px}
- .mapfab{bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:12px 18px;font-size:14px}
- .poprow{gap:9px}.heart{width:38px}
- .sheet{max-height:92dvh;border-radius:24px 24px 0 0}
+  .poprow{gap:9px} .sheet{max-height:92dvh;border-radius:24px 24px 0 0}
  .transrow{padding:15px 14px;font-size:15px}
  .wxrow{gap:2px}
  .tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
@@ -278,6 +265,110 @@ body.nav-hidden #cloud-bar,body.nav-hidden #cloud-mini{bottom:calc(12px + env(sa
 .settings-list{display:grid;gap:10px;margin-top:14px}
 .settings-list .card{width:100%;text-align:left}
 @media(max-width:560px){.hero-simple{padding:18px 112px 18px 16px}.hero-simple .doll{width:102px}.summary-num{font-size:21px}.sticky-action{bottom:calc(146px + env(safe-area-inset-bottom,0px))}}
+
+/* v17 网站设计skill完善：触控/输入/焦点/防跳版 */
+input,select,textarea{font-size:16px}
+button,a{touch-action:manipulation}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.selbtn{width:44px;height:44px;min-height:44px}
+.plusmini{width:44px;height:44px;min-height:44px}
+.cellcheck{width:40px;height:40px;min-height:40px}
+.distbtn{min-height:44px;padding:8px 4px}
+.navlink{min-height:44px;display:inline-flex;align-items:center}
+.logo img,.hero .doll,.bottomnav .ic img{aspect-ratio:1/1;object-fit:cover}
+.bottomnav button{min-height:52px}
+summary{min-height:44px;display:flex;align-items:center}
+
+/* v17 板块颜色区分：一页一色 */
+body[data-section="home"]{--accent:#f59e0b}
+body[data-section="plan"]{--accent:#ec4899}
+body[data-section="bill"]{--accent:#10b981}
+body[data-section="pack"]{--accent:#3b82f6}
+body[data-section="food"]{--accent:#ef4444}
+body[data-section="walk"]{--accent:#8b5cf6}
+body[data-section="find"]{--accent:#06b6d4}
+body[data-section="mine"]{--accent:#b45309}
+h2.big{color:var(--accent,#f59e0b);border-left:6px solid var(--accent,#f59e0b);padding-left:12px;border-radius:3px}
+h2.sec{border-left:5px solid var(--accent,#f59e0b);padding-left:10px}
+.bottomnav button.on{color:var(--accent,#f59e0b)}
+.btn{background:var(--accent,#f59e0b)}
+.card{border-top:3px solid var(--accent,#f59e0b)}
+.hero,.wxcard,.pinkcard{border-top:0}
+.travel-tabs .chip[data-v="plan"]{color:#ec4899;border-color:#ec4899}
+.travel-tabs .chip[data-v="bill"]{color:#10b981;border-color:#10b981}
+.travel-tabs .chip[data-v="pack"]{color:#3b82f6;border-color:#3b82f6}
+.travel-tabs .chip[data-v="food"]{color:#ef4444;border-color:#ef4444}
+.travel-tabs .chip[data-v="walk"]{color:#8b5cf6;border-color:#8b5cf6}
+.travel-tabs .chip.on{color:#fff}
+.travel-tabs .chip[data-v="plan"].on{background:#ec4899}
+.travel-tabs .chip[data-v="bill"].on{background:#10b981}
+.travel-tabs .chip[data-v="pack"].on{background:#3b82f6}
+.travel-tabs .chip[data-v="food"].on{background:#ef4444}
+.travel-tabs .chip[data-v="walk"].on{background:#8b5cf6}
+.find-tabs .chip[data-v="places"]{color:#06b6d4;border-color:#06b6d4}
+.find-tabs .chip[data-v="guides"]{color:#8b5cf6;border-color:#8b5cf6}
+.find-tabs .chip[data-v="box"]{color:#ec4899;border-color:#ec4899}
+.find-tabs .chip.on{color:#fff}
+.find-tabs .chip[data-v="places"].on{background:#06b6d4}
+.find-tabs .chip[data-v="guides"].on{background:#8b5cf6}
+.find-tabs .chip[data-v="box"].on{background:#ec4899}
+.home-summary .summary-card:nth-child(1){border-top-color:#3b82f6}
+.home-summary .summary-card:nth-child(2){border-top-color:#ec4899}
+.home-summary .summary-card:nth-child(3){border-top-color:#10b981}
+.settings-list .card:nth-child(1){border-top-color:#06b6d4}
+.settings-list .card:nth-child(2){border-top-color:#f59e0b}
+.settings-list .card:nth-child(3){border-top-color:#8b5cf6}
+.settings-list .card:nth-child(4){border-top-color:#10b981}
+.settings-list .card:nth-child(5){border-top-color:#3b82f6}
+
+/* v18 重设色调/排版/动效：奶油纸面 + 一页一色 + 顺滑动效 */
+:root{--bg:#fef6ec;--mint:#ffeeda;--card:#ffffff;--ink:#2b2118;--sub:#7c6a58;--mut:#b3a08c;--line:#f1e2cf;--soft:#fdf0dd;--shadow:0 10px 30px rgba(160,100,30,.10)}
+@media(prefers-color-scheme:dark){:root{--bg:#1a120d;--mint:#2a1c11;--card:#2b1f15;--ink:#fff4e2;--sub:#d9c4a6;--mut:#a98f70;--line:#463322;--soft:#37271a;--shadow:0 10px 30px rgba(0,0,0,.35)}}
+body{letter-spacing:.01em}
+header{background:linear-gradient(180deg,color-mix(in srgb,var(--accent,#f59e0b) 16%,var(--bg)),var(--bg));transition:background .4s ease}
+h1{font-weight:900}
+h2.big{font-size:30px;font-weight:900;letter-spacing:-.02em;margin:10px 0 14px}
+h2.sec{font-size:20px;font-weight:900;margin:28px 0 12px}
+.card{border-radius:26px;padding:20px;box-shadow:var(--shadow)}
+.hero{background:linear-gradient(125deg,#f97316,#f59e0b 55%,#ec4899)}
+.hero h2{font-weight:900;letter-spacing:-.02em}
+.hero .doll{animation:dollFloat 3.6s ease-in-out infinite}
+@keyframes dollFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+.travel-tabs,.find-tabs{position:sticky;top:8px;z-index:30;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:8px;border-radius:999px;box-shadow:var(--shadow)}
+.bottomnav{background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 -8px 30px rgba(120,70,10,.14)}
+.bottomnav button.on .ic{animation:navPop .38s cubic-bezier(.2,1.6,.4,1)}
+@keyframes navPop{0%{transform:scale(.7) translateY(3px)}100%{transform:scale(1) translateY(0)}}
+main.page-in .card,main.page-in .pinkcard,main.page-in .guide,main.page-in .hero{animation:riseIn .5s cubic-bezier(.2,.9,.3,1) both}
+main.page-in .card:nth-of-type(2),main.page-in .pinkcard:nth-of-type(2){animation-delay:.05s}
+main.page-in .card:nth-of-type(3),main.page-in .pinkcard:nth-of-type(3){animation-delay:.1s}
+main.page-in .card:nth-of-type(4),main.page-in .pinkcard:nth-of-type(4){animation-delay:.15s}
+main.page-in .card:nth-of-type(n+5),main.page-in .pinkcard:nth-of-type(n+5){animation-delay:.2s}
+@keyframes riseIn{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.chip,.smallbtn,.btn,.selbtn,.guide,.summary-card,.nextrow,.settings-list .card{transition:transform .16s ease,background .25s ease,color .25s ease,box-shadow .25s ease}
+.chip:active,.smallbtn:active,.btn:active,.guide:active,.summary-card:active,.nextrow:active{transform:scale(.96)}
+.selbtn.on{animation:selPop .35s cubic-bezier(.2,1.8,.4,1)}
+@keyframes selPop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.poprow{transition:background .25s ease;border-radius:16px}
+.progressbar>div,.bar>div{transition:width .7s cubic-bezier(.2,.9,.3,1)}
+.sheet{animation:sheetUp .34s cubic-bezier(.2,.9,.3,1)}
+@keyframes sheetUp{from{transform:translateY(46px);opacity:.4}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.hero .doll,.bottomnav button.on .ic,main.page-in .card,main.page-in .pinkcard,main.page-in .guide,main.page-in .hero,.selbtn.on,.sheet{animation:none}}
+
+/* 流光玻璃：毛玻璃悬浮层 + 表面流光 */
+.hero{isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(420px 220px at 85% -10%,rgba(255,255,255,.45),transparent 60%),radial-gradient(360px 200px at -10% 110%,rgba(255,255,255,.28),transparent 60%);z-index:0}
+.hero::after{content:"";position:absolute;top:-40%;bottom:-40%;left:-30%;width:38%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.42),transparent);transform:skewX(-18deg);animation:glassFlow 4.6s ease-in-out infinite;z-index:1;pointer-events:none}
+.hero>*{position:relative;z-index:2}
+@keyframes glassFlow{0%,55%{left:-35%}85%,100%{left:115%}}
+.bottomnav,.travel-tabs,.find-tabs{background:color-mix(in srgb,var(--card) 72%,transparent);border:1px solid color-mix(in srgb,#ffffff 45%,var(--line));box-shadow:0 14px 38px rgba(120,70,10,.18),inset 0 1px 0 rgba(255,255,255,.55)}
+.sheet{background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+#cloud-bar{background:rgba(255,248,236,.82)!important;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 36px rgba(120,70,10,.22),inset 0 1px 0 rgba(255,255,255,.7)!important}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:34%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.38),transparent);transform:skewX(-18deg);animation:glassFlow 5.2s ease-in-out infinite;pointer-events:none}
+.card{position:relative}
+.summary-card::after,.discover-entry::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.34),transparent 42%);pointer-events:none}
+@media(prefers-color-scheme:dark){.bottomnav,.travel-tabs,.find-tabs{border-color:rgba(255,255,255,.14);box-shadow:0 14px 38px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}#cloud-bar{background:rgba(43,31,21,.86)!important;color:#fff4e2!important}}
+@media(prefers-reduced-motion:reduce){.hero::after,.btn::after{animation:none;display:none}}
 
 </style>
 </head>
@@ -526,6 +617,7 @@ function discoverEntry(){
 }
 function render(){
  var t=trip(),app=document.getElementById("app");
+ document.body.dataset.section=ui.tab==="travel"?ui.travel:ui.tab;
  var nav=[["home","🏠","首页"],["travel","🧭","旅行"],["find","✨","发现"],["mine","👥","我的"]];
  var h='<header><div class="wrap"><div class="hrow"><div class="logo"><img src="'+DOLL1+'" alt="咪和诺子公仔"></div>'
  +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+'</p></div>'
@@ -546,11 +638,11 @@ function render(){
  else h+=viewTravel(t);
  h+='</main>';
  h+='<nav class="bottomnav" aria-label="主导航"><div class="in">'
- +'<button data-act="tab" data-v="home" class="'+(ui.tab==="home"?"on":"")+'"><span class="ic"><img src="'+DOLL1+'" alt=""></span>首页</button>'
- +'<button data-act="tab" data-v="travel" class="'+(ui.tab==="travel"?"on":"")+'"><span class="ic">🧭</span>旅行</button>'
+ +'<button data-act="tab" data-v="home" '+(ui.tab==="home"?'aria-current="page" ':"")+'class="'+(ui.tab==="home"?"on":"")+'"><span class="ic"><img src="'+DOLL1+'" alt=""></span>首页</button>'
+ +'<button data-act="tab" data-v="travel" '+(ui.tab==="travel"?'aria-current="page" ':"")+'class="'+(ui.tab==="travel"?"on":"")+'"><span class="ic">🧭</span>旅行</button>'
  +'<button class="plus" data-act="new-trip" aria-label="新建计划">+</button>'
- +'<button data-act="tab" data-v="find" class="'+(ui.tab==="find"?"on":"")+'"><span class="ic">✨</span>发现</button>'
- +'<button data-act="tab" data-v="mine" class="'+(ui.tab==="mine"?"on":"")+'"><span class="ic">👥</span>我的</button>'
+ +'<button data-act="tab" data-v="find" '+(ui.tab==="find"?'aria-current="page" ':"")+'class="'+(ui.tab==="find"?"on":"")+'"><span class="ic">✨</span>发现</button>'
+ +'<button data-act="tab" data-v="mine" '+(ui.tab==="mine"?'aria-current="page" ':"")+'class="'+(ui.tab==="mine"?"on":"")+'"><span class="ic">👥</span>我的</button>'
  +'</div></nav>';
  app.innerHTML=h;
  if(ui.tab==="travel"&&ui.travel==="walk")drawWalkMap();
@@ -1682,7 +1774,7 @@ render();
  var ready=false,lastHash='',remoteHash='',base=null,initial=null,saveTimer=null,saving=false,queued=false,polling=false,loading=false,dirtySince=0,LS='lvji-backup-'+code;
  var bar=document.createElement('div');
  bar.id='cloud-bar';bar.style.cssText='position:fixed;right:10px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9999;background:#fff8ec;border:1px solid #f2c063;color:#7a4a00;border-radius:999px;padding:6px 8px;font:12px system-ui;box-shadow:0 4px 16px rgba(0,0,0,.15);display:flex;gap:6px;align-items:center;max-width:calc(100vw - 20px);flex-wrap:nowrap;box-sizing:border-box';
- bar.innerHTML='<span id="cloud-status">☁️ 连接中…</span><button id="cloud-copy" style="border:0;background:#f59e0b;color:#fff;border-radius:999px;padding:7px 12px;white-space:nowrap;font-weight:700">复制链接</button><button id="cloud-join" aria-label="找回计划" style="display:none">找回计划</button><button id="cloud-hide" aria-label="隐藏分享弹窗" title="隐藏" style="border:0;background:transparent;color:#7a4a00;border-radius:50%;width:32px;height:32px;flex:none;font-size:18px;line-height:1">×</button>';
+ bar.innerHTML='<span id="cloud-status">☁️ 连接中…</span><button id="cloud-copy" style="border:0;background:#f59e0b;color:#fff;border-radius:999px;padding:7px 14px;min-height:44px;white-space:nowrap;font-weight:700">复制链接</button><button id="cloud-join" aria-label="找回计划" style="display:none">找回计划</button><button id="cloud-hide" aria-label="隐藏分享弹窗" title="隐藏" style="border:0;background:transparent;color:#7a4a00;border-radius:50%;width:44px;height:44px;flex:none;font-size:18px;line-height:1">×</button>';
  document.body.appendChild(bar);
  var mini=document.createElement('button');mini.id='cloud-mini';mini.textContent='☁️';mini.title='分享/同步';mini.setAttribute('aria-label','显示分享弹窗');mini.style.cssText='position:fixed;right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9999;width:44px;height:44px;border-radius:50%;border:1px solid #f2c063;background:#fff8ec;box-shadow:0 4px 16px rgba(0,0,0,.15);display:none;font-size:20px';document.body.appendChild(mini);
  var cst=document.createElement('style');cst.textContent='main{padding-bottom:calc(176px + env(safe-area-inset-bottom,0px))!important}html{scroll-padding-bottom:calc(176px + env(safe-area-inset-bottom,0px))}#cloud-status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}@media(max-width:560px){#cloud-bar{left:10px;right:10px;justify-content:space-between}#cloud-copy{padding:7px 10px!important}}@media(min-width:860px){main{padding-bottom:84px!important}#cloud-bar,#cloud-mini{bottom:18px!important}}';document.head.appendChild(cst);
