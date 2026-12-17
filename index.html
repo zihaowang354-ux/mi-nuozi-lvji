@@ -256,7 +256,7 @@ body.nav-hidden #cloud-bar,body.nav-hidden #cloud-mini{bottom:calc(12px + env(sa
 .guide-go{display:inline-block;margin-top:11px;background:rgba(255,255,255,.72);border-radius:999px;padding:7px 13px;font-weight:800;font-size:13px}
 .discover-search{margin:4px 0 12px}
 .discover-search .inp{border-radius:999px;padding:13px 17px;font-size:16px}
-.sticky-action{position:sticky;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:20;margin-top:14px}
+.sticky-action{position:sticky;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:20;margin-top:14px}
 .sticky-action .btn{box-shadow:0 12px 28px rgba(120,70,0,.28)}
 .simple-details{margin-top:16px}
 .simple-details summary{cursor:pointer;font-weight:800;padding:13px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;list-style:none}
@@ -1104,9 +1104,11 @@ section.card div[style*="grid-template-columns:1fr 1fr"]>div:nth-child(4n){backg
 
 /* v38 同橙色系：全站只用橙/琥珀/奶油/棕的深浅层次，不再跨青粉绿紫蓝色系；状态靠文字、图标与明暗区分。 */
 
-/* v42 生成栏两个按钮二选一，点哪个直接走哪个；固定在同步条上方 */
-.generate-bar{position:fixed;left:12px;right:12px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:35;max-width:616px;margin:0 auto;padding:8px;border:1px solid rgba(240,131,0,.28);border-radius:24px;background:rgba(255,250,241,.94);box-shadow:0 18px 42px rgba(159,96,14,.24),inset 0 1px 0 rgba(255,255,255,.8);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:bottom .32s ease}
-body.nav-hidden .generate-bar{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+/* v42/v45 生成栏两个按钮二选一，点哪个直接走哪个；贴在底部导航正上方 */
+.generate-bar{position:fixed;left:12px;right:12px;bottom:calc(82px + env(safe-area-inset-bottom,0px));z-index:35;max-width:616px;margin:0 auto;padding:8px;border:1px solid rgba(240,131,0,.28);border-radius:24px;background:rgba(255,250,241,.94);box-shadow:0 18px 42px rgba(159,96,14,.24),inset 0 1px 0 rgba(255,255,255,.8);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:bottom .32s ease}
+body.nav-hidden .generate-bar{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+body:has(.generate-bar) #cloud-bar,body:has(.generate-bar) #cloud-mini{bottom:calc(202px + env(safe-area-inset-bottom,0px))!important}
+body.nav-hidden:has(.generate-bar) #cloud-bar,body.nav-hidden:has(.generate-bar) #cloud-mini{bottom:calc(132px + env(safe-area-inset-bottom,0px))!important}
 body:has(.generate-bar) main{padding-bottom:calc(292px + env(safe-area-inset-bottom,0px))!important}
 .generate-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;padding:0 4px 6px;color:#8a5a16;font-size:13px;font-weight:800}
 .generate-meta button{min-width:52px;min-height:34px;border:0;border-radius:999px;background:rgba(240,131,0,.12);color:#9a5a00;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
@@ -1119,7 +1121,7 @@ body:has(.generate-bar) main{padding-bottom:calc(292px + env(safe-area-inset-bot
 .plan-import-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .plan-import-actions .btn{margin:0;min-height:50px;padding-left:10px;padding-right:10px}
 .plan-import-actions .plan-clear{grid-column:1/-1}
-@media(min-width:860px){.generate-bar{bottom:84px}body:has(.generate-bar) main{padding-bottom:220px!important}}
+@media(min-width:860px){.generate-bar{bottom:18px}body:has(.generate-bar) main{padding-bottom:220px!important}body:has(.generate-bar) #cloud-bar,body:has(.generate-bar) #cloud-mini{bottom:130px!important}}
 @media(prefers-color-scheme:dark){.generate-bar{background:rgba(58,43,23,.95);border-color:rgba(255,176,58,.30);box-shadow:0 18px 42px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,244,226,.12)}.generate-meta{color:#f2c98a}.generate-meta button{background:rgba(255,176,58,.16);color:#ffd9a0}}
 @media(prefers-reduced-motion:reduce){.generate-bar{transition:none}}
 /* 入场动画只淡入，避免 transform 让 fixed 生成栏按长页面定位 */
@@ -1130,8 +1132,8 @@ body:has(.generate-bar) main{padding-bottom:calc(292px + env(safe-area-inset-bot
 
 /* v41 页眉删除：页签直接吸顶 */ .travel-tabs,.find-tabs{top:calc(8px + env(safe-area-inset-top,0px))} main{padding-top:calc(14px + env(safe-area-inset-top,0px))}
 
-/* v43 选地点放加安排下面 */
-.places-below-add{scroll-margin-top:76px}.places-open{margin-top:12px;min-height:54px;font-size:16px}
+/* v45 选地点放加安排上面；展开后加安排仍在选地点列表之后 */
+.places-above-add{scroll-margin-top:76px;margin:0 0 12px}.places-open{margin-top:4px;min-height:54px;font-size:16px}
 
 </style>
 </head>
@@ -1388,7 +1390,7 @@ function render(){
  var h='';
  if(S.trips.length>1){
    h+='<div class="wrap"><div class="tripchips" style="margin-top:calc(10px + env(safe-area-inset-top,0px))">'+S.trips.map(function(x){return '<button class="chip '+(t&&t.id===x.id?"on":"")+'" data-act="sel-trip" data-id="'+x.id+'">'+esc(x.title)+'</button>'}).join("")
-  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v44</span></div></div>';
+  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v45</span></div></div>';
  }
  var _pk=ui.tab+'/'+ui.travel;var _anim=_pk!==window._lastPage;window._lastPage=_pk;h+='<main class="wrap'+(_anim?' page-in':'')+'">';
  if(ui.tab==="home")h+=viewHome(t);
@@ -1504,7 +1506,7 @@ function viewTravel(t){
  else h+=viewPlanShell(t);
  return h;
 }
-function viewPlan(t){
+function viewPlan(t,placesAboveAdd){
  var items=S.items.filter(function(i){return i.tripId===t.id});
  var maxDay=Math.max(1,items.reduce(function(m,i){return Math.max(m,i.day)},1));
  var days=maxDay+(t.extraDays||0);if(ui.day>days)ui.day=days;
@@ -1518,7 +1520,7 @@ function viewPlan(t){
  if(ui.day===0){
   var shownDays=0;for(var qd=1;qd<=days;qd++)if(items.some(function(i){return i.day===qd}))shownDays++;
   h+='<div class="row" style="align-items:baseline;margin:2px 0 14px"><h2 class="sec grow" style="margin:0">总览</h2><span class="sm sub">'+shownDays+' 天 · '+items.length+' 个安排</span></div>';
-  if(!items.length)h+='<div class="card empty"><span class="ic"><img src="'+DOLL1+'" alt="咪和诺子公仔"></span><b>还没有安排</b><br>点下面手动加，或在加安排下面选地点勾选。</div>';
+  if(!items.length)h+='<div class="card empty"><span class="ic"><img src="'+DOLL1+'" alt="咪和诺子公仔"></span><b>还没有安排</b><br>先在下面选地点勾选，或点加安排手动加。</div>';
   for(var dd=1;dd<=days;dd++){
    var di=sorted(items.filter(function(i){return i.day===dd}));
    if(!di.length)continue;
@@ -1536,12 +1538,12 @@ function viewPlan(t){
    });
    h+='</div></section>';
   }
-  h+='<button class="btn" data-act="item-new">+ 加安排</button>';
+  h+=(placesAboveAdd||"")+'<button class="btn" data-act="item-new">+ 加安排</button>';
   return h;
  }
  var dayItems=sorted(items.filter(function(i){return i.day===ui.day}));
  var dayCost=dayItems.reduce(function(s,i){return s+i.costCents},0);
- if(!dayItems.length)h+='<div class="card empty"><span class="ic"><img src="'+DOLL1+'" alt="咪和诺子公仔"></span><b>这一天还空着</b><br>加个景点，或在加安排下面选地点勾选。</div>';
+ if(!dayItems.length)h+='<div class="card empty"><span class="ic"><img src="'+DOLL1+'" alt="咪和诺子公仔"></span><b>这一天还空着</b><br>先在下面选地点勾选，或点加安排手动加。</div>';
  else{
   var dtimes=dayItems.map(function(i){return i.startTime}).filter(Boolean).sort();
   var drange=dtimes.length?(dtimes[0]+(dtimes.length>1&&dtimes[dtimes.length-1]!==dtimes[0]?"–"+dtimes[dtimes.length-1]:"")):"时间待定";
@@ -1559,7 +1561,7 @@ function viewPlan(t){
   });
   h+='</div></section>';
  }
- h+='<button class="btn" data-act="item-new">+ 给第 '+ui.day+' 天加安排</button>';
+ h+=(placesAboveAdd||"")+'<button class="btn" data-act="item-new">+ 给第 '+ui.day+' 天加安排</button>';
  if(days>1&&!dayItems.length)h+='<button class="btn ghost delday" data-act="day-del" data-v="'+ui.day+'">🗑️ 删除第 '+ui.day+' 天</button>';
  return h;
 }
@@ -1770,14 +1772,14 @@ function viewSelectPlaces(t){
  return h;
 }
 function viewPlanShell(t){
- /* 选地点放在加安排下面：行程列表与加安排在上，选地点入口紧跟其后，点开原地展开 */
- var places='<section id="places-below-add" class="places-below-add">'
+ /* 选地点放在加安排上面：行程列表在上，选地点入口紧贴加安排上方，点开原地展开 */
+ var places='<section id="places-above-add" class="places-above-add">'
   +(ui.planMode==="places"
-    ?'<div class="row" style="align-items:center;margin:22px 0 12px"><h2 class="sec grow" style="margin:0">📍 选地点</h2><button class="smallbtn" data-act="plan-mode" data-v="list">收起</button></div>'+viewSelectPlaces(t)
+    ?'<div class="row" style="align-items:center;margin:18px 0 12px"><h2 class="sec grow" style="margin:0">📍 选地点</h2><button class="smallbtn" data-act="plan-mode" data-v="list">收起</button></div>'+viewSelectPlaces(t)
     :'<button class="btn ghost places-open" data-act="plan-mode" data-v="places">📍 选地点 · 勾选加入行程</button>')
   +'</section>';
- if(!t)return '<div class="card empty"><span class="ic">🧭</span><b>还没有旅程</b><br>新建一次，先看示例，或在下面选地点直接生成。</div><button class="btn" data-act="new-trip">+ 新建旅程</button><button class="btn ghost" style="margin-top:10px" data-act="demo">先看示例</button>'+places;
- return viewPlan(t)+places;
+ if(!t)return '<div class="card empty"><span class="ic">🧭</span><b>还没有旅程</b><br>新建一次，先看示例，或先选地点直接生成。</div>'+places+'<button class="btn" data-act="new-trip">+ 新建旅程</button><button class="btn ghost" style="margin-top:10px" data-act="demo">先看示例</button>';
+ return viewPlan(t,places);
 }
 function viewFind(t){
  var h='<h2 class="big">发现</h2>'
@@ -2398,7 +2400,7 @@ function discardWalk(){
  walk.running=false;walk.paused=false;walk.points=[];walk.markers=[];walk.elapsed=0;walk.gpsError="";
  render();toast("这次记录删掉了");
 }
-function scrollPlaces(){setTimeout(function(){var el=document.getElementById("places-below-add");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},60)}
+function scrollPlaces(){setTimeout(function(){var el=document.getElementById("places-above-add");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},60)}
 document.addEventListener("click",function(e){
  var el=e.target.closest("[data-act]");if(!el)return;
  var act=el.dataset.act,id=el.dataset.id,v=el.dataset.v,t=trip();
@@ -2650,7 +2652,7 @@ function walkFinish(){
 render();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=44",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=45",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
