@@ -628,7 +628,7 @@ function render(){
  document.body.dataset.section=ui.tab==="travel"?ui.travel:ui.tab;
  var nav=[["home","🏠","首页"],["travel","🧭","旅行"],["find","✨","发现"],["mine","👥","我的"]];
  var h='<header><div class="wrap"><div class="hrow"><div class="logo"><img src="'+DOLL1+'" alt="咪和诺子公仔"></div>'
- +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+'</p></div>'
+ +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v21</p></div>'
  +'<nav class="topnav" aria-label="主导航">'+nav.map(function(n){return '<button data-act="tab" data-v="'+n[0]+'" class="'+(ui.tab===n[0]?"on":"")+'">'+n[2]+'</button>'}).join("")+'</nav>'
  +(t?'<button class="smallbtn" data-act="members">👥 '+members(t).length+'人</button>':"")
  +'</div>';
@@ -1026,10 +1026,11 @@ function viewMine(t){
  +'<button class="card row" data-act="recover-plan"><span class="grow"><b>☁️ 找回之前的计划</b></span><span class="mut">›</span></button>'
  +'<button class="card row" data-act="export-json"><span class="grow"><b>💾 导出备份</b></span><span class="mut">JSON ›</span></button>'
  +'<button class="card row" data-act="import-json"><span class="grow"><b>📥 导入备份</b></span><span class="mut">›</span></button>'
+ +'<button class="card row" data-act="trip-del" style="color:#d92d20"><span class="grow"><b>🗑️ 删除这次旅程</b></span><span class="mut">›</span></button>'
  +'</div>'
  +'<p class="xs mut">改动会自动同步。点右下角云朵复制分享链接，发给同伴就能一起改。</p>'
  +'<details class="simple-details"><summary>装到手机桌面</summary><div class="card"><p class="sm sub" style="margin:0">iPhone 用 Safari 打开 → 分享 → 添加到主屏幕。安卓 Chrome 菜单里选「安装应用」。</p></div></details>';
- if(S.trips.length>1)h+='<h2 class="sec">我的旅程</h2>'+S.trips.map(function(x){return '<button class="card row" style="width:100%;text-align:left;margin-bottom:9px;'+(x.id===t.id?"outline:2px solid var(--sky)":"")+'" data-act="sel-trip" data-id="'+x.id+'"><b class="grow trunc">'+esc(x.title)+'</b><span class="sm sub">'+esc(x.startDate||"日期待定")+'</span></button>'}).join("");
+ if(S.trips.length>1)h+='<h2 class="sec">我的旅程</h2>'+S.trips.map(function(x){return '<div class="card row" style="margin-bottom:9px;'+(x.id===t.id?"outline:2px solid var(--sky)":"")+'"><button class="grow" style="text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit" data-act="sel-trip" data-id="'+x.id+'"><b class="trunc">'+esc(x.title)+'</b><br><span class="sm sub">'+esc([x.destination,x.startDate||"日期待定"].filter(Boolean).join(" · "))+'</span></button><button class="smallbtn" style="color:#d92d20;flex:none" data-act="trip-del-id" data-id="'+x.id+'" aria-label="删除旅程 '+esc(x.title)+'">🗑️ 删除</button></div>'}).join("");
  if(S.templates.length)h+='<h2 class="sec">行李模板</h2><div class="row" style="flex-wrap:wrap">'+S.templates.map(function(x){return '<span class="chip" style="background:var(--yel)">'+esc(x.name)+'</span>'}).join("")+'</div>';
  return h;
 }
@@ -1515,6 +1516,14 @@ function weatherAdvice(){
 }
 /* ---------- 交互 ---------- */
 function byId(arr,id){return arr.filter(function(x){return x.id===+id})[0]}
+function deleteTrip(tripId){
+ var x=byId(S.trips,tripId);if(!x)return;
+ if(!confirm("删除旅程「"+x.title+"」？\n行程、账单、行李、美食都会一起删掉，同伴那边也会同步删除，删了找不回来。"))return;
+ ["items","expenses","packing","spots","walks","messages","photos","diaries","docs","foods","souvenirs","comments"].forEach(function(k){S[k]=(S[k]||[]).filter(function(y){return y.tripId!==x.id})});
+ S.trips=S.trips.filter(function(y){return y.id!==x.id});
+ if(ui.tripId===x.id)ui.tripId=S.trips.length?S.trips[0].id:null;
+ ui.tab="home";closeSheet();render();toast("旅程「"+x.title+"」删掉了");
+}
 document.addEventListener("click",function(e){
  var el=e.target.closest("[data-act]");if(!el)return;
  var act=el.dataset.act,id=el.dataset.id,v=el.dataset.v,t=trip();
@@ -1527,9 +1536,8 @@ document.addEventListener("click",function(e){
   case "sel-trip-go":ui.tripId=+id;ui.tab="travel";ui.travel="plan";render();break;
   case "new-trip":tripSheet(null);break;
   case "edit-trip":if(t)tripSheet(t);break;
-  case "trip-del":
-   if(t){["items","expenses","packing","spots","walks","messages","photos","diaries","docs","foods","souvenirs","comments"].forEach(function(k){S[k]=S[k].filter(function(x){return x.tripId!==t.id})});
-    S.trips=S.trips.filter(function(x){return x.id!==t.id});ui.tripId=S.trips.length?S.trips[0].id:null;ui.tab="home";closeSheet();render();toast("旅程删掉了")}break;
+  case "trip-del":if(t)deleteTrip(t.id);break;
+  case "trip-del-id":deleteTrip(+id);break;
   case "demo":demoTrip();break;
   case "members":membersSheet();break;
   case "copy-code":if(t&&navigator.clipboard)navigator.clipboard.writeText(t.inviteCode).then(function(){toast("旅程编号复制好了，邀请同伴请用右下角分享链接")}).catch(function(){toast(t.inviteCode)});break;
@@ -1740,7 +1748,7 @@ function walkFinish(){
 render();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=21",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
