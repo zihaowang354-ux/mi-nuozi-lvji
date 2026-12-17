@@ -242,6 +242,13 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;flex:none}
 
 .wxcard{background:linear-gradient(135deg,var(--bluecell),var(--soft))}
 
+
+/* 菜单滚动自动隐藏：下滑藏起底部菜单，上滑/回顶部显示；同步条跟着下移 */
+.bottomnav{transition:transform .32s ease,opacity .32s ease;will-change:transform}
+body.nav-hidden .bottomnav{transform:translateY(calc(100% + 28px));opacity:0;pointer-events:none}
+#cloud-bar,#cloud-mini{transition:bottom .32s ease}
+body.nav-hidden #cloud-bar,body.nav-hidden #cloud-mini{bottom:calc(12px + env(safe-area-inset-bottom,0px))!important}
+@media(prefers-reduced-motion:reduce){.bottomnav,#cloud-bar,#cloud-mini{transition:none}}
 </style>
 </head>
 <body>
@@ -1743,8 +1750,22 @@ function walkFinish(){
  if(t)S.walks.unshift({id:nid(),tripId:t.id,title:(t.destination||t.title)+" Citywalk",distanceM:walkDist(),durationSec:walk.elapsed,points:walk.points.slice(),markers:walk.markers.slice(),createdAt:Date.now()});
  render();toast("轨迹存好了");
 }
+/* 菜单滚动自动隐藏 */
+(function(){
+ var anchorY=window.scrollY||0;
+ function onScroll(){
+  var y=window.scrollY||0;
+  var sheet=document.getElementById("sheet");
+  var sheetOpen=sheet&&sheet.innerHTML.trim().length>0;
+  var ae=document.activeElement;
+  var typing=ae&&(ae.tagName==="INPUT"||ae.tagName==="TEXTAREA"||ae.tagName==="SELECT");
+  if(sheetOpen||typing||y<90){document.body.classList.remove("nav-hidden");anchorY=y}
+  else if(y-anchorY>45&&y>170){document.body.classList.add("nav-hidden");anchorY=y}
+  else if(anchorY-y>28){document.body.classList.remove("nav-hidden");anchorY=y}
+ }
+ window.addEventListener("scroll",onScroll,{passive:true});
+})();
 render();
-
 </script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
