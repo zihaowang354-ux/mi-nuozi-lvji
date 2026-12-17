@@ -370,6 +370,14 @@ main.page-in .card:nth-of-type(n+5),main.page-in .pinkcard:nth-of-type(n+5){anim
 @media(prefers-color-scheme:dark){.bottomnav,.travel-tabs,.find-tabs{border-color:rgba(255,255,255,.14);box-shadow:0 14px 38px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}#cloud-bar{background:rgba(43,31,21,.86)!important;color:#fff4e2!important}}
 @media(prefers-reduced-motion:reduce){.hero::after,.btn::after{animation:none;display:none}}
 
+/* 排版细则：中文行距/标题均衡/数字等宽 */
+body{letter-spacing:0;line-height:1.65}
+h1,h2,h3{text-wrap:balance;line-height:1.25}
+p{text-wrap:pretty}
+.summary-num,.pinkcard,.card b{font-variant-numeric:tabular-nums}
+h2.big{font-size:clamp(26px,7vw,32px)}
+.chip,.btn,.smallbtn{word-break:keep-all}
+
 </style>
 </head>
 <body>
