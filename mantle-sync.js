@@ -1,15 +1,48 @@
 
 (function(){
  var qs=new URLSearchParams(location.search);
- var code=(qs.get('code')||'').toLowerCase().replace(/[^a-z0-9]/g,'');
- if(code.length<6){var a="abcdefghjkmnpqrstuvwxyz23456789";code="";for(var i=0;i<12;i++)code+=a[Math.floor(Math.random()*a.length)];qs.set('code',code);history.replaceState(null,'',location.pathname+'?'+qs.toString());}
+ function cleanCode(c){return String(c||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+ function knownCodes(){
+   var out=[],seen={};
+   function add(c,titles,lastSeen){c=cleanCode(c);if(c.length<6||seen[c])return;seen[c]=1;out.push({code:c,titles:titles||[],lastSeen:lastSeen||0})}
+   try{
+     var saved=JSON.parse(localStorage.getItem('lvji-known-codes')||'[]');
+     if(Array.isArray(saved))saved.forEach(function(x){if(x&&x.code)add(x.code,x.titles,x.lastSeen)});
+     add(localStorage.getItem('lvji-last-code'));
+     for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i)||'';var m=k.match(/^lvji-backup-([a-z0-9]{6,})$/);if(m)add(m[1])}
+   }catch(e){}
+   return out;
+ }
+ function rememberCode(c,titles){
+   c=cleanCode(c);if(c.length<6)return;
+   try{
+     var list=knownCodes().filter(function(x){return x.code!==c});
+     var old=null;knownCodes().forEach(function(x){if(x.code===c)old=x});
+     list.unshift({code:c,titles:(titles&&titles.length?titles:(old?old.titles:[])),lastSeen:Date.now()});
+     localStorage.setItem('lvji-known-codes',JSON.stringify(list.slice(0,30)));
+     localStorage.setItem('lvji-last-code',c);
+   }catch(e){}
+ }
+ var code=cleanCode(qs.get('code'));
+ if(code.length<6){
+   var remembered=knownCodes();
+   code=remembered.length?remembered[0].code:'';
+   if(code.length<6){var a="abcdefghjkmnpqrstuvwxyz23456789";code="";for(var i=0;i<12;i++)code+=a[Math.floor(Math.random()*a.length)];}
+   qs.set('code',code);history.replaceState(null,'',location.pathname+'?'+qs.toString());
+ }
+ rememberCode(code);
+ try{
+   var manifest={name:'咪和诺子旅记',short_name:'咪诺旅记',description:'和同伴一起排行程、账单、行李，云端同步',lang:'zh-CN',start_url:location.pathname+'?code='+code,scope:location.pathname.replace(/[^/]*$/,''),display:'standalone',orientation:'portrait',background_color:'#fff8ec',theme_color:'#f59e0b',icons:[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any maskable'}]};
+   var mlink=document.querySelector('link[rel="manifest"]');
+   if(mlink&&window.Blob&&URL.createObjectURL)mlink.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'}));
+ }catch(e){}
  var BASE='https://mi-nuozi-lvji.vercel.app/api/trip?code='+code;
  var MANTLE='https://mantledb.sh/v2/lvji-'+code+'/';
  var mode='',lastActivity=Date.now(); /* mode: vercel|mantle,自动选能连上的后端,两边同一份数据 */
  var ready=false,lastHash='',remoteHash='',base=null,initial=null,saveTimer=null,saving=false,queued=false,polling=false,loading=false,dirtySince=0,LS='lvji-backup-'+code;
  var bar=document.createElement('div');
  bar.id='cloud-bar';bar.style.cssText='position:fixed;right:10px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9999;background:#fff8ec;border:1px solid #f2c063;color:#7a4a00;border-radius:999px;padding:6px 8px;font:12px system-ui;box-shadow:0 4px 16px rgba(0,0,0,.15);display:flex;gap:6px;align-items:center;max-width:calc(100vw - 20px);flex-wrap:nowrap;box-sizing:border-box';
- bar.innerHTML='<span id="cloud-status">☁️ 连接中…</span><b>'+code+'</b><button id="cloud-copy" style="border:0;background:#f59e0b;color:#fff;border-radius:999px;padding:7px 10px;white-space:nowrap">复制分享链接</button><button id="cloud-join" style="border:0;background:#fff;color:#b45309;border-radius:999px;padding:7px 10px;white-space:nowrap">输邀请码</button><button id="cloud-hide" aria-label="隐藏分享弹窗" title="隐藏" style="border:0;background:transparent;color:#7a4a00;border-radius:50%;width:32px;height:32px;flex:none;font-size:18px;line-height:1">×</button>';
+ bar.innerHTML='<span id="cloud-status">☁️ 连接中…</span><b>'+code+'</b><button id="cloud-copy" style="border:0;background:#f59e0b;color:#fff;border-radius:999px;padding:7px 10px;white-space:nowrap">复制分享链接</button><button id="cloud-join" style="border:0;background:#fff;color:#b45309;border-radius:999px;padding:7px 10px;white-space:nowrap">找回计划</button><button id="cloud-hide" aria-label="隐藏分享弹窗" title="隐藏" style="border:0;background:transparent;color:#7a4a00;border-radius:50%;width:32px;height:32px;flex:none;font-size:18px;line-height:1">×</button>';
  document.body.appendChild(bar);
  var mini=document.createElement('button');mini.id='cloud-mini';mini.textContent='☁️';mini.title='分享/同步';mini.setAttribute('aria-label','显示分享弹窗');mini.style.cssText='position:fixed;right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9999;width:44px;height:44px;border-radius:50%;border:1px solid #f2c063;background:#fff8ec;box-shadow:0 4px 16px rgba(0,0,0,.15);display:none;font-size:20px';document.body.appendChild(mini);
  var cst=document.createElement('style');cst.textContent='main{padding-bottom:calc(168px + env(safe-area-inset-bottom,0px))!important}#cloud-status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}@media(max-width:560px){#cloud-bar{left:10px;right:10px;justify-content:space-between}#cloud-bar b{display:none}#cloud-copy,#cloud-join{padding:7px 8px!important}}@media(min-width:860px){main{padding-bottom:84px!important}#cloud-bar,#cloud-mini{bottom:18px!important}}';document.head.appendChild(cst);
@@ -23,7 +56,71 @@
  function captureFocus(){var ae=document.activeElement;if(!ae||!ae.classList||!ae.classList.contains('celledit'))return null;return{kind:ae.dataset.cellkind,id:ae.dataset.id,who:ae.dataset.who,val:ae.value,start:ae.selectionStart,end:ae.selectionEnd,dirty:stateHash()!==lastHash}}
  function restoreFocus(f){if(!f)return;var el=document.querySelector('textarea.celledit[data-cellkind="'+f.kind+'"][data-id="'+f.id+'"][data-who="'+f.who+'"]');if(!el)return;if(f.dirty&&el.value!==f.val)el.value=f.val;el.focus();try{el.setSelectionRange(f.start,f.end)}catch(e){}}
  document.getElementById('cloud-copy').onclick=function(){var link=location.origin+location.pathname+'?code='+code;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(function(){status('☁️ 链接已复制，发给同伴')},function(){prompt('复制分享链接',link)});else prompt('复制分享链接',link)};
- document.getElementById('cloud-join').onclick=function(){var c=prompt('输入同伴的邀请码（链接里 code= 后面那串）');if(!c)return;var m=c.match(/code=([A-Za-z0-9]+)/);c=(m?m[1]:c).toLowerCase().replace(/[^a-z0-9]/g,'');if(c.length>=6)location.search='?code='+c};
+ function parseCodeInput(v){var m=String(v||'').match(/code=([A-Za-z0-9]+)/);return cleanCode(m?m[1]:v)}
+ async function fetchOtherData(other){
+   other=cleanCode(other);
+   try{
+     var rec=await fetchJson('https://mi-nuozi-lvji.vercel.app/api/trip?code='+other,'GET',null,10000);
+     if(rec&&rec.data)return rec.data;
+     if(rec&&rec.payload)return JSON.parse(await unpack(rec.payload));
+   }catch(e){}
+   var base='https://mantledb.sh/v2/lvji-'+other+'/';
+   var meta=await fetchJson(base+'meta','GET',null,10000);
+   if(!meta||!meta.chunks)return null;
+   var prefix=meta.rev?('r'+meta.rev+'c'):'c',parts=[];
+   for(var i=0;i<meta.chunks;i++){var c=await fetchJson(base+prefix+i,'GET',null,10000);if(!c||typeof c.d!=='string')throw new Error('chunk missing');parts.push(c.d)}
+   return JSON.parse(await unpack(parts.join('')));
+ }
+ async function mergeOther(other){
+   other=cleanCode(other);
+   if(other.length<6||other===code){status('☁️ 这就是当前计划');return}
+   status('☁️ 正在找回之前的计划…');
+   try{
+     var data=await fetchOtherData(other);
+     if(!data||!Array.isArray(data.trips)||!data.trips.length){status('☁️ 那个链接里没有计划');return}
+     rememberCode(other,data.trips.map(function(t){return t.title||t.destination||'未命名计划'}));
+     var added=0,idMap={};
+     data.trips.forEach(function(t){
+       var title=String(t.title||'');
+       var exists=S.trips.some(function(x){return String(x.title||'')===title&&String(x.destination||'')===String(t.destination||'')&&String(x.startDate||'')===String(t.startDate||'')});
+       if(title.indexOf('示例')>=0||exists)return;
+       var nt=clone(t);nt.id=(typeof nid==='function'?nid():Date.now()*1000+added);idMap[t.id]=nt.id;S.trips.push(nt);added++;
+     });
+     if(!added){status('☁️ 之前的计划已经在当前列表里');return}
+     Object.keys(data).forEach(function(k){
+       if(k==='trips'||!Array.isArray(data[k]))return;
+       if(!Array.isArray(S[k]))S[k]=[];
+       data[k].forEach(function(x){
+         if(!x||idMap[x.tripId]==null)return;
+         var nx=clone(x);nx.tripId=idMap[x.tripId];nx.id=(typeof nid==='function'?nid():Date.now()*1000+Math.floor(Math.random()*1000));
+         S[k].push(nx);
+       });
+     });
+     if(typeof ui!=='undefined'){var firstAdded=S.trips[S.trips.length-added];if(firstAdded)ui.tripId=firstAdded.id}
+     origRender();schedule(100);
+     status('☁️ 已找回 '+added+' 个之前的计划，保存中…');
+   }catch(e){status('☁️ 找回失败，检查链接或网络再试')}
+ }
+ function openRecovery(){
+   var old=document.getElementById('cloud-recovery');if(old)old.remove();
+   var list=knownCodes();
+   var box=document.createElement('div');box.id='cloud-recovery';
+   box.style.cssText='position:fixed;inset:0;z-index:10000;background:rgba(40,25,10,.45);display:flex;align-items:flex-end;justify-content:center;padding:12px;box-sizing:border-box';
+   var rows=list.map(function(x){
+     var titles=x.titles&&x.titles.length?x.titles.join('、'):'本机打开过的计划';
+     var current=x.code===code?'（当前）':'';
+     return '<div style="display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #f3e2c7"><div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+titles.replace(/[<>&"]/g,'')+current+'</b><small style="color:#8a6d4f">'+x.code+'</small></div>'+(x.code===code?'':'<button data-recover-open="'+x.code+'" style="border:0;background:#fff;color:#b45309;border:1px solid #f2c063;border-radius:999px;padding:8px 10px">打开</button><button data-recover-merge="'+x.code+'" style="border:0;background:#f59e0b;color:#fff;border-radius:999px;padding:8px 10px">合并回来</button>')+'</div>';
+   }).join('');
+   box.innerHTML='<div style="background:#fff8ec;color:#33261a;width:100%;max-width:520px;max-height:82vh;overflow:auto;border-radius:22px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.25)"><div style="display:flex;align-items:center;gap:10px"><h3 style="margin:0;flex:1">找回之前的计划</h3><button id="cloud-recovery-close" style="border:0;background:transparent;font-size:24px">×</button></div><p style="color:#7a6552;line-height:1.5">之前和别人做的计划在他们那条带 code 的链接里。本机打开过的会列在下面；没列出的，把那条链接粘贴进来。</p>'+rows+'<input id="cloud-recovery-input" placeholder="粘贴之前的链接或邀请码" style="width:100%;box-sizing:border-box;margin-top:14px;padding:12px;border:1px solid #f2c063;border-radius:14px;background:#fff"><div style="display:flex;gap:8px;margin-top:10px"><button id="cloud-recovery-open-input" style="flex:1;border:0;background:#fff;color:#b45309;border:1px solid #f2c063;border-radius:999px;padding:11px">打开那个计划</button><button id="cloud-recovery-merge-input" style="flex:1;border:0;background:#f59e0b;color:#fff;border-radius:999px;padding:11px">合并到当前</button></div></div>';
+   document.body.appendChild(box);
+   document.getElementById('cloud-recovery-close').onclick=function(){box.remove()};
+   box.onclick=function(e){if(e.target===box)box.remove()};
+   box.querySelectorAll('[data-recover-open]').forEach(function(b){b.onclick=function(){location.search='?code='+b.dataset.recoverOpen}});
+   box.querySelectorAll('[data-recover-merge]').forEach(function(b){b.onclick=function(){box.remove();mergeOther(b.dataset.recoverMerge)}});
+   document.getElementById('cloud-recovery-open-input').onclick=function(){var c=parseCodeInput(document.getElementById('cloud-recovery-input').value);if(c.length>=6)location.search='?code='+c};
+   document.getElementById('cloud-recovery-merge-input').onclick=function(){var c=parseCodeInput(document.getElementById('cloud-recovery-input').value);box.remove();mergeOther(c)};
+ }
+ document.getElementById('cloud-join').onclick=openRecovery;
  function clone(x){return JSON.parse(JSON.stringify(x))}
  function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)+'-'+s.length}
  function stateHash(){return hash(JSON.stringify(S))}
@@ -157,7 +254,7 @@
    if(!data||typeof data!=='object')throw new Error('bad data');
    return {meta:{hash:rec.hash,updated:rec.updated},data:data};
  }
- function markSynced(meta,snapStr){
+ function markSynced(meta,snapStr){rememberCode(code,S.trips.map(function(t){return t.title||t.destination||'未命名计划'}));
    if(snapStr){base=JSON.parse(snapStr);lastHash=hash(snapStr)}else{base=clone(S);lastHash=stateHash()}
    remoteHash=(meta&&meta.hash)||lastHash;dirtySince=0;clearBackup(lastHash);
  }
