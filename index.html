@@ -1157,6 +1157,12 @@ body.nav-hidden:has(.generate-bar) #cloud-bar,body.nav-hidden:has(.generate-bar)
 body:has(.generate-bar) main{padding-bottom:calc(286px + env(safe-area-inset-bottom,0px))!important}
 @media(min-width:860px){.generate-bar{bottom:18px}}
 
+/* v50 新建按钮改棕色（不再白色被忽略、也不和加入同橙色）；二选一栏挂 body 贴底 */
+.generate-actions .btn.ghost,.gd-actions .btn.ghost,.plan-import-actions .btn.ghost{background:linear-gradient(120deg,#9a6a35,#7a4e21 60%,#65401a);color:#fff;border:1px solid rgba(101,64,26,.55);box-shadow:0 10px 24px rgba(122,78,33,.34)}
+body>.generate-bar{position:fixed;left:14px;right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:60}
+body.nav-hidden>.generate-bar{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+@media(min-width:860px){body>.generate-bar{bottom:18px}}
+
 </style>
 </head>
 <body>
@@ -1420,7 +1426,7 @@ function render(){
  var h='';
  if(S.trips.length>1){
    h+='<div class="wrap"><div class="tripchips" style="margin-top:calc(10px + env(safe-area-inset-top,0px))">'+S.trips.map(function(x){return '<button class="chip '+(t&&t.id===x.id?"on":"")+'" data-act="sel-trip" data-id="'+x.id+'">'+esc(x.title)+'</button>'}).join("")
-  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v49</span></div></div>';
+  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v50</span></div></div>';
  }
  var _pk=_pageKey;var _anim=!_samePage;window._lastPage=_pk;h+='<main class="wrap'+(_anim?' page-in':'')+'">';
  if(ui.tab==="home")h+=viewHome(t);
@@ -1438,6 +1444,9 @@ function render(){
  +'<button data-act="tab" data-v="mine" '+(ui.tab==="mine"?'aria-current="page" ':"")+'class="'+(ui.tab==="mine"?"on":"")+'"><span class="ic">👥</span>我的</button>'
  +'</div></nav>';
  app.innerHTML=h;noAutofill(app);restoreHScroll();
+ /* v50 二选一栏移出父层挂到 body 最外层：父层动画/滤镜会让 fixed 按长页面定位跑到中间，挂 body 后滚动始终贴底 */
+ document.querySelectorAll("body>.generate-bar").forEach(function(el){el.remove()});
+ var _gb=app.querySelector(".generate-bar");if(_gb)document.body.appendChild(_gb);
  if(ui.tab==="travel"&&ui.travel==="walk")drawWalkMap();
  if(t&&window.autoGeoTrip)setTimeout(function(){autoGeoTrip(t)},600);
 }
