@@ -990,12 +990,8 @@ body.nav-hidden .travel-tabs,body.nav-hidden .find-tabs{top:calc(8px + env(safe-
 @media(prefers-reduced-motion:reduce){.delbtn{transition:none}}
 
 /* v34 选地点移到行程 + 加安排表单简化 */
-.plan-tabs{display:flex;gap:6px;padding:5px;margin:0 0 14px;border-radius:999px;background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--line);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%)}
-.plan-tabs .chip{flex:1;min-height:44px;border:0;background:transparent;box-shadow:none;color:var(--sub)}
-.plan-tabs .chip.on{background:linear-gradient(120deg,#ffb03a,#f08300);color:#fff;box-shadow:0 8px 20px rgba(240,131,0,.30)}
 .item-more{margin:2px 0 14px}
 .item-more-body{padding-top:12px}
-@media(prefers-reduced-motion:reduce){.plan-tabs .chip{transition:none}}
 
 /* v35 排版与分区（色彩已由 v38 收回同橙色系） */
 :root{--c-orange:#f08300;--c-coral:#ff8e5e;--c-pink:#ec895f;--c-teal:#9f600e;--c-blue:#c4893b;--c-green:#a67e2d;--c-purple:#d99b6b;--c-yellow:#e9b949}
@@ -1017,7 +1013,6 @@ header{background:linear-gradient(115deg,rgba(255,237,213,.92),rgba(255,248,236,
 .travel-tabs .chip[data-v="pack"].on{background:linear-gradient(120deg,#e6ad62,#c4893b);box-shadow:0 8px 20px rgba(196,137,59,.26)}
 .travel-tabs .chip[data-v="food"].on{background:linear-gradient(120deg,#ff8a5c,#ec895f);box-shadow:0 8px 20px rgba(236,137,95,.26)}
 .travel-tabs .chip[data-v="walk"].on{background:linear-gradient(120deg,#e8b38a,#d99b6b);box-shadow:0 8px 20px rgba(217,155,107,.26)}
-.plan-tabs .chip[data-v="places"].on{background:linear-gradient(120deg,#c88937,#9f600e);box-shadow:0 8px 20px rgba(159,96,14,.28)}
 .find-tabs .chip[data-v="guides"].on{background:linear-gradient(120deg,#c88937,#9f600e);box-shadow:0 8px 20px rgba(159,96,14,.26)}
 .find-tabs .chip[data-v="box"].on{background:linear-gradient(120deg,#e8b38a,#d99b6b);box-shadow:0 8px 20px rgba(217,155,107,.26)}
 .bottomnav button[data-v="home"].on{color:var(--c-orange)}
@@ -1134,6 +1129,9 @@ body:has(.generate-bar) main{padding-bottom:calc(292px + env(safe-area-inset-bot
 .gd-actions{background:var(--bg);padding:12px 0 8px;z-index:2}
 
 /* v41 页眉删除：页签直接吸顶 */ .travel-tabs,.find-tabs{top:calc(8px + env(safe-area-inset-top,0px))} main{padding-top:calc(14px + env(safe-area-inset-top,0px))}
+
+/* v43 选地点放加安排下面 */
+.places-below-add{scroll-margin-top:76px}.places-open{margin-top:12px;min-height:54px;font-size:16px}
 
 </style>
 </head>
@@ -1316,7 +1314,7 @@ function guideCore(g){return g.items.filter(function(i){return !i.extra})}
 function guidePlaceCount(g){var s={};g.items.forEach(function(i){s[i.title]=1});return Object.keys(s).length}
 /* ---------- 状态（云端自动保存，分享链接同步；导出备份兜底） ---------- */
 var S={trips:[],items:[],expenses:[],packing:[],spots:[],walks:[],templates:[],comments:[],messages:[],photos:[],diaries:[],docs:[],foods:[],souvenirs:[]};
-var ui={tab:"home",travel:"plan",tripId:null,day:1,extraDays:0,billView:"detail",findMode:"guides",planMode:"list",popMore:false,foodMore:false,guideAll:false,box:null,rolling:false,planResult:null,weatherAdvice:null,chatAuthor:"",guideQ:"",popCity:"重庆",popTouched:false,popSel:{},nearTab:"food"};
+var ui={tab:"home",travel:"plan",tripId:null,day:1,extraDays:0,billView:"detail",findMode:"guides",planMode:"list",popMore:false,foodMore:false,guideAll:false,box:null,rolling:false,planResult:null,weatherAdvice:null,chatAuthor:"",guideQ:"",popCity:"重庆",popManualFor:"",popSel:{},nearTab:"food"};
 var _id=Date.now()*1000+Math.floor(Math.random()*1000);function nid(){return ++_id}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function validImg(u){u=String(u==null?"":u);return (/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(u)||/^https:\/\/[^\s"'<>]+$/.test(u))?u:""}
@@ -1342,6 +1340,7 @@ function reserveList(t){return S.items.filter(function(i){return i.tripId===t.id
 /* ---------- 路线/距离/天气/周边 ---------- */
 var CITY_GEO={"北京":[39.9042,116.4074],"上海":[31.2304,121.4737],"成都":[30.5728,104.0668],"重庆":[29.563,106.5516],"西安":[34.3416,108.9398],"杭州":[30.2741,120.1551],"南京":[32.0603,118.7969],"青岛":[36.0671,120.3826],"厦门":[24.4798,118.0894],"长沙":[28.2282,112.9388],"武汉":[30.5928,114.3055],"广州":[23.1291,113.2644],"深圳":[22.5431,114.0579],"苏州":[31.2989,120.5853],"西宁":[36.6171,101.7782],"大理":[25.6065,100.2676],"南昌":[28.682,115.8579],"汕头":[23.3535,116.6822],"昆明":[25.0389,102.7183],"丽江":[26.8721,100.2299],"桂林":[25.2736,110.2900],"哈尔滨":[45.8038,126.5349],"天津":[39.3434,117.3616],"洛阳":[34.6197,112.4540],"泉州":[24.8741,118.6757],"威海":[37.5131,122.1204],"扬州":[32.3942,119.4129],"景德镇":[29.2687,117.1784],"张家界":[29.3153,110.4341],"贵阳":[26.6470,106.6302],"三亚":[18.2528,109.5119],"敦煌":[40.1421,94.6618],"合肥":[31.8206,117.2272],"兰州":[36.0611,103.8343],"福州":[26.0745,119.2965],"无锡":[31.4912,120.3119],"宁波":[29.8683,121.544],"郑州":[34.7466,113.6254],"沈阳":[41.8057,123.4315],"大连":[38.914,121.6147],"长春":[43.8868,125.3245],"太原":[37.8706,112.5489],"呼和浩特":[40.8426,111.7492],"乌鲁木齐":[43.8256,87.6168],"拉萨":[29.6525,91.1721],"银川":[38.4872,106.2309],"海口":[20.044,110.1999],"南宁":[22.817,108.3669],"香港":[22.3193,114.1694],"澳门":[22.1987,113.5439]};
 function cityGeo(t){var d=(t&&t.destination)||"";for(var k in CITY_GEO)if(d.indexOf(k)>=0)return{lat:CITY_GEO[k][0],lng:CITY_GEO[k][1],city:k};return null}
+function guideForTrip(t){var d=String((t&&t.destination)||"").trim();if(!d)return null;return GUIDES.filter(function(g){return d.indexOf(g.city)>=0})[0]||null}
 function fmtDist(m){if(m==null||!isFinite(m))return"距离自动定位中";return m<1000?Math.round(m)+"m":(m/1000).toFixed(2)+"km"}
 function itemDist(a,b){if(!a||!b||a.lat==null||b.lat==null)return null;return hav(a,b)}
 function navUrl(i,t,mode){var m={car:"car",bus:"bus",walk:"walk",ride:"ride"}[mode]||"car";
@@ -1387,7 +1386,7 @@ function render(){
  var h='';
  if(S.trips.length>1){
    h+='<div class="wrap"><div class="tripchips" style="margin-top:calc(10px + env(safe-area-inset-top,0px))">'+S.trips.map(function(x){return '<button class="chip '+(t&&t.id===x.id?"on":"")+'" data-act="sel-trip" data-id="'+x.id+'">'+esc(x.title)+'</button>'}).join("")
-  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v42</span></div></div>';
+  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v43</span></div></div>';
  }
  var _pk=ui.tab+'/'+ui.travel;var _anim=_pk!==window._lastPage;window._lastPage=_pk;h+='<main class="wrap'+(_anim?' page-in':'')+'">';
  if(ui.tab==="home")h+=viewHome(t);
@@ -1517,7 +1516,7 @@ function viewPlan(t){
  if(ui.day===0){
   var shownDays=0;for(var qd=1;qd<=days;qd++)if(items.some(function(i){return i.day===qd}))shownDays++;
   h+='<div class="row" style="align-items:baseline;margin:2px 0 14px"><h2 class="sec grow" style="margin:0">总览</h2><span class="sm sub">'+shownDays+' 天 · '+items.length+' 个安排</span></div>';
-  if(!items.length)h+='<div class="card empty"><span class="ic"><img src="'+DOLL1+'" alt="咪和诺子公仔"></span><b>还没有安排</b><br>点上面「选地点」勾选，或点下面手动加。</div>';
+  if(!items.length)h+='<div class="card empty"><span class="ic"><img src="'+DOLL1+'" alt="咪和诺子公仔"></span><b>还没有安排</b><br>点下面手动加，或在加安排下面选地点勾选。</div>';
   for(var dd=1;dd<=days;dd++){
    var di=sorted(items.filter(function(i){return i.day===dd}));
    if(!di.length)continue;
@@ -1540,7 +1539,7 @@ function viewPlan(t){
  }
  var dayItems=sorted(items.filter(function(i){return i.day===ui.day}));
  var dayCost=dayItems.reduce(function(s,i){return s+i.costCents},0);
- if(!dayItems.length)h+='<div class="card empty"><span class="ic"><img src="'+DOLL1+'" alt="咪和诺子公仔"></span><b>这一天还空着</b><br>加个景点，或点上面「选地点」勾选。</div>';
+ if(!dayItems.length)h+='<div class="card empty"><span class="ic"><img src="'+DOLL1+'" alt="咪和诺子公仔"></span><b>这一天还空着</b><br>加个景点，或在加安排下面选地点勾选。</div>';
  else{
   var dtimes=dayItems.map(function(i){return i.startTime}).filter(Boolean).sort();
   var drange=dtimes.length?(dtimes[0]+(dtimes.length>1&&dtimes[dtimes.length-1]!==dtimes[0]?"–"+dtimes[dtimes.length-1]:"")):"时间待定";
@@ -1743,8 +1742,9 @@ function guideListHTML(){
  return list.map(guideCard).join("");
 }
 function viewSelectPlaces(t){
- var destGuide=GUIDES.filter(function(g){return t&&t.destination&&t.destination.indexOf(g.city)>=0})[0];
- if(!ui.popTouched&&destGuide)ui.popCity=destGuide.city;
+ var destGuide=guideForTrip(t);
+ /* 自动匹配行程城市：没手动切过城市时，选地点默认就是当前行程目的地 */
+ if(destGuide&&ui.popManualFor!==(t.id+"|"+t.destination))ui.popCity=destGuide.city;
  var popG=GUIDES.filter(function(g){return g.city===ui.popCity})[0]||GUIDES[0];
  var h='<label class="field discover-search"><span>搜城市或玩法</span><input class="inp" id="guide-q" placeholder="如：南昌 / 海边 / 古都" value="'+esc(ui.guideQ||"")+'"></label>';
   var popPlaces=[];popG.items.forEach(function(i){if(!popPlaces.some(function(p){return p.title===i.title}))popPlaces.push(i)});
@@ -1768,11 +1768,14 @@ function viewSelectPlaces(t){
  return h;
 }
 function viewPlanShell(t){
- var h='<div class="tabs plan-tabs" role="tablist" aria-label="行程方式">'
- +[["list","我的行程"],["places","选地点"]].map(function(x){return '<button class="chip '+(ui.planMode===x[0]?"on":"")+'" data-act="plan-mode" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';
- if(ui.planMode==="places")return h+viewSelectPlaces(t);
- if(!t)return h+'<div class="card empty"><span class="ic">🧭</span><b>还没有旅程</b><br>新建一次，先看示例，或点上面「选地点」直接生成。</div><button class="btn" data-act="new-trip">+ 新建旅程</button><button class="btn ghost" style="margin-top:10px" data-act="demo">先看示例</button>';
- return h+viewPlan(t);
+ /* 选地点放在加安排下面：行程列表与加安排在上，选地点入口紧跟其后，点开原地展开 */
+ var places='<section id="places-below-add" class="places-below-add">'
+  +(ui.planMode==="places"
+    ?'<div class="row" style="align-items:center;margin:22px 0 12px"><h2 class="sec grow" style="margin:0">📍 选地点</h2><button class="smallbtn" data-act="plan-mode" data-v="list">收起</button></div>'+viewSelectPlaces(t)
+    :'<button class="btn ghost places-open" data-act="plan-mode" data-v="places">📍 选地点 · 勾选加入行程</button>')
+  +'</section>';
+ if(!t)return '<div class="card empty"><span class="ic">🧭</span><b>还没有旅程</b><br>新建一次，先看示例，或在下面选地点直接生成。</div><button class="btn" data-act="new-trip">+ 新建旅程</button><button class="btn ghost" style="margin-top:10px" data-act="demo">先看示例</button>'+places;
+ return viewPlan(t)+places;
 }
 function viewFind(t){
  var h='<h2 class="big">发现</h2>'
@@ -1879,7 +1882,7 @@ function itemSheet(existing){
  var t=trip();if(!t){toast("先新建一次旅程");return}
  var i=existing||{kind:"sight",title:"",detail:"",day:ui.day||1,startTime:"",endTime:"",costCents:0,rating:0,note:"",mood:"",lat:null,lng:null,reserve:0,reserveDate:"",grabAt:""};
  var hasMore=!!(existing&&(i.detail||i.endTime||i.costCents||i.rating||i.mood||i.note||i.reserve||i.reserveDate||i.grabAt));
- var pickGuide=GUIDES.filter(function(x){return x.city===String(t.destination||"").trim()})[0]||GUIDES.filter(function(x){return x.city===ui.popCity})[0];
+ var pickGuide=guideForTrip(t)||GUIDES.filter(function(x){return x.city===ui.popCity})[0];
  var pickList=[];if(pickGuide){var seenP={};pickGuide.items.forEach(function(x){if(!seenP[x.title]){seenP[x.title]=1;pickList.push(x)}})}
  itemSheet._pick=pickList;
  openSheet(existing?"编辑行程":"加安排",
@@ -2393,6 +2396,7 @@ function discardWalk(){
  walk.running=false;walk.paused=false;walk.points=[];walk.markers=[];walk.elapsed=0;walk.gpsError="";
  render();toast("这次记录删掉了");
 }
+function scrollPlaces(){setTimeout(function(){var el=document.getElementById("places-below-add");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},60)}
 document.addEventListener("click",function(e){
  var el=e.target.closest("[data-act]");if(!el)return;
  var act=el.dataset.act,id=el.dataset.id,v=el.dataset.v,t=trip();
@@ -2400,15 +2404,15 @@ document.addEventListener("click",function(e){
  switch(act){
   case "tab":ui.tab=v;render();window.scrollTo({top:0,behavior:"smooth"});break;
   case "go":ui.tab="travel";ui.travel=v;if(v==="plan")ui.planMode="list";render();window.scrollTo({top:0,behavior:"smooth"});break;
-  case "go-places":ui.tab="travel";ui.travel="plan";ui.planMode="places";render();window.scrollTo({top:0,behavior:"smooth"});break;
-  case "plan-mode":ui.planMode=v;render();break;
+  case "go-places":ui.tab="travel";ui.travel="plan";ui.planMode="places";ui.popManualFor="";render();scrollPlaces();break;
+  case "plan-mode":ui.planMode=v;render();if(v==="places")scrollPlaces();break;
   case "travel-tab":ui.travel=v;render();break;
-  case "sel-trip":ui.tripId=+id;render();break;
-  case "sel-trip-go":ui.tripId=+id;ui.tab="travel";ui.travel="plan";ui.planMode="list";render();break;
+  case "sel-trip":ui.tripId=+id;ui.popManualFor="";render();break;
+  case "sel-trip-go":ui.tripId=+id;ui.popManualFor="";ui.tab="travel";ui.travel="plan";ui.planMode="list";render();break;
   case "new-trip":tripSheet(null);break;
   case "edit-trip":if(t)tripSheet(t,v==="budget");break;
   case "item-pick":{var pk=(itemSheet._pick||[])[+v];if(pk){var f=document.getElementById("sheet-form");if(f){f.title.value=pk.title;if(f.detail)f.detail.value=pk.detail||"";if(f.kind)f.kind.value=pk.kind;if(f.startTime&&pk.startTime&&!f.startTime.value)f.startTime.value=pk.startTime;var d=el.closest("details");if(d)d.open=false;toast("已选「"+pk.title+"」")}}break}
-  case "guide-places":{ui.popCity=el.dataset.city;ui.popTouched=true;ui.popSel={};ui.popMore=false;closeSheet();ui.tab="travel";ui.travel="plan";ui.planMode="places";render();break}
+  case "guide-places":{ui.popCity=el.dataset.city;ui.popManualFor=t?(t.id+"|"+t.destination):"none";ui.popSel={};ui.popMore=false;closeSheet();ui.tab="travel";ui.travel="plan";ui.planMode="places";render();scrollPlaces();break}
   case "trip-del":if(t)deleteTrip(t.id);break;
   case "trip-del-id":deleteTrip(+id);break;
   case "demo":demoTrip();break;
@@ -2432,7 +2436,7 @@ document.addEventListener("click",function(e){
   case "pop-more":ui.popMore=!ui.popMore;render();break;
   case "food-more":ui.foodMore=!ui.foodMore;render();break;
   case "recover-plan":{var jb=document.getElementById("cloud-join");if(jb)jb.click();else toast("同步条还没加载好，稍等一下")}break;
-  case "pop-city":ui.popCity=v;ui.popTouched=true;ui.popMore=false;render();break;
+  case "pop-city":ui.popCity=v;ui.popManualFor=t?(t.id+"|"+t.destination):"none";ui.popMore=false;render();break;
   case "pop-toggle":{var key=ui.popCity+"|"+v;ui.popSel[key]=ui.popSel[key]?0:1;render();break}
   case "pop-clear":ui.popSel={};render();toast("已选地点清空了");break;
   case "pop-gen":popGen(v==="new"?"new":"current");break;
@@ -2644,7 +2648,7 @@ function walkFinish(){
 render();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=42",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=43",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
