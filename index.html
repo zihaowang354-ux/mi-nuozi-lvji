@@ -877,6 +877,78 @@ header{background:color-mix(in srgb,var(--bg) 62%,transparent);
  main .card,main .pinkcard,main .guide,main .duo,.bar i,.cellcheck.on,.toast,.sheetwrap,
  .wx-day,.hero h2,.summary-num{animation:none}}
 
+/* v28 流光玻璃减量+搭配：玻璃只留悬浮层（页眉/底栏/页签/弹窗/同步条/Hero），
+   内容卡改实底暖白+分层柔影+渐变顶边，按钮撤循环流光改弹性按压+渐变位移。
+   搭配：弥散光晕背景、渐变描边、滚动显现、进度流光、打勾弹出、呼吸光(仅加号)。 */
+body::before{display:none!important;animation:none}
+body{background:
+ radial-gradient(560px 380px at 108% -6%,rgba(255,176,58,.34),transparent 65%),
+ radial-gradient(520px 360px at -12% 22%,rgba(255,214,165,.42),transparent 65%),
+ radial-gradient(480px 420px at 50% 108%,rgba(244,162,89,.22),transparent 65%),
+ var(--bg);background-attachment:fixed}
+/* 内容卡：实底，不再毛玻璃、不再表面流光 */
+.card,.pinkcard,.guide,.duo,.memberhead,.wxcard,.summary-card,.settings-list,.nextrow,.nearcard,.itemcard{
+ background:var(--card);border:1px solid var(--line);
+ box-shadow:0 1px 2px rgba(180,110,20,.05),0 10px 28px rgba(180,110,20,.08);
+ backdrop-filter:none;-webkit-backdrop-filter:none}
+.card::after,.pinkcard::after,.guide::after,.summary-card::after,.wxcard::after,.duo::after{
+ content:none!important;display:none!important;animation:none}
+.wxcard{background:linear-gradient(125deg,#ffedd5,#fff7ea 58%,#ffe7d1)!important}
+.summary-card{border-top:3px solid transparent;
+ background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,#ffb03a,#f08300) border-box}
+.summary-card:nth-child(2){background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,#f08300,#e8720c) border-box}
+.summary-card:nth-child(3){background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,#ffcf87,#ffb03a) border-box}
+.guide{background:linear-gradient(160deg,#fffdf9,#fff3e0)}
+.guide:nth-child(3n+2){background:linear-gradient(160deg,#fff8ec,#ffedd5)}
+.guide:nth-child(3n){background:linear-gradient(160deg,#fffdf9,#ffe7d1)}
+.guide::before{background:linear-gradient(180deg,rgba(255,176,58,.16),transparent 55%)}
+.pinkcard{border-left:3px solid #ffb03a}
+.pinknote{background:var(--soft);border:1px solid var(--line)}
+.wx-day{background:rgba(255,255,255,.72);border:1px solid var(--line)}
+/* 按钮/选中胶囊：撤循环流光，改渐变位移+弹性按压 */
+.btn::after,.chip.on::after,.smallbtn.solid::after{content:none!important;display:none!important;animation:none}
+.btn{background:linear-gradient(120deg,#ffb03a,#f08300 55%,#e8720c);background-size:180% 100%;background-position:0 0;
+ transition:transform .22s cubic-bezier(.34,1.56,.64,1),background-position .45s ease,box-shadow .3s ease,filter .2s}
+.btn:active{transform:scale(.96);background-position:100% 0;filter:brightness(1.05)}
+.chip.on,.smallbtn.solid,.travel-tabs .chip.on,.find-tabs .chip.on,.tripchips .chip.on{
+ background:linear-gradient(120deg,#ffb03a,#f08300);box-shadow:0 8px 20px rgba(240,131,0,.30)}
+.chip,.smallbtn{background:var(--card);border:1px solid var(--line);box-shadow:none;
+ backdrop-filter:none;-webkit-backdrop-filter:none}
+.btn.ghost{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}
+.inp{background:#fffdf9;backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(prefers-color-scheme:dark){.inp{background:rgba(0,0,0,.25)}.wx-day{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)}
+ .guide,.guide:nth-child(3n+2),.guide:nth-child(3n){background:linear-gradient(160deg,#332416,#2c2016)}
+ .wxcard{background:linear-gradient(125deg,#453018,#332416 58%,#3a2a18)!important}
+ .summary-card{background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,#ffb03a,#f08300) border-box}}
+/* 悬浮层保留玻璃，但降饱和、降透明，克制 */
+header{background:color-mix(in srgb,var(--bg) 86%,transparent);
+ backdrop-filter:blur(16px) saturate(140%);-webkit-backdrop-filter:blur(16px) saturate(140%)}
+.travel-tabs,.find-tabs{background:color-mix(in srgb,var(--card) 88%,transparent);
+ backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%)}
+.bottomnav{background:color-mix(in srgb,var(--card) 90%,transparent);
+ backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%)}
+.sheet{background:linear-gradient(180deg,#fffaf1,var(--bg));
+ backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(prefers-color-scheme:dark){.sheet{background:linear-gradient(180deg,#332416,var(--bg))}}
+#cloud-bar{background:color-mix(in srgb,var(--card) 92%,transparent)!important;
+ backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%)}
+.toast{backdrop-filter:blur(12px) saturate(130%);-webkit-backdrop-filter:blur(12px) saturate(130%)}
+/* Hero 只留一层慢液态光斑，撤第二层扫光 */
+.hero::before{background:radial-gradient(300px 200px at 95% 0%,rgba(255,255,255,.30),transparent 65%);animation:none}
+.hero::after{opacity:.55;animation-duration:12s}
+.bottomnav button.plus{animation-duration:4.5s}
+@media(prefers-reduced-motion:reduce){.hero::after,.bottomnav button.plus{animation:none}.btn{transition:none}}
+
+/* v28 公仔头裁切修复：撤正方形 cover，全部完整显示不裁头不裁边 */
+.logo img,.hero .doll,.bottomnav .ic img,.empty .ic img{
+ aspect-ratio:auto!important;object-fit:contain!important;object-position:center bottom}
+.logo{overflow:hidden}
+.logo img{width:100%;height:100%;padding:4px 3px 2px;box-sizing:border-box}
+.hero .doll{width:118px;height:auto;right:8px;bottom:0}
+@media(max-width:640px){.hero .doll{width:112px;right:6px}}
+.bottomnav .ic img{width:34px;height:28px}
+.empty .ic img{width:auto;height:76px}
+
 </style>
 </head>
 <body>
@@ -1127,7 +1199,7 @@ function render(){
  document.body.dataset.section=ui.tab==="travel"?ui.travel:ui.tab;
  var nav=[["home","🏠","首页"],["travel","🧭","旅行"],["find","✨","发现"],["mine","👥","我的"]];
  var h='<header><div class="wrap"><div class="hrow"><div class="logo"><img src="'+DOLL1+'" alt="咪和诺子公仔"></div>'
- +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v27</p></div>'
+ +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v28</p></div>'
  +'<nav class="topnav" aria-label="主导航">'+nav.map(function(n){return '<button data-act="tab" data-v="'+n[0]+'" class="'+(ui.tab===n[0]?"on":"")+'">'+n[2]+'</button>'}).join("")+'</nav>'
  +(t?'<button class="smallbtn" data-act="members">👥 '+members(t).length+'人</button>':"")
  +'</div>';
@@ -2246,7 +2318,7 @@ function walkFinish(){
 render();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=27",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=28",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
