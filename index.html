@@ -430,6 +430,24 @@ header{background:linear-gradient(180deg,color-mix(in srgb,var(--accent,#f59e0b)
 }
 @media(prefers-reduced-motion:reduce){body::before,.wxcard::after{animation:none}}
 
+/* v23 高级风格融合：液态玻璃 + 渐变光泽 + 精致排版 */
+h1{background:linear-gradient(100deg,var(--ink) 30%,var(--accent,#f59e0b) 75%,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero{background:linear-gradient(125deg,#f97316,#f59e0b 45%,#ec4899 85%,#8b5cf6)}
+.hero h2{text-shadow:0 2px 18px rgba(120,40,0,.35);letter-spacing:-.03em}
+.card{border-radius:28px}
+.btn{background:linear-gradient(115deg,color-mix(in srgb,var(--accent,#f59e0b) 82%,#fff),var(--accent,#f59e0b) 55%,color-mix(in srgb,var(--accent,#f59e0b) 78%,#ec4899));box-shadow:0 10px 26px color-mix(in srgb,var(--accent,#f59e0b) 42%,transparent),inset 0 1px 0 rgba(255,255,255,.6);letter-spacing:.02em}
+.btn.ghost{background:color-mix(in srgb,var(--card) 72%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+.btn.red{background:linear-gradient(115deg,#ffe3ec,#ffd3e2);color:#d92d20;box-shadow:none}
+.bottomnav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));border-radius:30px;padding-bottom:2px}
+.bottomnav button.on{background:color-mix(in srgb,var(--accent,#f59e0b) 16%,transparent);border-radius:20px}
+h2.sec::after{content:"";display:block;height:3px;width:44px;margin-top:5px;border-radius:99px;background:linear-gradient(90deg,var(--accent,#f59e0b),#ec4899,transparent)}
+.summary-num{font-size:26px;font-weight:900;letter-spacing:-.02em;background:linear-gradient(100deg,var(--ink),var(--accent,#f59e0b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.guide .b{letter-spacing:-.02em}
+.chip.on{box-shadow:0 8px 20px color-mix(in srgb,var(--accent,#f59e0b) 40%,transparent),inset 0 1px 0 rgba(255,255,255,.55)}
+.sheet{border:1px solid rgba(255,255,255,.5);box-shadow:0 -18px 50px rgba(120,60,0,.25),inset 0 1px 0 rgba(255,255,255,.65)}
+.logo{box-shadow:0 10px 24px color-mix(in srgb,var(--accent,#f59e0b) 45%,transparent),inset 0 1px 0 rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.55)}
+@media(prefers-color-scheme:dark){.sheet{border-color:rgba(255,255,255,.14)}.btn.red{background:linear-gradient(115deg,#452b39,#3a2430)}}
+
 </style>
 </head>
 <body>
@@ -680,7 +698,7 @@ function render(){
  document.body.dataset.section=ui.tab==="travel"?ui.travel:ui.tab;
  var nav=[["home","🏠","首页"],["travel","🧭","旅行"],["find","✨","发现"],["mine","👥","我的"]];
  var h='<header><div class="wrap"><div class="hrow"><div class="logo"><img src="'+DOLL1+'" alt="咪和诺子公仔"></div>'
- +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v22</p></div>'
+ +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v23</p></div>'
  +'<nav class="topnav" aria-label="主导航">'+nav.map(function(n){return '<button data-act="tab" data-v="'+n[0]+'" class="'+(ui.tab===n[0]?"on":"")+'">'+n[2]+'</button>'}).join("")+'</nav>'
  +(t?'<button class="smallbtn" data-act="members">👥 '+members(t).length+'人</button>':"")
  +'</div>';
@@ -1799,7 +1817,7 @@ function walkFinish(){
 render();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=22",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=23",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
