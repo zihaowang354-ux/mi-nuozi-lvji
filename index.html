@@ -906,17 +906,33 @@ function viewDiary(t){
 function viewFood(t){
  var foods=S.foods.filter(function(f){return f.tripId===t.id});
  var done=foods.filter(function(f){return f.done}).length;
- var h='<h2 class="big">🍜 美食打卡</h2><p class="sub" style="margin-top:-6px">'+esc(t.city||"")+'想吃的都列上，吃一家勾一家，两个人一起打卡。</p>';
+ var geo=cityGeo(t),city=geo?geo.city:String(t.destination||"").trim();
+ var info=GUIDE_INFO[city];
+ var recs=[];
+ if(info&&info.food)recs=info.food.split("、").map(function(x){return x.trim()}).filter(function(x,i,a){return x&&a.indexOf(x)===i});
+ var pending=recs.filter(function(x){return !foods.some(function(f){return f.name===x})});
+ var h='<h2 class="big">🍜 美食打卡</h2><p class="sub" style="margin-top:-6px">'+(city?esc(city)+" · ":"")+'想吃的都列上，吃一家勾一家，两个人一起打卡。</p>';
  h+='<section class="card" style="margin-bottom:14px"><div class="row"><b class="grow">'+done+'/'+foods.length+' 已吃</b><button class="smallbtn solid" data-act="food-new">+ 加想吃的</button></div>'
  +'<div class="bar" style="margin-top:12px"><i style="width:'+(foods.length?Math.round(done/foods.length*100):0)+'%"></i></div></section>';
- if(foods.length)h+='<section class="card">'+foods.map(function(f){
+ if(recs.length){
+  h+='<section class="card" style="margin-bottom:14px"><div class="row"><b class="grow">🌶️ '+esc(city)+'当地推荐美食</b><span class="xs mut">'+recs.length+' 样必吃</span></div>'
+  +'<p class="xs mut" style="margin:6px 0 12px">点「+ 加入」加进打卡清单，点「导航」用高德搜店。已加入的不会重复出现。</p>';
+  if(pending.length){
+   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">'+pending.map(function(x){
+     return '<div style="background:var(--soft);border-radius:15px;padding:11px 12px"><b style="display:block;margin-bottom:8px">'+esc(x)+'</b>'
+     +'<div class="row" style="gap:7px"><button class="smallbtn solid" style="flex:1;padding:7px 4px;font-size:13px;white-space:nowrap" data-act="food-add-name" data-v="'+esc(x)+'">+ 加入</button>'
+     +'<a class="smallbtn" style="flex:1;padding:7px 4px;font-size:13px;white-space:nowrap;text-decoration:none" target="_blank" rel="noopener" href="https://uri.amap.com/search?keyword='+encodeURIComponent(city+" "+x)+'&src=mi-nuozi-lvji">导航 ›</a></div></div>'}).join("")+'</div>'
+   +'<button class="btn ghost" style="margin-top:12px" data-act="food-add-all">把这 '+pending.length+' 样全部加入打卡</button>';
+  }else h+='<p class="sub sm" style="margin:0">推荐的都加进清单啦，吃一家勾一家。</p>';
+  h+='</section>';
+ }else if(city){
+  h+='<section class="card" style="margin-bottom:14px"><b>🌶️ '+esc(city)+'当地推荐美食</b><p class="sub sm" style="margin:6px 0 0">攻略库里暂时没有「'+esc(city)+'」的必吃清单，先点「+ 加想吃的」手动加；目的地填 50 城攻略里的城市会自动出推荐。</p></section>';
+ }
+ if(foods.length)h+='<section class="card"><b style="display:block;margin-bottom:10px">我的打卡清单</b>'+foods.map(function(f){
    return '<div class="row" style="background:var(--soft);border-radius:15px;padding:10px 13px;margin-bottom:8px"><button data-act="food-toggle" data-id="'+f.id+'" aria-label="打卡'+esc(f.name)+'" style="width:44px;height:44px;border-radius:50%;flex:none;background:'+(f.done?"var(--green)":"var(--card)")+';color:#fff;border:2px solid var(--line)">'+(f.done?"✓":"")+'</button>'
    +'<button class="grow" style="text-align:left;min-height:34px" data-act="food-edit" data-id="'+f.id+'"><b style="'+(f.done?"text-decoration:line-through;opacity:.6":"")+'">'+esc(f.name)+'</b>'+(f.rating?' <span style="color:#e8a100">'+"★".repeat(f.rating)+'</span>':"")+(f.note?'<br><span class="xs sub">'+esc(f.note)+'</span>':"")+'</button>'
-   +'<a class="smallbtn" target="_blank" rel="noopener" href="https://uri.amap.com/search?keyword='+encodeURIComponent((t.city||"")+" "+f.name)+'">导航 ›</a></div>'}).join("")+'</section>';
- else h+='<div class="card empty"><span class="ic">🍜</span>还没列想吃的，点「+ 加想吃的」开始。</div>';
- var info=GUIDE_INFO[t.city];
- if(info&&info.food){var sug=info.food.split("、").map(function(x){return x.trim()}).filter(function(x){return x&&!foods.some(function(f){return f.name===x})});
-  if(sug.length)h+='<section class="card" style="margin-top:14px"><b>'+esc(t.city)+'必吃推荐</b><p class="xs mut">点一下加进打卡清单</p><div class="row" style="flex-wrap:wrap">'+sug.map(function(x){return '<button class="chip" data-act="food-add-name" data-v="'+esc(x)+'">+ '+esc(x)+'</button>'}).join("")+'</div></section>';}
+   +'<a class="smallbtn" target="_blank" rel="noopener" href="https://uri.amap.com/search?keyword='+encodeURIComponent((city?city+" ":"")+f.name)+'&src=mi-nuozi-lvji">导航 ›</a></div>'}).join("")+'</section>';
+ else h+='<div class="card empty"><span class="ic">🍜</span>还没列想吃的，从上面当地推荐里挑，或点「+ 加想吃的」。</div>';
  return h;
 }
 function viewToolbox(t){
@@ -1611,6 +1627,7 @@ document.addEventListener("click",function(e){
   case "doc-del":S.docs=S.docs.filter(function(x){return x.id!==+id});closeSheet();render();toast("删掉了");break;
   case "food-new":foodSheet(null);break;
   case "food-add-name":{var ft=curTrip();if(ft&&v&&!S.foods.some(function(f){return f.tripId===ft.id&&f.name===v})){S.foods.push({id:nid(),tripId:ft.id,name:v,note:"",rating:0,done:0});render();toast("加进美食打卡了")}break}
+  case "food-add-all":{var ft2=curTrip();if(ft2){var g2=cityGeo(ft2),c2=g2?g2.city:String(ft2.destination||"").trim(),inf2=GUIDE_INFO[c2],added=0;if(inf2&&inf2.food)inf2.food.split("、").forEach(function(x){x=x.trim();if(x&&!S.foods.some(function(f){return f.tripId===ft2.id&&f.name===x})){S.foods.push({id:nid(),tripId:ft2.id,name:x,note:c2+"必吃",rating:0,done:0});added++}});render();toast(added?"已加入 "+added+" 样当地美食":"推荐的都已在清单里")}break}
   case "food-edit":foodSheet(byId(S.foods,id));break;
   case "food-del":S.foods=S.foods.filter(function(x){return x.id!==+id});closeSheet();render();toast("删掉了");break;
   case "food-toggle":{var fd2=byId(S.foods,id);if(fd2){fd2.done=fd2.done?0:1;render();if(fd2.done)toast("🍜 「"+fd2.name+"」打卡成功")}break}
