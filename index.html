@@ -37,7 +37,7 @@ h1{font-size:21px;margin:0;letter-spacing:-.02em}.hsub{color:var(--sub);font-siz
 .topnav button{padding:8px 16px;border-radius:999px;font-weight:700;color:var(--sub)}
 .topnav button.on{background:var(--card);color:var(--blue)}
 @media(min-width:860px){.topnav{display:flex}.bottomnav{display:none!important}main{padding-bottom:60px!important}}
-main{padding:14px 0 calc(108px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+main{padding:14px 0 calc(188px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .card{background:var(--card);border-radius:24px;padding:20px;box-shadow:var(--shadow)}
 .grid2{display:grid;gap:14px}@media(min-width:860px){.grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:repeat(3,1fr)!important}}
 .grid3{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
@@ -86,7 +86,7 @@ h2.sec{font-size:19px;margin:26px 0 10px}h2.big{font-size:25px;margin:4px 0 12px
 .inp:focus{border-color:var(--sky)}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .err{color:var(--red);font-weight:700;font-size:14px}
-.toast{position:fixed;left:50%;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);z-index:80;background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 18px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(176px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);z-index:80;background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 18px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:92vw;text-align:center}
 @media(min-width:860px){.toast{bottom:34px}}
 /* 双人表 */
 .duo{background:var(--card);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);margin-bottom:14px;border:1px solid var(--line)}
@@ -193,7 +193,7 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;flex:none}
 .overviewday{background:var(--bluecell);border-radius:14px;padding:10px 16px;font-weight:900;margin:18px 0 8px}
 .ovrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 4px}
 .ovdist{color:var(--mut);font-size:13px;margin-left:58px;border-left:1px solid var(--line);padding:4px 0 4px 14px}
-.mapfab{position:sticky;bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));float:right;background:#1c2b33;color:#fff;border-radius:999px;padding:13px 22px;font-weight:800;box-shadow:0 10px 26px rgba(0,0,0,.28);z-index:5}
+.mapfab{position:sticky;bottom:calc(176px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));float:right;background:#1c2b33;color:#fff;border-radius:999px;padding:13px 22px;font-weight:800;box-shadow:0 10px 26px rgba(0,0,0,.28);z-index:5}
 @media(min-width:860px){.mapfab{bottom:24px}}
 .mapstrip{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:6px 2px 12px}
 .mapnum{width:34px;height:34px;min-height:34px;border-radius:50%;background:#ff8fab;color:#fff;font-weight:900;flex:none}
@@ -229,7 +229,7 @@ input[type=checkbox],input[type=radio]{width:22px;height:22px;flex:none}
  .pinkcard{padding:12px 14px;border-radius:20px}
  .pinkthumb{width:52px;height:52px}
  .distrow{margin-bottom:8px}
- .mapfab{bottom:calc(152px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:12px 18px;font-size:14px}
+ .mapfab{bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:12px 18px;font-size:14px}
  .poprow{gap:9px}.heart{width:38px}
  .sheet{max-height:92dvh;border-radius:24px 24px 0 0}
  .transrow{padding:15px 14px;font-size:15px}
@@ -1690,7 +1690,7 @@ render();
  bar.innerHTML='<span id="cloud-status">☁️ 连接中…</span><b>'+code+'</b><button id="cloud-copy" style="border:0;background:#f59e0b;color:#fff;border-radius:999px;padding:7px 10px;white-space:nowrap">复制分享链接</button><button id="cloud-join" style="border:0;background:#fff;color:#b45309;border-radius:999px;padding:7px 10px;white-space:nowrap">找回计划</button><button id="cloud-hide" aria-label="隐藏分享弹窗" title="隐藏" style="border:0;background:transparent;color:#7a4a00;border-radius:50%;width:32px;height:32px;flex:none;font-size:18px;line-height:1">×</button>';
  document.body.appendChild(bar);
  var mini=document.createElement('button');mini.id='cloud-mini';mini.textContent='☁️';mini.title='分享/同步';mini.setAttribute('aria-label','显示分享弹窗');mini.style.cssText='position:fixed;right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9999;width:44px;height:44px;border-radius:50%;border:1px solid #f2c063;background:#fff8ec;box-shadow:0 4px 16px rgba(0,0,0,.15);display:none;font-size:20px';document.body.appendChild(mini);
- var cst=document.createElement('style');cst.textContent='main{padding-bottom:calc(168px + env(safe-area-inset-bottom,0px))!important}#cloud-status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}@media(max-width:560px){#cloud-bar{left:10px;right:10px;justify-content:space-between}#cloud-bar b{display:none}#cloud-copy,#cloud-join{padding:7px 8px!important}}@media(min-width:860px){main{padding-bottom:84px!important}#cloud-bar,#cloud-mini{bottom:18px!important}}';document.head.appendChild(cst);
+ var cst=document.createElement('style');cst.textContent='main{padding-bottom:calc(248px + env(safe-area-inset-bottom,0px))!important}html{scroll-padding-bottom:calc(248px + env(safe-area-inset-bottom,0px))}#cloud-status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}@media(max-width:560px){#cloud-bar{left:10px;right:10px;justify-content:space-between}#cloud-bar b{display:none}#cloud-copy,#cloud-join{padding:7px 8px!important}}@media(min-width:860px){main{padding-bottom:84px!important}#cloud-bar,#cloud-mini{bottom:18px!important}}';document.head.appendChild(cst);
  document.getElementById('cloud-hide').onclick=function(){bar.style.display='none';mini.style.display='block';try{sessionStorage.setItem('cloud-bar-hidden','1')}catch(e){}};
  mini.onclick=function(){bar.style.display='flex';mini.style.display='none';try{sessionStorage.removeItem('cloud-bar-hidden')}catch(e){}};
  try{if(sessionStorage.getItem('cloud-bar-hidden')){bar.style.display='none';mini.style.display='block'}}catch(e){}
