@@ -1277,8 +1277,8 @@ function shareImage(){
  var t=trip();if(!t){toast("先新建一次旅程");return}
  var items=S.items.filter(function(i){return i.tripId===t.id});
  var days={};items.forEach(function(i){(days[i.day]=days[i.day]||[]).push(i)});
- var pp=packProgress(t),photos=S.photos.filter(function(p){return p.tripId===t.id}).slice(0,6);
- var diaries=S.diaries.filter(function(d){return d.tripId===t.id}).slice(0,3);
+ var pp=packProgress(t),photos=[];
+ var diaries=[];
  var lines=[];
  Object.keys(days).sort(function(a,b){return a-b}).forEach(function(d){
   lines.push({h:"第 "+d+" 天"+(t.startDate?" · "+addDaysStr(t.startDate,d-1):"")});
