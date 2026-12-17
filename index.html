@@ -1139,6 +1139,11 @@ body:has(.generate-bar) main{padding-bottom:calc(292px + env(safe-area-inset-bot
 #city-chips{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-behavior:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 #city-chips::-webkit-scrollbar{display:none}
 
+/* v47 搜索框彻底关自动填充：type=search+写死属性，iOS 不再弹自动填充联系人；点按区域明确 */
+.discover-search{position:relative;z-index:1}
+.discover-search .inp{position:relative;z-index:1;pointer-events:auto;touch-action:manipulation;scroll-margin-top:96px;-webkit-appearance:none;appearance:none}
+.discover-search .inp::-webkit-search-cancel-button,.discover-search .inp::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+
 </style>
 </head>
 <body>
@@ -1346,8 +1351,8 @@ function reserveList(t){return S.items.filter(function(i){return i.tripId===t.id
 /* ---------- 路线/距离/天气/周边 ---------- */
 var CITY_GEO={"北京":[39.9042,116.4074],"上海":[31.2304,121.4737],"成都":[30.5728,104.0668],"重庆":[29.563,106.5516],"西安":[34.3416,108.9398],"杭州":[30.2741,120.1551],"南京":[32.0603,118.7969],"青岛":[36.0671,120.3826],"厦门":[24.4798,118.0894],"长沙":[28.2282,112.9388],"武汉":[30.5928,114.3055],"广州":[23.1291,113.2644],"深圳":[22.5431,114.0579],"苏州":[31.2989,120.5853],"西宁":[36.6171,101.7782],"大理":[25.6065,100.2676],"南昌":[28.682,115.8579],"汕头":[23.3535,116.6822],"昆明":[25.0389,102.7183],"丽江":[26.8721,100.2299],"桂林":[25.2736,110.2900],"哈尔滨":[45.8038,126.5349],"天津":[39.3434,117.3616],"洛阳":[34.6197,112.4540],"泉州":[24.8741,118.6757],"威海":[37.5131,122.1204],"扬州":[32.3942,119.4129],"景德镇":[29.2687,117.1784],"张家界":[29.3153,110.4341],"贵阳":[26.6470,106.6302],"三亚":[18.2528,109.5119],"敦煌":[40.1421,94.6618],"合肥":[31.8206,117.2272],"兰州":[36.0611,103.8343],"福州":[26.0745,119.2965],"无锡":[31.4912,120.3119],"宁波":[29.8683,121.544],"郑州":[34.7466,113.6254],"沈阳":[41.8057,123.4315],"大连":[38.914,121.6147],"长春":[43.8868,125.3245],"太原":[37.8706,112.5489],"呼和浩特":[40.8426,111.7492],"乌鲁木齐":[43.8256,87.6168],"拉萨":[29.6525,91.1721],"银川":[38.4872,106.2309],"海口":[20.044,110.1999],"南宁":[22.817,108.3669],"香港":[22.3193,114.1694],"澳门":[22.1987,113.5439]};
 function cityGeo(t){var d=(t&&t.destination)||"";for(var k in CITY_GEO)if(d.indexOf(k)>=0)return{lat:CITY_GEO[k][0],lng:CITY_GEO[k][1],city:k};return null}
-var NOFILL=' autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"';
-function noAutofill(root){try{(root||document).querySelectorAll("input,textarea,form").forEach(function(el){el.setAttribute("autocomplete","off");el.setAttribute("autocorrect","off");el.setAttribute("autocapitalize","off");el.setAttribute("spellcheck","false")})}catch(e){}}
+var NOFILL=' autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-autocomplete="none" data-1p-ignore="true" data-lpignore="true" data-form-type="other"';
+function noAutofill(root){try{(root||document).querySelectorAll("input,textarea,form").forEach(function(el){el.setAttribute("autocomplete","off");el.setAttribute("autocorrect","off");el.setAttribute("autocapitalize","none");el.setAttribute("spellcheck","false");el.setAttribute("aria-autocomplete","none");el.setAttribute("data-1p-ignore","true");el.setAttribute("data-lpignore","true");el.setAttribute("data-form-type","other")})}catch(e){}}
 function guideForTrip(t){var d=String((t&&t.destination)||"").trim();if(!d)return null;return GUIDES.filter(function(g){return d.indexOf(g.city)>=0})[0]||null}
 function fmtDist(m){if(m==null||!isFinite(m))return"距离自动定位中";return m<1000?Math.round(m)+"m":(m/1000).toFixed(2)+"km"}
 function itemDist(a,b){if(!a||!b||a.lat==null||b.lat==null)return null;return hav(a,b)}
@@ -1402,7 +1407,7 @@ function render(){
  var h='';
  if(S.trips.length>1){
    h+='<div class="wrap"><div class="tripchips" style="margin-top:calc(10px + env(safe-area-inset-top,0px))">'+S.trips.map(function(x){return '<button class="chip '+(t&&t.id===x.id?"on":"")+'" data-act="sel-trip" data-id="'+x.id+'">'+esc(x.title)+'</button>'}).join("")
-  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v46</span></div></div>';
+  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v47</span></div></div>';
  }
  var _pk=_pageKey;var _anim=!_samePage;window._lastPage=_pk;h+='<main class="wrap'+(_anim?' page-in':'')+'">';
  if(ui.tab==="home")h+=viewHome(t);
@@ -1762,7 +1767,7 @@ function viewSelectPlaces(t){
  /* 自动匹配行程城市：没手动切过城市时，选地点默认就是当前行程目的地 */
  if(destGuide&&ui.popManualFor!==(t.id+"|"+t.destination))ui.popCity=destGuide.city;
  var popG=GUIDES.filter(function(g){return g.city===ui.popCity})[0]||GUIDES[0];
- var h='<label class="field discover-search"><span>搜城市或玩法</span><input class="inp" id="guide-q" placeholder="如：南昌 / 海边 / 古都" value="'+esc(ui.guideQ||"")+'"></label>';
+ var h='<label class="field discover-search"><span>搜城市或玩法</span><input class="inp" id="guide-q" type="search" name="lvji-city-q" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="search" enterkeyhint="search" aria-autocomplete="none" data-1p-ignore="true" data-lpignore="true" data-form-type="other" placeholder="如：南昌 / 海边 / 古都" value="'+esc(ui.guideQ||"")+'"></label>';
   var popPlaces=[];popG.items.forEach(function(i){if(!popPlaces.some(function(p){return p.title===i.title}))popPlaces.push(i)});
   var popCount=Object.keys(ui.popSel).filter(function(k){return ui.popSel[k]&&k.indexOf(popG.city+"|")===0}).length;
   var placeList=popPlaces.filter(function(i){return i.kind!=="food"}),foodList=popPlaces.filter(function(i){return i.kind==="food"});
@@ -1795,7 +1800,7 @@ function viewPlanShell(t){
 }
 function viewFind(t){
  var h='<h2 class="big">发现</h2>'
- +'<label class="field discover-search"><span>搜城市或玩法</span><input class="inp" id="guide-q" placeholder="如：南昌 / 海边 / 古都" value="'+esc(ui.guideQ||"")+'"></label>'
+ +'<label class="field discover-search"><span>搜城市或玩法</span><input class="inp" id="guide-q" type="search" name="lvji-city-q" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="search" enterkeyhint="search" aria-autocomplete="none" data-1p-ignore="true" data-lpignore="true" data-form-type="other" placeholder="如：南昌 / 海边 / 古都" value="'+esc(ui.guideQ||"")+'"></label>'
  +'<div class="tabs find-tabs" role="tablist" aria-label="发现方式">'
  +[["guides","攻略"],["box","盲盒"]].map(function(x){return '<button class="chip '+(ui.findMode===x[0]?"on":"")+'" data-act="find-mode" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")
  +'</div>';
