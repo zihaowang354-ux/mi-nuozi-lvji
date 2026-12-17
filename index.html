@@ -843,6 +843,40 @@ header{background:color-mix(in srgb,var(--bg) 62%,transparent);
  .card::after,.pinkcard::after,.guide::after,.summary-card::after,.wxcard::after,.duo::after,
  .btn::after,.chip.on::after,.smallbtn.solid::after,.hero::after,.bottomnav button.plus,.bottomnav button.on .ic{animation:none}}
 
+/* v27 精选高级动效：只加适合的，不堆砌。滚动显现/流光进度/打勾弹出/弹簧提示 */
+@supports(animation-timeline:view()){
+ main .card,main .pinkcard,main .guide,main .duo{
+  animation:v27reveal .7s cubic-bezier(.22,.9,.3,1) both;animation-timeline:view();animation-range:entry 0% entry 55%}}
+@keyframes v27reveal{from{opacity:.25;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
+.bar i{background:linear-gradient(90deg,#ffb03a,#f08300,#ffb03a);background-size:200% 100%;
+ animation:v27flow 2.6s linear infinite}
+@keyframes v27flow{from{background-position:0 0}to{background-position:-200% 0}}
+.cellcheck{transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .25s,border-color .25s}
+.cellcheck.on{animation:v27check .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes v27check{0%{transform:scale(.55) rotate(-14deg)}60%{transform:scale(1.22) rotate(4deg)}100%{transform:scale(1)}}
+.toast{animation:v27toast .5s cubic-bezier(.34,1.56,.64,1) both;
+ background:rgba(58,42,32,.88);backdrop-filter:blur(18px) saturate(170%);-webkit-backdrop-filter:blur(18px) saturate(170%);
+ border:1px solid rgba(255,214,165,.4);box-shadow:0 18px 44px rgba(90,50,10,.35)}
+@keyframes v27toast{from{opacity:0;transform:translateX(-50%) translateY(26px) scale(.9)}to{opacity:1;transform:translateX(-50%)}}
+.sheetwrap{animation:v27fade .35s ease both}
+@keyframes v27fade{from{opacity:0}to{opacity:1}}
+.guide:active,.pinkcard:active,.summary-card:active{transform:scale(.97) rotate(-.4deg)}
+.bottomnav button.plus:active{transform:scale(.92) rotate(45deg)}
+.bottomnav button.plus{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.wx-day{animation:v27pop .55s cubic-bezier(.22,.9,.3,1) both}
+.wx-day:nth-child(2){animation-delay:.06s}.wx-day:nth-child(3){animation-delay:.12s}
+.wx-day:nth-child(4){animation-delay:.18s}.wx-day:nth-child(5){animation-delay:.24s}
+.wx-day:nth-child(6){animation-delay:.3s}.wx-day:nth-child(7){animation-delay:.36s}
+@keyframes v27pop{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:none}}
+.hero h2{animation:v27title .8s cubic-bezier(.22,.9,.3,1) both}
+@keyframes v27title{from{opacity:0;transform:translateY(14px);letter-spacing:.04em}to{opacity:1;transform:none;letter-spacing:-.02em}}
+.summary-num{display:inline-block;animation:v27pop .6s cubic-bezier(.34,1.56,.64,1) both}
+.inp:focus{transform:translateY(-1px)}
+.selbtn{transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .25s,color .25s}
+@media(prefers-reduced-motion:reduce){
+ main .card,main .pinkcard,main .guide,main .duo,.bar i,.cellcheck.on,.toast,.sheetwrap,
+ .wx-day,.hero h2,.summary-num{animation:none}}
+
 </style>
 </head>
 <body>
@@ -1093,7 +1127,7 @@ function render(){
  document.body.dataset.section=ui.tab==="travel"?ui.travel:ui.tab;
  var nav=[["home","🏠","首页"],["travel","🧭","旅行"],["find","✨","发现"],["mine","👥","我的"]];
  var h='<header><div class="wrap"><div class="hrow"><div class="logo"><img src="'+DOLL1+'" alt="咪和诺子公仔"></div>'
- +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v26</p></div>'
+ +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v27</p></div>'
  +'<nav class="topnav" aria-label="主导航">'+nav.map(function(n){return '<button data-act="tab" data-v="'+n[0]+'" class="'+(ui.tab===n[0]?"on":"")+'">'+n[2]+'</button>'}).join("")+'</nav>'
  +(t?'<button class="smallbtn" data-act="members">👥 '+members(t).length+'人</button>':"")
  +'</div>';
@@ -2212,7 +2246,7 @@ function walkFinish(){
 render();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=26",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=27",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
