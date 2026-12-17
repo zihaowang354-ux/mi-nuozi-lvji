@@ -989,6 +989,124 @@ body.nav-hidden .travel-tabs,body.nav-hidden .find-tabs{top:calc(8px + env(safe-
 @media(max-width:640px){.duogrid,.memberhead{grid-template-columns:94px 1fr 1fr}.duoname{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.delbtn{transition:none}}
 
+/* v34 选地点移到行程 + 加安排表单简化 */
+.plan-tabs{display:flex;gap:6px;padding:5px;margin:0 0 14px;border-radius:999px;background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--line);backdrop-filter:blur(14px) saturate(140%);-webkit-backdrop-filter:blur(14px) saturate(140%)}
+.plan-tabs .chip{flex:1;min-height:44px;border:0;background:transparent;box-shadow:none;color:var(--sub)}
+.plan-tabs .chip.on{background:linear-gradient(120deg,#ffb03a,#f08300);color:#fff;box-shadow:0 8px 20px rgba(240,131,0,.30)}
+.item-more{margin:2px 0 14px}
+.item-more-body{padding-top:12px}
+@media(prefers-reduced-motion:reduce){.plan-tabs .chip{transition:none}}
+
+/* v35 色彩丰富不杂：奶油底 + 橙色主色，青/粉/绿/紫只做小面积功能点缀 */
+:root{--c-orange:#f08300;--c-coral:#ff6b5e;--c-pink:#ec5f92;--c-teal:#0e9f9a;--c-blue:#3b82c4;--c-green:#2da66f;--c-purple:#7c6bd9;--c-yellow:#e9b949}
+body{background:
+ radial-gradient(560px 360px at 105% -80px,rgba(14,159,154,.13),transparent 65%),
+ radial-gradient(520px 340px at -120px 22%,rgba(236,95,146,.10),transparent 65%),
+ radial-gradient(640px 420px at 50% 108%,rgba(245,158,11,.14),transparent 68%),var(--bg)}
+header{background:linear-gradient(115deg,rgba(255,237,213,.92),rgba(255,248,236,.88) 52%,rgba(224,246,243,.90))}
+.hero{background:linear-gradient(125deg,#ffb03a 0%,#f08300 42%,#ff6b5e 78%,#ec5f92 115%)!important}
+.hero::before{background:radial-gradient(300px 200px at 95% 0%,rgba(125,240,226,.38),transparent 65%)}
+.discover-entry{border:1px solid rgba(14,159,154,.25);background:linear-gradient(120deg,#fffdf8,#e9faf7)}
+.discover-ic{background:linear-gradient(135deg,#37c8c0,#0e9f9a)!important;color:#fff}
+.summary-card:nth-child(1){background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,#37c8c0,#3b82c4) border-box}
+.summary-card:nth-child(2){background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,#ff8a5c,#ec5f92) border-box}
+.summary-card:nth-child(3){background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,#63c98b,#2da66f) border-box}
+/* 功能色：只染选中态和图标，不大面积铺色 */
+.travel-tabs .chip[data-v="plan"].on{background:linear-gradient(120deg,#ffb03a,#f08300);box-shadow:0 8px 20px rgba(240,131,0,.28)}
+.travel-tabs .chip[data-v="bill"].on{background:linear-gradient(120deg,#63c98b,#2da66f);box-shadow:0 8px 20px rgba(45,166,111,.26)}
+.travel-tabs .chip[data-v="pack"].on{background:linear-gradient(120deg,#62aee6,#3b82c4);box-shadow:0 8px 20px rgba(59,130,196,.26)}
+.travel-tabs .chip[data-v="food"].on{background:linear-gradient(120deg,#ff8a5c,#ec5f92);box-shadow:0 8px 20px rgba(236,95,146,.26)}
+.travel-tabs .chip[data-v="walk"].on{background:linear-gradient(120deg,#9a8ae8,#7c6bd9);box-shadow:0 8px 20px rgba(124,107,217,.26)}
+.plan-tabs .chip[data-v="places"].on{background:linear-gradient(120deg,#37c8c0,#0e9f9a);box-shadow:0 8px 20px rgba(14,159,154,.28)}
+.find-tabs .chip[data-v="guides"].on{background:linear-gradient(120deg,#37c8c0,#0e9f9a);box-shadow:0 8px 20px rgba(14,159,154,.26)}
+.find-tabs .chip[data-v="box"].on{background:linear-gradient(120deg,#9a8ae8,#7c6bd9);box-shadow:0 8px 20px rgba(124,107,217,.26)}
+.bottomnav button[data-v="home"].on{color:var(--c-orange)}
+.bottomnav button[data-v="travel"].on{color:var(--c-teal)}
+.bottomnav button[data-v="find"].on{color:var(--c-purple)}
+.bottomnav button[data-v="mine"].on{color:var(--c-pink)}
+/* 攻略卡：六色粉彩轮换，文字统一深色 */
+.guide:nth-child(6n+1){background:linear-gradient(160deg,#fff8ec,#ffe3c2)}
+.guide:nth-child(6n+2){background:linear-gradient(160deg,#f2fbf6,#d9f2e3)}
+.guide:nth-child(6n+3){background:linear-gradient(160deg,#f2f8ff,#dcecff)}
+.guide:nth-child(6n+4){background:linear-gradient(160deg,#f7f4ff,#e7e1ff)}
+.guide:nth-child(6n+5){background:linear-gradient(160deg,#fff5f8,#ffe0eb)}
+.guide:nth-child(6n){background:linear-gradient(160deg,#fffbea,#ffefbd)}
+/* 选地点：地点青、美食珊瑚；图标粉彩轮换 */
+#city-chips .chip.on{background:linear-gradient(120deg,#37c8c0,#0e9f9a);box-shadow:0 8px 20px rgba(14,159,154,.26)}
+.poprow .kindic{background:#e9faf7}.poprow:nth-of-type(3n+2) .kindic{background:#fff0e8}.poprow:nth-of-type(3n) .kindic{background:#f1edff}
+.selbtn.on{background:linear-gradient(135deg,#37c8c0,#0e9f9a)!important;border-color:transparent!important;color:#fff!important}
+/* 行程总览：每天头部四色轮换 */
+.ovday:nth-of-type(4n+1) .ovday-head{background:linear-gradient(120deg,#ffb03a,#f08300)}
+.ovday:nth-of-type(4n+2) .ovday-head{background:linear-gradient(120deg,#37c8c0,#0e9f9a)}
+.ovday:nth-of-type(4n+3) .ovday-head{background:linear-gradient(120deg,#ff8a5c,#ec5f92)}
+.ovday:nth-of-type(4n) .ovday-head{background:linear-gradient(120deg,#9a8ae8,#7c6bd9)}
+.pinkthumb.icon{background:linear-gradient(145deg,#fff3df,#ffe0eb)}
+/* 双人表恢复左右辨识色：左蓝右粉，低饱和 */
+.cell.a{background:#eaf4fb!important}.cell.bb{background:#fdf0f3!important}
+.cell.a .cellcheck.on{background:var(--c-blue)!important;border-color:var(--c-blue)!important}
+.cell.bb .cellcheck.on{background:var(--c-pink)!important;border-color:var(--c-pink)!important}
+/* 天气青蓝、账单绿光、美食推荐粉彩轮换 */
+.wxcard{background:linear-gradient(125deg,#e6f7f5,#fff7ea 58%,#eaf4fb)!important;border:1px solid rgba(14,159,154,.18)}
+.wx-temp{color:var(--c-teal)!important}
+.bar i{background:linear-gradient(90deg,#ffb03a,#f08300)}
+.bar i.ok{background:linear-gradient(90deg,#63c98b,#2da66f)}
+section.card div[style*="grid-template-columns:1fr 1fr"]>div:nth-child(4n+1){background:#fff0e8!important}
+section.card div[style*="grid-template-columns:1fr 1fr"]>div:nth-child(4n+2){background:#e9faf7!important}
+section.card div[style*="grid-template-columns:1fr 1fr"]>div:nth-child(4n+3){background:#fff5f8!important}
+section.card div[style*="grid-template-columns:1fr 1fr"]>div:nth-child(4n){background:#fffbea!important}
+@media(prefers-color-scheme:dark){
+ body{background:radial-gradient(560px 360px at 105% -80px,rgba(14,159,154,.16),transparent 65%),radial-gradient(520px 340px at -120px 22%,rgba(236,95,146,.13),transparent 65%),var(--bg)}
+ header{background:linear-gradient(115deg,rgba(69,48,24,.92),rgba(42,31,20,.90) 52%,rgba(23,57,58,.92))}
+ .discover-entry{background:linear-gradient(120deg,#2a1f14,#173a38)}
+ .guide:nth-child(n){background:linear-gradient(160deg,#332416,#2c2016)}
+ .guide:nth-child(6n+2){background:linear-gradient(160deg,#1d3328,#243326)}
+ .guide:nth-child(6n+3){background:linear-gradient(160deg,#1d2f42,#243326)}
+ .guide:nth-child(6n+4){background:linear-gradient(160deg,#2d2748,#332416)}
+ .guide:nth-child(6n+5){background:linear-gradient(160deg,#3d2733,#332416)}
+ .cell.a{background:#17394a!important}.cell.bb{background:#3d2733!important}
+ .wxcard{background:linear-gradient(125deg,#173a38,#332416 58%,#1d2f42)!important}
+ section.card div[style*="grid-template-columns:1fr 1fr"]>div:nth-child(n){background:rgba(255,255,255,.07)!important}
+}
+
+/* 攻略详情重排版 v35 */
+.gd-hero{border-radius:24px;padding:20px 18px 16px;margin-bottom:14px;color:#2b2118;position:relative;overflow:hidden}
+.gd-hero:before{content:"";position:absolute;right:-34px;top:-34px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.5)}
+.gd-city{font-size:34px;font-weight:900;letter-spacing:.02em;line-height:1.1;position:relative}
+.gd-tag{margin-top:4px;font-weight:700;color:#7a6552;position:relative}
+.gd-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:13px;position:relative}
+.gd-chips span{background:rgba(255,255,255,.78);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800}
+.gd-info{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}
+.gd-info>div{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:12px 13px;box-shadow:0 8px 22px rgba(180,110,20,.06)}
+.gd-info b{display:block;font-size:13px;margin-bottom:4px}
+.gd-info p{margin:0;font-size:13px;line-height:1.55;color:var(--sub)}
+.gd-info .wide{grid-column:1/-1}
+.gd-day{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-bottom:14px;box-shadow:0 10px 28px rgba(180,110,20,.07)}
+.gd-day-head{display:flex;align-items:center;gap:11px;padding:12px 15px;color:#fff;background:linear-gradient(120deg,#ffb03a,#f08300)}
+.gd-day:nth-of-type(4n+2) .gd-day-head{background:linear-gradient(120deg,#37c8c0,#0e9f9a)}
+.gd-day:nth-of-type(4n+3) .gd-day-head{background:linear-gradient(120deg,#ff8a5c,#ec5f92)}
+.gd-day:nth-of-type(4n) .gd-day-head{background:linear-gradient(120deg,#9a8ae8,#7c6bd9)}
+.gd-day-no{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-weight:900;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45)}
+.gd-day-head b{font-size:17px}.gd-day-head .xs{color:rgba(255,255,255,.88)}
+.gd-rows{padding:8px 15px 12px}
+.gd-row{display:flex;gap:11px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.gd-row:last-child{border-bottom:0}
+.gd-time{flex:none;width:46px;font-weight:900;font-size:13px;padding-top:8px;color:var(--sub)}
+.gd-ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px}
+.gd-row b{font-size:15.5px;line-height:1.35}
+.gd-detail{font-size:13px;color:var(--sub);line-height:1.5;margin-top:2px}
+.gd-note{font-size:12.5px;color:#b45a00;background:#fff3df;border-radius:9px;padding:4px 8px;margin-top:6px;display:inline-block;line-height:1.45}
+.gd-extras{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 4px}
+.gd-extras span{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:7px 11px;font-size:13px;font-weight:700}
+.gd-actions{position:sticky;bottom:0;display:flex;gap:9px;padding:12px 0 4px;background:linear-gradient(180deg,transparent,var(--bg) 32%)}
+.gd-actions .btn{flex:1;margin:0}
+@media (prefers-color-scheme:dark){
+ .gd-hero{color:#2b2118}.gd-note{background:#3d2c14;color:#ffcf87}
+ .gd-actions{background:linear-gradient(180deg,transparent,var(--bg) 32%)}
+}
+.home-summary .summary-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:15px 14px}
+.home-summary .summary-num{font-size:25px;font-weight:900;line-height:1.15;white-space:nowrap}
+.home-summary .summary-card .sm{white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -1170,7 +1288,7 @@ function guideCore(g){return g.items.filter(function(i){return !i.extra})}
 function guidePlaceCount(g){var s={};g.items.forEach(function(i){s[i.title]=1});return Object.keys(s).length}
 /* ---------- 状态（云端自动保存，分享链接同步；导出备份兜底） ---------- */
 var S={trips:[],items:[],expenses:[],packing:[],spots:[],walks:[],templates:[],comments:[],messages:[],photos:[],diaries:[],docs:[],foods:[],souvenirs:[]};
-var ui={tab:"home",travel:"plan",tripId:null,day:1,extraDays:0,billView:"detail",findMode:"places",popMore:false,foodMore:false,guideAll:false,box:null,rolling:false,planResult:null,weatherAdvice:null,chatAuthor:"",guideQ:"",popCity:"重庆",popTouched:false,popSel:{},nearTab:"food"};
+var ui={tab:"home",travel:"plan",tripId:null,day:1,extraDays:0,billView:"detail",findMode:"guides",planMode:"list",popMore:false,foodMore:false,guideAll:false,box:null,rolling:false,planResult:null,weatherAdvice:null,chatAuthor:"",guideQ:"",popCity:"重庆",popTouched:false,popSel:{},nearTab:"food"};
 var _id=Date.now()*1000+Math.floor(Math.random()*1000);function nid(){return ++_id}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function validImg(u){u=String(u==null?"":u);return (/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(u)||/^https:\/\/[^\s"'<>]+$/.test(u))?u:""}
@@ -1232,14 +1350,14 @@ function guideCard(g){
  +'</button>';
 }
 function discoverEntry(){
- return '<button class="card row discover-entry" data-act="tab" data-v="find"><span class="discover-ic">🔎</span><span class="grow"><b>想去哪？</b><br><span class="sm sub">'+GUIDES.length+' 城攻略 · 每城 25+ 景点美食，勾选生成计划</span></span><b style="color:var(--blue)">去发现 ›</b></button>';
+ return '<button class="card row discover-entry" data-act="go-places"><span class="discover-ic">📍</span><span class="grow"><b>选地点</b><br><span class="sm sub">'+GUIDES.length+' 城 · 每城 25+ 景点美食，勾选生成行程</span></span><b style="color:var(--blue)">去选 ›</b></button>';
 }
 function render(){
  var t=trip(),app=document.getElementById("app");
  document.body.dataset.section=ui.tab==="travel"?ui.travel:ui.tab;
  var nav=[["home","🏠","首页"],["travel","🧭","旅行"],["find","✨","发现"],["mine","👥","我的"]];
  var h='<header><div class="wrap"><div class="hrow"><div class="logo"><img src="'+DOLL1+'" alt="咪和诺子公仔"></div>'
- +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v33</p></div>'
+ +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v35</p></div>'
  +'<nav class="topnav" aria-label="主导航">'+nav.map(function(n){return '<button data-act="tab" data-v="'+n[0]+'" class="'+(ui.tab===n[0]?"on":"")+'">'+n[2]+'</button>'}).join("")+'</nav>'
  +(t?'<button class="smallbtn" data-act="members">👥 '+members(t).length+'人</button>':"")
  +'</div>';
@@ -1251,7 +1369,7 @@ function render(){
  var _pk=ui.tab+'/'+ui.travel;var _anim=_pk!==window._lastPage;window._lastPage=_pk;h+='<main class="wrap'+(_anim?' page-in':'')+'">';
  if(ui.tab==="home")h+=viewHome(t);
  else if(ui.tab==="find")h+=viewFind(t);
- else if(!t&&ui.tab==="travel")h+='<div class="card empty"><span class="ic">🧭</span><b>还没有旅程</b><br>新建一次，或先看示例。</div><button class="btn" data-act="new-trip">+ 新建旅程</button><button class="btn ghost" style="margin-top:10px" data-act="demo">先看示例</button>';
+ else if(!t&&ui.tab==="travel")h+=viewTravel(null);
  else if(!t)h+=viewMine(null);
  else if(ui.tab==="mine")h+=viewMine(t);
  else h+=viewTravel(t);
@@ -1353,19 +1471,19 @@ function viewHome(t){
 }
 function viewTravel(t){
  var tabs=[["plan","行程"],["bill","账单"],["pack","行李"],["food","美食"],["walk","Citywalk"]];
- var h='<div class="tabs travel-tabs" role="tablist" aria-label="旅行功能">'+tabs.map(function(x){return '<button class="chip '+(ui.travel===x[0]?"on":"")+'" data-act="travel-tab" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';
- if(ui.travel==="plan")h+=viewPlan(t);
+ var h=t?'<div class="tabs travel-tabs" role="tablist" aria-label="旅行功能">'+tabs.map(function(x){return '<button class="chip '+(ui.travel===x[0]?"on":"")+'" data-act="travel-tab" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>':"";
+ if(!t||ui.travel==="plan")h+=viewPlanShell(t);
  else if(ui.travel==="bill")h+=viewBill(t);
  else if(ui.travel==="pack")h+=viewPack(t);
  else if(ui.travel==="walk")h+=viewWalk(t);
  else if(ui.travel==="food")h+=viewFood(t);
- else h+=viewPlan(t);
+ else h+=viewPlanShell(t);
  return h;
 }
 function viewPlan(t){
  var items=S.items.filter(function(i){return i.tripId===t.id});
  var maxDay=Math.max(1,items.reduce(function(m,i){return Math.max(m,i.day)},1));
- var days=maxDay+ui.extraDays;if(ui.day>days)ui.day=days;
+ var days=maxDay+(t.extraDays||0);if(ui.day>days)ui.day=days;
  var h='<div class="row daychips" style="margin-bottom:12px">';
  h+='<button class="chip '+(ui.day===0?"on":"")+'" data-act="day" data-v="0">总览</button>';
  for(var d=1;d<=days;d++)h+='<button class="chip '+(ui.day===d?"on":"")+'" data-act="day" data-v="'+d+'">'+dayLabel(t,d)+'</button>';
@@ -1376,13 +1494,13 @@ function viewPlan(t){
  if(ui.day===0){
   var shownDays=0;for(var qd=1;qd<=days;qd++)if(items.some(function(i){return i.day===qd}))shownDays++;
   h+='<div class="row" style="align-items:baseline;margin:2px 0 14px"><h2 class="sec grow" style="margin:0">总览</h2><span class="sm sub">'+shownDays+' 天 · '+items.length+' 个安排</span></div>';
-  if(!items.length)h+='<div class="card empty"><span class="ic"><img src="'+DOLL1+'" alt="咪和诺子公仔"></span><b>还没有安排</b><br>去发现页选地点，或点下面手动加。</div>';
+  if(!items.length)h+='<div class="card empty"><span class="ic"><img src="'+DOLL1+'" alt="咪和诺子公仔"></span><b>还没有安排</b><br>点上面「选地点」勾选，或点下面手动加。</div>';
   for(var dd=1;dd<=days;dd++){
    var di=sorted(items.filter(function(i){return i.day===dd}));
    if(!di.length)continue;
    /* 展示去重：同天同名同时间同类型只显示一条，标 ×N，不删数据 */
    var uniq=[],seen={};
-   di.forEach(function(i){var key=[i.title,i.startTime||"",i.kind].join("|");if(seen[key])seen[key].dup++;else{var u={item:i,dup:1};seen[key]=u;uniq.push(u)}});
+   di.forEach(function(i){var key=[i.title,i.startTime||"",i.kind].join("|");if(seen[key]){seen[key].dup++;seen[key].ids.push(i.id)}else{var u={item:i,dup:1,ids:[i.id]};seen[key]=u;uniq.push(u)}});
    var times=di.map(function(i){return i.startTime}).filter(Boolean).sort();
    var range=times.length?(times[0]+(times.length>1&&times[times.length-1]!==times[0]?"–"+times[times.length-1]:"")):"时间待定";
    var needRes=di.filter(function(i){return i.reserve&&!i.reserveDone}).length;
@@ -1390,7 +1508,7 @@ function viewPlan(t){
    uniq.forEach(function(u,idx){
     var i=u.item,k=KINDS[i.kind]||KINDS.other;
     if(idx){var dist=itemDist(uniq[idx-1].item,i);if(dist!=null)h+='<div class="ovdist">🔗 直线 '+fmtDist(dist)+'</div>'}
-    h+='<div class="ovrow"><button class="ovmain" data-act="item-detail" data-id="'+i.id+'"><span class="kindic">'+k[2]+'</span><span class="grow"><b>'+esc(i.title)+'</b>'+(u.dup>1?' <span class="ovdup">×'+u.dup+'</span>':'')+(i.detail?'<br><span class="xs sub">'+esc(i.detail)+'</span>':'')+'</span>'+(i.startTime?'<span class="ovtime">'+esc(i.startTime)+'</span>':'<span class="xs mut">待定</span>')+'</button><button class="ovdel" data-act="item-del-card" data-id="'+i.id+'" aria-label="删除'+esc(i.title)+'" title="删除这条行程">🗑️</button></div>';
+    h+='<div class="ovrow"><button class="ovmain" data-act="item-detail" data-id="'+i.id+'"><span class="kindic">'+k[2]+'</span><span class="grow"><b>'+esc(i.title)+'</b>'+(u.dup>1?' <span class="ovdup">×'+u.dup+'</span>':'')+(i.detail?'<br><span class="xs sub">'+esc(i.detail)+'</span>':'')+'</span>'+(i.startTime?'<span class="ovtime">'+esc(i.startTime)+'</span>':'<span class="xs mut">待定</span>')+'</button><button class="ovdel" data-act="item-del-card" data-id="'+i.id+'" data-v="'+u.ids.join(",")+'" aria-label="删除'+esc(i.title)+'" title="删除这条行程">🗑️</button></div>';
    });
    h+='</div></section>';
   }
@@ -1400,7 +1518,7 @@ function viewPlan(t){
  var dayItems=sorted(items.filter(function(i){return i.day===ui.day}));
  var dayCost=dayItems.reduce(function(s,i){return s+i.costCents},0);
  h+='<div class="row"><h2 class="sec grow" style="margin:0">第 '+ui.day+' 天'+(t.startDate?' <span class="sm sub" style="font-weight:500">'+dayLabel(t,ui.day)+'</span>':"")+'</h2>'+(dayCost?'<b style="color:var(--blue)">预计 ¥'+yuan(dayCost)+'</b>':"")+'</div><div style="height:12px"></div>';
- if(!dayItems.length)h+='<div class="card empty"><span class="ic"><img src="'+DOLL1+'" alt="咪和诺子公仔"></span><b>这一天还空着</b><br>加个景点，或去发现页选地点。</div>';
+ if(!dayItems.length)h+='<div class="card empty"><span class="ic"><img src="'+DOLL1+'" alt="咪和诺子公仔"></span><b>这一天还空着</b><br>加个景点，或点上面「选地点」勾选。</div>';
  dayItems.forEach(function(i,idx){h+=pinkCard(i,t,idx?dayItems[idx-1]:null)});
  h+='<button class="btn" data-act="item-new">+ 给第 '+ui.day+' 天加安排</button>';
  if(days>1)h+='<button class="btn ghost delday" data-act="day-del" data-v="'+ui.day+'">🗑️ 删除第 '+ui.day+' 天</button>';
@@ -1411,9 +1529,9 @@ function viewBill(t){
  var cny=function(e){return Math.round(e.amountCents*e.rate)};
  var total=billTotal(t),mem=members(t);
  var h='<div class="tabs">'+[["detail","账单明细"],["cat","类目统计"],["aa","AA 汇总"]].map(function(v){return '<button class="chip '+(ui.billView===v[0]?"on":"")+'" data-act="bill-view" data-v="'+v[0]+'">'+v[1]+'</button>'}).join("")+'</div>';
- h+='<div class="card" style="background:#191817;color:#fff;position:relative;overflow:hidden"><div class="sm" style="color:rgba(255,255,255,.65)">总花费（折合人民币）</div><div style="font-size:36px;font-weight:900">¥ '+yuan(total)+'</div>';
- if(t.budgetCents){var pct=Math.min(100,total/t.budgetCents*100);h+='<div class="bar" style="background:rgba(255,255,255,.7)"><i class="'+(total>t.budgetCents?"over":pct>=80?"warn":"")+'" style="width:'+pct+'%"></i></div><div class="sm" style="color:rgba(255,255,255,.72);margin-top:6px;padding-right:112px;line-height:2">预算 ¥'+yuan(t.budgetCents)+' · '+(total>t.budgetCents?"超了 ¥"+yuan(total-t.budgetCents):"还剩 ¥"+yuan(t.budgetCents-total))+' <button class="smallbtn" data-act="edit-trip" style="margin-left:8px">改预算</button> <button class="smallbtn" data-act="budget-clear" style="margin-left:4px">删预算</button></div>'}
- else h+='<button class="smallbtn" data-act="edit-trip">设个预算，超支提前提醒</button>';
+ h+='<div class="card" style="background:linear-gradient(130deg,#0e7c74,#159a8c 55%,#37c8c0);color:#fff;position:relative;overflow:hidden"><div class="sm" style="color:rgba(255,255,255,.65)">总花费（折合人民币）</div><div style="font-size:36px;font-weight:900">¥ '+yuan(total)+'</div>';
+ if(t.budgetCents){var pct=Math.min(100,total/t.budgetCents*100);h+='<div class="bar" style="background:rgba(255,255,255,.7)"><i class="'+(total>t.budgetCents?"over":pct>=80?"warn":"")+'" style="width:'+pct+'%"></i></div><div class="sm" style="color:rgba(255,255,255,.72);margin-top:6px;padding-right:112px;line-height:2">预算 ¥'+yuan(t.budgetCents)+' · '+(total>t.budgetCents?"超了 ¥"+yuan(total-t.budgetCents):"还剩 ¥"+yuan(t.budgetCents-total))+' <button class="smallbtn" data-act="edit-trip" data-v="budget" style="margin-left:8px">改预算</button> <button class="smallbtn" data-act="budget-clear" style="margin-left:4px">删预算</button></div>'}
+ else h+='<button class="smallbtn" data-act="edit-trip" data-v="budget">设个预算，超支提前提醒</button>';
  h+='<img src="'+DOLL1+'" alt="" aria-hidden="true" style="position:absolute;right:12px;bottom:0;width:104px;pointer-events:none"></div>';
  if(!ex.length)h+='<p class="sub" style="text-align:center;margin:26px 0">还没记账，花了钱随手记一笔，不怕超预算。</p>';
  if(ui.billView==="detail"){
@@ -1586,16 +1704,11 @@ function guideListHTML(){
  if(!list.length)return '<p class="sub sm">没找到这个城市，换个关键词试试。</p>';
  return list.map(guideCard).join("");
 }
-function viewFind(t){
+function viewSelectPlaces(t){
  var destGuide=GUIDES.filter(function(g){return t&&t.destination&&t.destination.indexOf(g.city)>=0})[0];
  if(!ui.popTouched&&destGuide)ui.popCity=destGuide.city;
  var popG=GUIDES.filter(function(g){return g.city===ui.popCity})[0]||GUIDES[0];
- var h='<h2 class="big">发现</h2>'
- +'<label class="field discover-search"><span>搜城市或玩法</span><input class="inp" id="guide-q" placeholder="如：南昌 / 海边 / 古都" value="'+esc(ui.guideQ||"")+'"></label>'
- +'<div class="tabs find-tabs" role="tablist" aria-label="发现方式">'
- +[["places","选地点"],["guides","攻略"],["box","盲盒"]].map(function(x){return '<button class="chip '+(ui.findMode===x[0]?"on":"")+'" data-act="find-mode" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")
- +'</div>';
- if(ui.findMode==="places"){
+ var h='<label class="field discover-search"><span>搜城市或玩法</span><input class="inp" id="guide-q" placeholder="如：南昌 / 海边 / 古都" value="'+esc(ui.guideQ||"")+'"></label>';
   var popPlaces=[];popG.items.forEach(function(i){if(!popPlaces.some(function(p){return p.title===i.title}))popPlaces.push(i)});
   var popCount=Object.keys(ui.popSel).filter(function(k){return ui.popSel[k]&&k.indexOf(popG.city+"|")===0}).length;
   var placeList=popPlaces.filter(function(i){return i.kind!=="food"}),foodList=popPlaces.filter(function(i){return i.kind==="food"});
@@ -1610,7 +1723,22 @@ function viewFind(t){
   +(kindList.length>18?'<button class="btn ghost" style="margin-top:12px" data-act="pop-more">'+(ui.popMore?'收起':'展开全部 '+kindList.length+' 个')+'</button>':'')
   +'</section>'
   +(popCount?'<div class="sticky-action row" style="gap:8px"><button class="btn grow" data-act="pop-gen">生成计划（已选 '+popCount+'）</button><button class="btn ghost" style="width:auto;flex:none;padding-left:16px;padding-right:16px" data-act="pop-clear">清空已选</button></div>':'');
- }else if(ui.findMode==="guides"){
+ return h;
+}
+function viewPlanShell(t){
+ var h='<div class="tabs plan-tabs" role="tablist" aria-label="行程方式">'
+ +[["list","我的行程"],["places","选地点"]].map(function(x){return '<button class="chip '+(ui.planMode===x[0]?"on":"")+'" data-act="plan-mode" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")+'</div>';
+ if(ui.planMode==="places")return h+viewSelectPlaces(t);
+ if(!t)return h+'<div class="card empty"><span class="ic">🧭</span><b>还没有旅程</b><br>新建一次，先看示例，或点上面「选地点」直接生成。</div><button class="btn" data-act="new-trip">+ 新建旅程</button><button class="btn ghost" style="margin-top:10px" data-act="demo">先看示例</button>';
+ return h+viewPlan(t);
+}
+function viewFind(t){
+ var h='<h2 class="big">发现</h2>'
+ +'<label class="field discover-search"><span>搜城市或玩法</span><input class="inp" id="guide-q" placeholder="如：南昌 / 海边 / 古都" value="'+esc(ui.guideQ||"")+'"></label>'
+ +'<div class="tabs find-tabs" role="tablist" aria-label="发现方式">'
+ +[["guides","攻略"],["box","盲盒"]].map(function(x){return '<button class="chip '+(ui.findMode===x[0]?"on":"")+'" data-act="find-mode" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")
+ +'</div>';
+ if(ui.findMode!=="box"){
   h+='<div class="grid3" id="guide-grid">'+guideListHTML()+'</div>'
   +(!(ui.guideQ||"").trim()?'<button class="btn ghost" style="margin-top:14px" data-act="guide-all">'+(ui.guideAll?'收起攻略':'展开全部 '+GUIDES.length+' 城')+'</button>':'')
   +'<details class="simple-details"><summary>按天数自动排一版</summary><section class="card">'
@@ -1636,7 +1764,7 @@ function viewFind(t){
  return h;
 }
 function viewMine(t){
- if(!t)return '<div class="card empty"><span class="ic"><img src="'+DOLL1+'" alt="咪和诺子公仔"></span><b>还没有旅程</b><br>新建一次，或去发现页选城市。</div>'
+ if(!t)return '<div class="card empty"><span class="ic"><img src="'+DOLL1+'" alt="咪和诺子公仔"></span><b>还没有旅程</b><br>新建一次，或在行程里选地点生成。</div>'
   +'<button class="btn" data-act="new-trip">＋ 新建旅程</button><button class="btn ghost" style="margin-top:10px" data-act="import-json">导入备份</button>'+discoverEntry();
  var left=daysUntil(t.startDate);
  var h='<div class="card row"><div class="logo"><img src="'+DOLL1+'" alt="咪和诺子公仔"></div><div class="grow"><b style="font-size:18px">'+esc(t.title)+'</b><div class="sm sub">'+esc([t.destination,t.startDate,left==null?"":left>0?"还有 "+left+" 天":left===0?"今天出发":"已出发"].filter(Boolean).join(" · "))+'</div></div></div>'
@@ -1679,13 +1807,14 @@ function applyPackTemplate(tripId){
   S.packing.push(row);
  })});
 }
-function tripSheet(existing){
+function tripSheet(existing,focusBudget){
  var t=existing||{title:"",destination:"",startDate:"",budgetCents:0,memberA:"我",memberB:"同伴"};
  openSheet(existing?"编辑旅程":"新建旅程",
   F("旅程名字 *","title",t.title,'placeholder="如：重庆三日游" maxlength="60"')
   +'<div class="f2">'+F("目的地","destination",t.destination,'placeholder="重庆" maxlength="60"')+F("出发日期","startDate",t.startDate,'type="date"')+'</div>'
-  +F("总预算（元，可选）","budget",t.budgetCents?t.budgetCents/100:"",'type="number" inputmode="decimal" placeholder="如 6000"')
-  +'<div class="f2">'+F("同行成员 1（蓝列）","memberA",t.memberA,'maxlength="20"')+F("同行成员 2（粉列）","memberB",t.memberB,'maxlength="20"')+'</div>'
+  +'<details class="simple-details item-more"'+((focusBudget||(existing&&(t.budgetCents||t.memberA!=="我"||t.memberB!=="同伴")))?" open":"")+'><summary>更多（可选）：预算 · 同行成员</summary><div class="item-more-body">'
+  +F("总预算（元）","budget",t.budgetCents?t.budgetCents/100:"",'type="number" inputmode="decimal" placeholder="如 6000"')
+  +'<div class="f2">'+F("同行成员 1（蓝列）","memberA",t.memberA,'maxlength="20"')+F("同行成员 2（粉列）","memberB",t.memberB,'maxlength="20"')+'</div></div></details>'
   +(existing?"":'<label class="row" style="background:var(--soft);border-radius:15px;padding:12px 14px;margin-bottom:14px;font-weight:700"><input type="checkbox" name="useTemplate" checked style="width:20px;height:20px"> 套用行李清单模板（服饰/电子/其他/证件/洗漱/化妆护肤）</label>')
   +errBox()+'<button class="btn" type="submit">'+(existing?"保存":"创建旅程")+'</button>'
   +(existing?'<button class="btn red" type="button" style="margin-top:10px" data-act="trip-del">删除这次旅程</button>':""),
@@ -1705,19 +1834,22 @@ function tripSheet(existing){
 function itemSheet(existing){
  var t=trip();if(!t){toast("先新建一次旅程");return}
  var i=existing||{kind:"sight",title:"",detail:"",day:ui.day||1,startTime:"",endTime:"",costCents:0,rating:0,note:"",mood:"",lat:null,lng:null,reserve:0,reserveDate:"",grabAt:""};
+ var hasMore=!!(existing&&(i.detail||i.endTime||i.costCents||i.rating||i.mood||i.note||i.reserve||i.reserveDate||i.grabAt));
  openSheet(existing?"编辑行程":"加安排",
-  SEL("类型","kind",Object.keys(KINDS).map(function(k){return [k,KINDS[k][2]+" "+KINDS[k][0]]}),i.kind)
-  +F("名称 *","title",i.title,'placeholder="如：洪崖洞 / 全季酒店 / 东方航空MU5423" maxlength="80"')
-  +F("副标题","detail",i.detail,'placeholder="一句话介绍" maxlength="80"')
-  +'<div class="f3">'+F("第几天","day",i.day,'type="number" min="1" max="30"')+F("开始","startTime",i.startTime,'type="time"')+F("结束","endTime",i.endTime,'type="time"')+'</div>'
-  +'<div class="f2">'+F("预计花费（元）","cost",i.costCents?i.costCents/100:"",'type="number" inputmode="decimal" placeholder="0"')
-  +SEL("评分","rating",[[0,"不评分"],[1,"★ 1"],[2,"★★ 2"],[3,"★★★ 3"],[4,"★★★★ 4"],[5,"★★★★★ 5"]],i.rating||0)+'</div>'
-  +F("地点心情（填一个表情）","mood",i.mood,'placeholder="😍 🤩 😌 🥰 😋" maxlength="4"')
+  F("去哪 / 做什么 *","title",i.title,'placeholder="如：滕王阁 / 酒店 / 火车" maxlength="80"')
+  +'<div class="f3">'+F("第几天","day",i.day,'type="number" min="1" max="30"')+F("开始时间","startTime",i.startTime,'type="time"')
+  +SEL("类型","kind",Object.keys(KINDS).map(function(k){return [k,KINDS[k][2]+" "+KINDS[k][0]]}),i.kind)+'</div>'
+  +'<details class="simple-details item-more"'+(hasMore?" open":"")+'><summary>更多（可选）</summary><div class="item-more-body">'
+  +F("一句话介绍","detail",i.detail,'placeholder="可选" maxlength="80"')
+  +'<div class="f2">'+F("结束时间","endTime",i.endTime,'type="time"')+F("预计花费（元）","cost",i.costCents?i.costCents/100:"",'type="number" inputmode="decimal" placeholder="0"')+'</div>'
+  +'<div class="f2">'+SEL("评分","rating",[[0,"不评分"],[1,"★ 1"],[2,"★★ 2"],[3,"★★★ 3"],[4,"★★★★ 4"],[5,"★★★★★ 5"]],i.rating||0)
+  +F("心情表情","mood",i.mood,'placeholder="😍 🤩 😌" maxlength="4"')+'</div>'
   +TA("备注","note",i.note,'placeholder="提前预约、拍照机位、注意事项…" maxlength="300"')
-  +'<label class="row" style="background:var(--pink);border-radius:15px;padding:12px 14px;margin-bottom:12px;font-weight:700"><input type="checkbox" name="reserve" '+(i.reserve?"checked":"")+' style="width:20px;height:20px"> 🎫 需要预约/抢票（会进提醒列表）</label>'
-  +'<div class="f2">'+F("最晚预约日期","reserveDate",i.reserveDate||"",'type="date"')+F("开票/抢票时间","grabAt",i.grabAt||"",'type="datetime-local"')+'</div>'
-  +'<p class="xs mut" style="margin:0 0 14px">📍 坐标保存后自动定位，不用填经纬度，地图和距离会自动算。</p>'
-  +errBox()+'<button class="btn" type="submit">保存</button>'
+  +'<label class="row" style="background:var(--pink);border-radius:15px;padding:12px 14px;margin-bottom:12px;font-weight:700"><input type="checkbox" name="reserve" '+(i.reserve?"checked":"")+' style="width:20px;height:20px"> 🎫 需要预约/抢票</label>'
+  +'<div class="f2">'+F("最晚预约日期","reserveDate",i.reserveDate||"",'type="date"')+F("开票时间","grabAt",i.grabAt||"",'type="datetime-local"')+'</div>'
+  +'</div></details>'
+  +'<p class="xs mut" style="margin:0 0 14px">📍 保存后自动定位，不用填经纬度。</p>'
+  +errBox()+'<button class="btn" type="submit">'+(existing?"保存":"加进行程")+'</button>'
   +(existing?'<button class="btn red" type="button" style="margin-top:10px" data-act="item-del" data-id="'+existing.id+'">删除这条</button>':""),
   function(fd){
    var title=String(fd.get("title")||"").trim();if(!title){setErr("写一下去哪/做什么");return}
@@ -1837,21 +1969,23 @@ function popGen(){
  });
  applyPackTemplate(t.id);
  if(info.food)info.food.split("、").slice(0,10).forEach(function(f){S.foods.push({id:nid(),tripId:t.id,name:f.trim(),note:g.city+"必吃",rating:0,done:0})});
- ui.popSel={};ui.tab="travel";ui.travel="plan";ui.day=0;ui.planView="list";render();
+ ui.popSel={};ui.tab="travel";ui.travel="plan";ui.day=0;ui.planMode="list";render();
  toast("已生成「"+t.title+"」"+places.length+" 个地点，坐标自动定位中");autoGeoTrip(t);
 }
 function expenseSheet(existing){
  var t=trip();if(!t){toast("先新建一次旅程");return}
  var mem=members(t);
  var e=existing||{title:"",amountCents:0,category:"餐饮",date:t.startDate||"",payer:mem[0],currency:"CNY",rate:1,split:mem.slice()};
+ var expMore=!!(existing&&(e.currency!=="CNY"||e.payer!==mem[0]||(e.split||[]).length!==mem.length));
  openSheet(existing?"编辑账单":"记一笔",
   F("花在哪 *","title",e.title,'placeholder="如：火锅、落地重庆、住宿" maxlength="60"')
-  +SEL("类目","category",EXP_CATS,e.category)
   +'<div class="f2">'+F("金额 *","amount",e.amountCents?e.amountCents/100:"",'type="number" inputmode="decimal" placeholder="0"')
-  +SEL("币种","currency",CURR.map(function(c){return [c[0],c[1]]}),e.currency)+'</div>'
-  +F("汇率（1 单位外币 = ? 人民币，人民币填1）","rate",e.rate,'inputmode="decimal"')
+  +SEL("类目","category",EXP_CATS,e.category)+'</div>'
+  +'<details class="simple-details item-more"'+(expMore?" open":"")+'><summary>更多（可选）：日期 · 谁付的 · AA · 币种</summary><div class="item-more-body">'
   +'<div class="f2">'+F("日期","date",e.date,'type="date"')+SEL("谁付的","payer",mem,e.payer)+'</div>'
   +'<div class="field"><span>AA 分摊给谁</span><div class="row" style="flex-wrap:wrap">'+mem.map(function(m){return '<label class="chip" style="cursor:pointer"><input type="checkbox" name="split" value="'+esc(m)+'" '+((e.split||[]).indexOf(m)>=0?"checked":"")+'> '+esc(m)+'</label>'}).join("")+'</div></div>'
+  +'<div class="f2">'+SEL("币种","currency",CURR.map(function(c){return [c[0],c[1]]}),e.currency)
+  +F("汇率（人民币填1）","rate",e.rate,'inputmode="decimal"')+'</div></div></details>'
   +errBox()+'<button class="btn" type="submit">保存</button>'
   +(existing?'<button class="btn red" type="button" style="margin-top:10px" data-act="exp-del" data-id="'+existing.id+'">删除这笔</button>':""),
   function(fd){
@@ -1875,11 +2009,12 @@ function packSheet(existing){
  openSheet(existing?"编辑行李":"加行李",
   F("带什么 *","name",p.name,'placeholder="如：充电宝" maxlength="40"')
   +SEL("分类","category",PACK_TPL.map(function(x){return x[0]}).concat(["其他"]).filter(function(v,idx,a){return a.indexOf(v)===idx}),p.category)
-  +'<div style="background:var(--bluecell);border-radius:16px;padding:13px;margin-bottom:12px">'+F("🧢 "+t.memberA+" 的备注（蓝列）","noteA",p.noteA,'placeholder="如：我带大的，2w毫安" maxlength="60"')
-  +F("蓝格合并下面几行（1=不合并）","spanA",p.spanA||1,'type="number" min="1" max="15"')+'</div>'
-  +'<div style="background:var(--pinkcell);border-radius:16px;padding:13px;margin-bottom:12px">'+F("🌸 "+t.memberB+" 的备注（粉列）","noteB",p.noteB,'placeholder="如：用你的" maxlength="60"')
-  +F("粉格合并下面几行（1=不合并）","spanB",p.spanB||1,'type="number" min="1" max="15"')+'</div>'
-  +'<p class="xs mut">合并格像截图里那样：一格备注跨多行，比如化妆护肤蓝列写「宝宝，你都带上，我给你拿」合并 8 行。</p>'
+  +'<div style="background:var(--bluecell);border-radius:16px;padding:13px;margin-bottom:12px">'+F("🧢 "+t.memberA+" 的备注（蓝列）","noteA",p.noteA,'placeholder="如：我带大的，2w毫安" maxlength="60"')+'</div>'
+  +'<div style="background:var(--pinkcell);border-radius:16px;padding:13px;margin-bottom:12px">'+F("🌸 "+t.memberB+" 的备注（粉列）","noteB",p.noteB,'placeholder="如：用你的" maxlength="60"')+'</div>'
+  +'<details class="simple-details item-more"'+(((p.spanA||1)>1||(p.spanB||1)>1)?" open":"")+'><summary>更多（可选）：合并格</summary><div class="item-more-body"><div class="f2">'
+  +F("蓝格合并几行","spanA",p.spanA||1,'type="number" min="1" max="15"')
+  +F("粉格合并几行","spanB",p.spanB||1,'type="number" min="1" max="15"')+'</div>'
+  +'<p class="xs mut" style="margin:0">1=不合并。合并后一格备注跨多行，比如蓝列写「宝宝，你都带上」合并 8 行。</p></div></details>'
   +errBox()+'<button class="btn" type="submit">保存</button>'
   +(existing?'<div style="border-top:1px solid var(--line);margin-top:18px;padding-top:14px"><b>团队评论</b>'
    +(comments.length?comments.map(function(c){return '<div class="row sm" style="background:var(--soft);border-radius:14px;padding:5px 6px 5px 12px;margin:0 0 8px"><span class="grow"><b style="color:var(--blue)">'+esc(c.author)+'</b>：'+esc(c.text)+'</span><button class="delbtn" type="button" data-act="comment-del" data-id="'+c.id+'" data-v="'+existing.id+'" aria-label="删除评论" title="删除这条评论">🗑️</button></div>'}).join(""):'<p class="sm sub">还没人评论，比如「这个我来带」。</p>')
@@ -1901,13 +2036,15 @@ function spotSheet(existing){
   return '<div style="background:'+bg+';border-radius:16px;padding:13px;margin-bottom:12px"><b>'+esc(label)+'</b>'
   +'<div class="row" style="margin:9px 0"><label class="chip" style="cursor:pointer"><input type="radio" name="'+prefix+'want" value="1" '+(want?"checked":"")+'> 去！</label>'
   +'<label class="chip" style="cursor:pointer"><input type="radio" name="'+prefix+'want" value="0" '+(!want?"checked":"")+'> 不去 ✕</label></div>'
-  +F(label+"的想法",prefix+"note",note,'placeholder="如：这个必须的，提早预约" maxlength="60"')
-  +F("这一格合并下面几行（1=不合并）",prefix+"span",span||1,'type="number" min="1" max="20"')+'</div>';
+  +F(label+"的想法",prefix+"note",note,'placeholder="如：这个必须的，提早预约" maxlength="60"')+'</div>';
  }
  openSheet(existing?"编辑景点":"加候选景点",
   F("景点 *","name",s.name,'placeholder="如：故宫" maxlength="40"')
   +wantRow("🧢 "+t.memberA,"a",s.wantA,s.noteA,s.spanA,"var(--bluecell)")
   +wantRow("🌸 "+t.memberB,"b",s.wantB,s.noteB,s.spanB,"var(--pinkcell)")
+  +'<details class="simple-details item-more"'+(((s.spanA||1)>1||(s.spanB||1)>1)?" open":"")+'><summary>更多（可选）：合并格</summary><div class="item-more-body"><div class="f2">'
+  +F("蓝格合并几行","aspan",s.spanA||1,'type="number" min="1" max="20"')
+  +F("粉格合并几行","bspan",s.spanB||1,'type="number" min="1" max="20"')+'</div></div></details>'
   +errBox()+'<button class="btn" type="submit">保存</button>'
   +(existing?'<button class="btn red" type="button" style="margin-top:10px" data-act="spot-del" data-id="'+existing.id+'">删除这个景点</button>':""),
   function(fd){
@@ -1935,13 +2072,30 @@ function guideDetail(city){
  var g=GUIDES.filter(function(x){return x.city===city})[0];if(!g)return;
  var info=GUIDE_INFO[city]||{};
  var byDay={};g.items.forEach(function(i){var k=i.extra?0:i.day;(byDay[k]=byDay[k]||[]).push(i)});
- var body='<div style="background:'+g.color+';color:#1c2b33;border-radius:20px;padding:16px;margin-bottom:14px"><b style="font-size:22px">'+esc(g.city)+'</b> <span style="color:#7a6552">'+esc(g.tag)+'</span>'
- +'<div class="sm" style="color:#7a6552;margin-top:6px">'+g.days+' 天 · '+guidePlaceCount(g)+' 个景点美食'+(info.budget?"<br>💰 "+esc(info.budget):"")+(info.stay?"<br>🛏️ 住宿："+esc(info.stay):"")+(info.food?"<br>🍜 美食："+esc(info.food):"")+(info.pit?"<br>⚠️ 避坑："+esc(info.pit):"")+'</div></div>';
- Object.keys(byDay).forEach(function(d){
-  body+='<b>'+(d==0?'更多可选景点美食（勾选生成计划）':'第 '+d+' 天')+'</b><div style="margin:8px 0 14px">'+byDay[d].map(function(i){var k=KINDS[i.kind]||KINDS.other;return '<p class="sm" style="background:'+k[1]+';color:#1c2b33;border-radius:12px;padding:9px 12px;margin:0 0 7px">'+k[2]+' <b>'+esc(i.startTime)+'</b> '+esc(i.title)+(i.detail?" · "+esc(i.detail):"")+(i.note?'<br><span style="color:#7a6552">'+esc(i.note)+'</span>':"")+'</p>'}).join("")+'</div>';
+ var core=g.items.filter(function(i){return !i.extra}).length;
+ var body='<div class="gd-hero" style="background:'+g.color+'"><div class="gd-city">'+esc(g.city)+'</div><div class="gd-tag">'+esc(g.tag)+'</div>'
+ +'<div class="gd-chips"><span>🗓️ '+g.days+' 天</span><span>📍 '+guidePlaceCount(g)+' 个景点美食</span><span>⭐ 主路线 '+core+' 站</span></div></div>';
+ var infos=[];
+ if(info.budget)infos.push(['💰 预算',info.budget,'']);
+ if(info.stay)infos.push(['🛏️ 住哪',info.stay,'']);
+ if(info.food)infos.push(['🍜 必吃',info.food,'wide']);
+ if(info.pit)infos.push(['⚠️ 避坑',info.pit,'wide']);
+ if(infos.length)body+='<div class="gd-info">'+infos.map(function(x){return '<div class="'+x[2]+'"><b>'+x[0]+'</b><p>'+esc(x[1])+'</p></div>'}).join("")+'</div>';
+ Object.keys(byDay).filter(function(d){return d!=0}).forEach(function(d){
+  var list=byDay[d],times=list.map(function(i){return i.startTime}).filter(Boolean).sort();
+  var range=times.length?(times[0]+(times.length>1&&times[times.length-1]!==times[0]?"–"+times[times.length-1]:"")):"时间待定";
+  body+='<section class="gd-day"><div class="gd-day-head"><span class="gd-day-no">D'+d+'</span><span><b>第 '+d+' 天</b><br><span class="xs">'+list.length+' 站 · '+esc(range)+'</span></span></div><div class="gd-rows">'
+  +list.map(function(i){var k=KINDS[i.kind]||KINDS.other;
+    return '<div class="gd-row"><span class="gd-time">'+esc(i.startTime||"待定")+'</span><span class="gd-ic" style="background:'+k[1]+'">'+k[2]+'</span><span class="grow"><b>'+esc(i.title)+'</b>'
+    +(i.detail?'<div class="gd-detail">'+esc(i.detail)+'</div>':"")
+    +(i.note?'<span class="gd-note">'+esc(i.note)+'</span>':"")+'</span></div>'}).join("")
+  +'</div></section>';
  });
- body+='<button class="btn" type="button" data-act="guide-copy" data-city="'+esc(g.city)+'">一键复用成我的行程</button>'
- +'<p class="xs mut" style="text-align:center">复用会新建一趟「'+esc(g.city)+'之旅」并带上行李模板，之后随便改。</p>';
+ if(byDay[0]&&byDay[0].length)body+='<details class="simple-details"><summary>更多可选景点美食（'+byDay[0].length+' 个）</summary><div class="gd-extras">'
+  +byDay[0].map(function(i){var k=KINDS[i.kind]||KINDS.other;return '<span>'+k[2]+' '+esc(i.title)+'</span>'}).join("")+'</div></details>';
+ body+='<div class="gd-actions"><button class="btn" type="button" data-act="guide-copy" data-city="'+esc(g.city)+'">一键复用成行程</button>'
+ +'<button class="btn ghost" type="button" data-act="guide-places" data-city="'+esc(g.city)+'">📍 自己选地点</button></div>'
+ +'<p class="xs mut" style="text-align:center;margin:8px 0 0">复用会新建一趟「'+esc(g.city)+'之旅」并带上行李模板，之后随便改、随便删。</p>';
  openSheet(g.city+"攻略",body,null);
 }
 function copyGuide(city){
@@ -1957,7 +2111,7 @@ function copyGuide(city){
  applyPackTemplate(t.id);
  /* 美食打卡预填 */
  if(info.food)info.food.split("、").slice(0,10).forEach(function(f){S.foods.push({id:nid(),tripId:t.id,name:f.trim(),note:city+"必吃",rating:0,done:0})});
- closeSheet();ui.tab="travel";ui.travel="plan";ui.day=1;render();
+ closeSheet();ui.tab="travel";ui.travel="plan";ui.planMode="list";ui.day=1;render();
  toast("已把「"+city+"」攻略复制成你的行程，坐标自动定位中");autoGeoTrip(t);
 }
 function pasteSheet(){
@@ -1975,7 +2129,7 @@ function pasteSheet(){
    var items=parsePaste(text,day);
    if(!items.length){setErr("没解析出东西，换个粘法试试");return}
    items.forEach(function(i){S.items.push(Object.assign({id:nid(),tripId:t.id,costCents:0,rating:0,mood:"",lat:null,lng:null,imageUrl:"",reserve:/预约|抢票/.test(i.note||"")?1:0,reserveDate:"",grabAt:"",reserveDone:0},i))});
-   closeSheet();ui.tab="travel";ui.travel="plan";ui.day=day;render();toast("导入了 "+items.length+" 条到行程");
+   closeSheet();ui.tab="travel";ui.travel="plan";ui.planMode="list";ui.day=day;render();toast("导入了 "+items.length+" 条到行程");
   });
 }
 function parsePaste(text,day){
@@ -2154,17 +2308,17 @@ function deleteDay(t,day){
  if(!t||!day)return;
  var items=S.items.filter(function(i){return i.tripId===t.id});
  var maxDay=Math.max(1,items.reduce(function(m,i){return Math.max(m,i.day)},1));
- var days=maxDay+ui.extraDays;
+ var days=maxDay+(t.extraDays||0);
  if(days<=1){toast("只剩一天了，不能再删");return}
  var dayItems=items.filter(function(i){return i.day===day});
  var msg=dayItems.length?("删除第 "+day+" 天和这天的 "+dayItems.length+" 个安排？\n后面的天数会往前挪，同伴那边也会同步删除。"):("删除第 "+day+" 天？");
  if(!confirm(msg))return;
  S.items=S.items.filter(function(i){return !(i.tripId===t.id&&i.day===day)});
  S.items.forEach(function(i){if(i.tripId===t.id&&i.day>day)i.day--});
- if(day>maxDay&&ui.extraDays>0)ui.extraDays--;
- else if(ui.extraDays>0&&maxDay+ui.extraDays-1<Math.max(1,S.items.filter(function(i){return i.tripId===t.id}).reduce(function(m,i){return Math.max(m,i.day)},1)))ui.extraDays=Math.max(0,ui.extraDays-1);
+ if(day>maxDay&&(t.extraDays||0)>0)t.extraDays--;
+ else if((t.extraDays||0)>0&&maxDay+(t.extraDays||0)-1<Math.max(1,S.items.filter(function(i){return i.tripId===t.id}).reduce(function(m,i){return Math.max(m,i.day)},1)))t.extraDays=Math.max(0,(t.extraDays||0)-1);
  var newMax=Math.max(1,S.items.filter(function(i){return i.tripId===t.id}).reduce(function(m,i){return Math.max(m,i.day)},1));
- if(ui.day>newMax+ui.extraDays)ui.day=newMax+ui.extraDays;
+ if(ui.day>newMax+(t.extraDays||0))ui.day=newMax+(t.extraDays||0);
  if(ui.day===day&&ui.day>1)ui.day--;
  render();toast("第 "+day+" 天删掉了");
 }
@@ -2181,23 +2335,26 @@ document.addEventListener("click",function(e){
  if(act==="sheet-bg"&&e.target!==el)return;
  switch(act){
   case "tab":ui.tab=v;render();window.scrollTo({top:0,behavior:"smooth"});break;
-  case "go":ui.tab="travel";ui.travel=v;render();window.scrollTo({top:0,behavior:"smooth"});break;
+  case "go":ui.tab="travel";ui.travel=v;if(v==="plan")ui.planMode="list";render();window.scrollTo({top:0,behavior:"smooth"});break;
+  case "go-places":ui.tab="travel";ui.travel="plan";ui.planMode="places";render();window.scrollTo({top:0,behavior:"smooth"});break;
+  case "plan-mode":ui.planMode=v;render();break;
   case "travel-tab":ui.travel=v;render();break;
   case "sel-trip":ui.tripId=+id;render();break;
-  case "sel-trip-go":ui.tripId=+id;ui.tab="travel";ui.travel="plan";render();break;
+  case "sel-trip-go":ui.tripId=+id;ui.tab="travel";ui.travel="plan";ui.planMode="list";render();break;
   case "new-trip":tripSheet(null);break;
-  case "edit-trip":if(t)tripSheet(t);break;
+  case "edit-trip":if(t)tripSheet(t,v==="budget");break;
+  case "guide-places":{ui.popCity=el.dataset.city;ui.popTouched=true;ui.popSel={};ui.popMore=false;closeSheet();ui.tab="travel";ui.travel="plan";ui.planMode="places";render();break}
   case "trip-del":if(t)deleteTrip(t.id);break;
   case "trip-del-id":deleteTrip(+id);break;
   case "demo":demoTrip();break;
   case "members":membersSheet();break;
   case "copy-code":if(t&&navigator.clipboard)navigator.clipboard.writeText(t.inviteCode).then(function(){toast("旅程编号复制好了，邀请同伴请用右下角分享链接")}).catch(function(){toast(t.inviteCode)});break;
   case "member-add":{var inp=document.getElementById("member-new");var name=inp.value.trim();if(t&&name){t.members=members(t).concat([name]);membersSheet();render();toast("加好了")}break}
-  case "member-del":if(t){var mem=members(t).slice();mem.splice(+v,1);t.members=mem;t.memberA=mem[0]||"我";t.memberB=mem[1]||"同伴";membersSheet();render()}break;
+  case "member-del":if(t){var mem=members(t).slice(),gone=mem[+v];mem.splice(+v,1);t.members=mem;t.memberA=mem[0]||"我";t.memberB=mem[1]||"同伴";S.expenses.forEach(function(e){if(e.tripId!==t.id)return;if(e.payer===gone)e.payer=mem[0];if(e.split)e.split=e.split.filter(function(m){return m!==gone});if(e.split&&!e.split.length)e.split=[mem[0]]});membersSheet();render();toast("已移除"+gone)}break;
   case "sheet-close":closeSheet();break;
   case "sheet-bg":closeSheet();break;
   case "day":ui.day=+v;render();break;
-  case "add-day":ui.extraDays++;ui.day=(ui.day===0?1:ui.day+1);render();break;
+  case "add-day":if(t){t.extraDays=(t.extraDays||0)+1;ui.day=(ui.day===0?1:ui.day+1);render()}break;
   case "day-del":deleteDay(t,+v);break;
   case "budget-clear":if(t&&confirm("删除这次旅程的预算？\n账单不会删，只是不再显示预算提醒。")){t.budgetCents=0;render();toast("预算删掉了")}break;
   case "transport":transportSheet(byId(S.items,el.dataset.from),byId(S.items,el.dataset.to));break;
@@ -2218,7 +2375,7 @@ document.addEventListener("click",function(e){
   case "item-edit":closeSheet();itemSheet(byId(S.items,id));break;
   case "item-detail":itemDetail(byId(S.items,id));break;
   case "item-del":S.items=S.items.filter(function(x){return x.id!==+id});closeSheet();render();toast("删掉了");break;
-  case "item-del-card":{var di=byId(S.items,id);if(!di){render();toast("这条行程已经不在了");break}if(!confirm("删除行程「"+di.title+"」？\n同伴那边也会同步删除。"))break;S.items=S.items.filter(function(x){return x.id!==di.id});closeSheet();render();toast("「"+di.title+"」删掉了");break}
+  case "item-del-card":{var di=byId(S.items,id);if(!di){render();toast("这条行程已经不在了");break}var delIds=(v&&v.indexOf(",")>=0)?v.split(",").map(Number):[di.id];if(!confirm("删除行程「"+di.title+"」"+(delIds.length>1?"（含重复的 "+delIds.length+" 条）":"")+"？\n同伴那边也会同步删除。"))break;S.items=S.items.filter(function(x){return delIds.indexOf(x.id)<0});closeSheet();render();toast("「"+di.title+"」删掉了");break}
   case "item-img-del":{var ii=byId(S.items,id);if(ii&&confirm("删除这条行程的图片备注？")){ii.imageUrl="";closeSheet();render();toast("图片备注删掉了")}break}
   case "reserve-done":{var it=byId(S.items,id);if(it){it.reserveDone=1;closeSheet();render();toast("🎫 「"+it.title+"」预约好了")}break}
   case "reserve-undo":{var iu=byId(S.items,id);if(iu){iu.reserveDone=0;closeSheet();render();toast("已取消预约标记")}break}
@@ -2244,7 +2401,7 @@ document.addEventListener("click",function(e){
   case "tpl-save":if(t){var list=S.packing.filter(function(p){return p.tripId===t.id});
    if(!list.length){toast("清单是空的，先加点行李");break}
    S.templates.unshift({id:nid(),name:t.title+"清单",items:list.map(function(p){return{category:p.category,name:p.name,noteA:p.noteA,noteB:p.noteB,spanA:p.spanA,spanB:p.spanB}})});render();toast("已存为模板，下次一键套用")}break;
-  case "tpl-apply":{var tpl=byId(S.templates,id);if(t&&tpl){tpl.items.forEach(function(x){S.packing.push(Object.assign({id:nid(),tripId:t.id,packedA:0,packedB:0},x))});render();toast("套用了 "+tpl.items.length+" 件")}break}
+  case "tpl-apply":{var tpl=byId(S.templates,id);if(t&&tpl){var added=0,skipped=0;tpl.items.forEach(function(x){if(S.packing.some(function(p){return p.tripId===t.id&&p.name===x.name&&p.category===x.category})){skipped++;return}S.packing.push(Object.assign({id:nid(),tripId:t.id,packedA:0,packedB:0},x));added++});render();toast(added?"套用了 "+added+" 件"+(skipped?"，已有的 "+skipped+" 件没重复加":""):"模板里的都已经在清单里了")}break}
   case "tpl-del":{var dt=byId(S.templates,id);if(dt&&confirmDel(dt.name+"模板")){S.templates=S.templates.filter(function(x){return x.id!==dt.id});render();toast("模板删掉了")}break}
   case "weather-advice":weatherAdvice();break;
   case "weather-add-pack":if(t&&ui.weatherAdvice){ui.weatherAdvice.list.forEach(function(name){
@@ -2297,13 +2454,13 @@ document.addEventListener("click",function(e){
   case "plan-import":
    if(!t){toast("先新建一次旅程，或从攻略一键复用");break}
    if(ui.planResult){ui.planResult.items.forEach(function(i){S.items.push({id:nid(),tripId:t.id,day:i.day,kind:i.kind,title:i.title,detail:i.detail,startTime:i.startTime,endTime:i.endTime,costCents:0,rating:0,note:i.note,mood:"",lat:null,lng:null,imageUrl:"",reserve:/预约|抢票/.test(i.note||"")?1:0,reserveDate:"",grabAt:"",reserveDone:0})});
-    ui.tab="travel";ui.travel="plan";ui.day=1;render();toast("已导入 "+ui.planResult.items.length+" 条到行程")}break;
+    ui.tab="travel";ui.travel="plan";ui.planMode="list";ui.day=1;render();toast("已导入 "+ui.planResult.items.length+" 条到行程")}break;
   case "box-roll":ui.rolling=true;render();var n=0;
    var bt=setInterval(function(){ui.box=BLINDBOX[Math.floor(Math.random()*BLINDBOX.length)];var bx=document.getElementById('box-face');if(bx)bx.innerHTML='<div><b>'+esc(ui.box[0])+'</b><div class="sm sub">'+esc(ui.box[2])+'</div></div>';if(++n>10){clearInterval(bt);ui.rolling=false;render()}},90);break;
   case "box-add":
    if(!t){toast("先新建一次旅程");break}
    if(ui.box){S.items.push({id:nid(),tripId:t.id,day:1,kind:ui.box[1],title:ui.box[0],detail:"盲盒抽的",startTime:"",endTime:"",costCents:0,rating:0,note:ui.box[2],mood:"🎁",lat:null,lng:null,imageUrl:"",reserve:0,reserveDate:"",grabAt:"",reserveDone:0});
-    ui.tab="travel";ui.travel="plan";render();toast("盲盒安排加进行程了")}break;
+    ui.tab="travel";ui.travel="plan";ui.planMode="list";render();toast("盲盒安排加进行程了")}break;
   case "export-json":exportJSON();break;
   case "import-json":importJSON();break;
  }
@@ -2416,7 +2573,7 @@ function walkFinish(){
 render();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=33",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=35",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
