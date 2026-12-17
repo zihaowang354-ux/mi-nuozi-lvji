@@ -53,6 +53,10 @@
  function backup(){try{if(stateHash()!==lastHash)localStorage.setItem(LS,JSON.stringify({t:Date.now(),base:base,data:S}))}catch(e){}}
  function clearBackup(h){try{var b=JSON.parse(localStorage.getItem(LS)||'null');if(b&&hash(JSON.stringify(b.data))===h)localStorage.removeItem(LS)}catch(e){}}
  function readBackup(){try{var b=JSON.parse(localStorage.getItem(LS)||'null');return b&&b.data?b:null}catch(e){return null}}
+ var renderDeferred=false;
+ function editableFocused(){var ae=document.activeElement;return !!(ae&&(ae.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName||'')))}
+ function renderWhenIdle(){if(window._imeComposing||editableFocused()){renderDeferred=true;return}renderDeferred=false;origRender()}
+ document.addEventListener('focusout',function(){setTimeout(function(){if(renderDeferred&&!window._imeComposing&&!editableFocused()){renderDeferred=false;origRender()}},80)});
  function captureFocus(){var ae=document.activeElement;if(!ae||!ae.classList||!ae.classList.contains('celledit'))return null;return{kind:ae.dataset.cellkind,id:ae.dataset.id,who:ae.dataset.who,val:ae.value,start:ae.selectionStart,end:ae.selectionEnd,dirty:stateHash()!==lastHash}}
  function restoreFocus(f){if(!f)return;var el=document.querySelector('textarea.celledit[data-cellkind="'+f.kind+'"][data-id="'+f.id+'"][data-who="'+f.who+'"]');if(!el)return;if(f.dirty&&el.value!==f.val)el.value=f.val;el.focus();try{el.setSelectionRange(f.start,f.end)}catch(e){}}
  document.getElementById('cloud-copy').onclick=function(){var link=location.origin+location.pathname+'?code='+code;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(function(){status('☁️ 链接已复制，发给同伴')},function(){prompt('复制分享链接',link)});else prompt('复制分享链接',link)};
@@ -265,7 +269,7 @@
    if(!remote)return false;
    var local=clone(S),clean=stateHash()===lastHash;
    var merged=clean?remote.data:merge3(base||initial||{},local,remote.data);
-   var foc=captureFocus();setState(merged);origRender();restoreFocus(foc);
+   var foc=captureFocus();setState(merged);if(foc){origRender();restoreFocus(foc)}else renderWhenIdle();
    if(stateHash()===(remote.meta.hash||'')){markSynced(remote.meta);status('☁️ 已同步同伴修改 · '+S.trips.length+'个计划')}
    else{base=clone(remote.data);lastHash=remote.meta.hash||hash(JSON.stringify(remote.data));remoteHash=lastHash;status('☁️ 已合并双方修改，保存中…');schedule()}
    return true;
@@ -301,12 +305,12 @@
        var bk=readBackup(),localChanged=stateHash()!==hash(JSON.stringify(initial));
        var data=localChanged?merge3(initial,clone(S),remote.data):remote.data;
        if(bk&&hash(JSON.stringify(bk.data))!==(remote.meta.hash||''))data=merge3(bk.base||remote.data,bk.data,data);
-       setState(data);origRender();
+       setState(data);renderWhenIdle();
        ready=true;
        if(stateHash()===(remote.meta.hash||'')){markSynced(remote.meta);status('☁️ 已同步 · '+S.trips.length+'个计划')}
        else{base=clone(remote.data);lastHash=remote.meta.hash||'';remoteHash=lastHash;schedule()}
      }else{
-       ready=true;var bk2=readBackup();if(bk2){setState(bk2.data);origRender()}base=clone(initial);lastHash='';remoteHash='';status('☁️ 新计划，自动保存中');schedule();
+       ready=true;var bk2=readBackup();if(bk2){setState(bk2.data);renderWhenIdle()}base=clone(initial);lastHash='';remoteHash='';status('☁️ 新计划，自动保存中');schedule();
      }
    }catch(e){
      /* Never save local empty state over remote when the first read fails. */

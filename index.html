@@ -1181,6 +1181,11 @@ body:not(:has(.generate-bar)) #cloud-bar,body:not(:has(.generate-bar)) #cloud-mi
 /* v54 晕染光晕减弱：背景光晕透明度约减半，页面更干净 */
 body{background:radial-gradient(560px 360px at 105% -80px,rgba(159,96,14,.06),transparent 65%),radial-gradient(520px 340px at -120px 22%,rgba(236,137,95,.05),transparent 65%),var(--bg);background-attachment:fixed}
 
+/* v55 搜索编辑区：不用原生 input，iOS 不弹联系人自动填充；单行、占位符、焦点描边 */
+.discover-search .guide-q{min-height:48px;display:flex;align-items:center;white-space:nowrap;overflow-x:auto;overflow-y:hidden;cursor:text;-webkit-user-select:text;user-select:text;outline:none}
+.discover-search .guide-q:empty:before{content:attr(data-placeholder);color:#b7a58e;pointer-events:none}
+.discover-search .guide-q:focus{border-color:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.22)}
+
 </style>
 </head>
 <body>
@@ -1436,7 +1441,8 @@ function pinBottomDock(){
  var vv=window.visualViewport;
  if(!vv){dock.style.transform="";return}
  var gap=Math.max(0,Math.round(window.innerHeight-(vv.offsetTop+vv.height)));
- dock.style.transform=gap>0?"translateY("+gap+"px)":"";
+ /* 键盘弹出时 gap 很大，此时绝不平移 dock，否则 iOS 键盘被反复顶/闪退；只校正工具栏小间隙 */
+ dock.style.transform=(gap>0&&gap<=140)?"translateY("+gap+"px)":"";
 }
 if(window.visualViewport&&!window._dockPinBound){
  window._dockPinBound=1;var _pinRaf=0;
@@ -1448,6 +1454,7 @@ if(window.visualViewport&&!window._dockPinBound){
  window.addEventListener("orientationchange",function(){setTimeout(pinBottomDock,60);setTimeout(pinBottomDock,320)});
 }
 function render(){
+ if(window._imeComposing){window._renderQueued=1;return}
  var t=trip(),app=document.getElementById("app");
  var _pageKey=ui.tab+'/'+ui.travel,_samePage=window._lastPage===_pageKey,_hScroll={};
  if(_samePage&&app){app.querySelectorAll("#city-chips,.tripchips,.daychips,.tabs").forEach(function(el,i){var key=el.id||(el.className+"|"+i);_hScroll[key]=el.scrollLeft})}
@@ -1462,7 +1469,7 @@ function render(){
  var h='';
  if(S.trips.length>1){
    h+='<div class="wrap"><div class="tripchips" style="margin-top:calc(10px + env(safe-area-inset-top,0px))">'+S.trips.map(function(x){return '<button class="chip '+(t&&t.id===x.id?"on":"")+'" data-act="sel-trip" data-id="'+x.id+'">'+esc(x.title)+'</button>'}).join("")
-  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v54</span></div></div>';
+  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v55</span></div></div>';
  }
  var _pk=_pageKey;var _anim=!_samePage;window._lastPage=_pk;h+='<main class="wrap'+(_anim?' page-in':'')+'">';
  if(ui.tab==="home")h+=viewHome(t);
@@ -1830,7 +1837,7 @@ function viewSelectPlaces(t){
  /* 自动匹配行程城市：没手动切过城市时，选地点默认就是当前行程目的地 */
  if(destGuide&&ui.popManualFor!==(t.id+"|"+t.destination))ui.popCity=destGuide.city;
  var popG=GUIDES.filter(function(g){return g.city===ui.popCity})[0]||GUIDES[0];
- var h='<label class="field discover-search"><span>搜城市或玩法</span><input class="inp" id="guide-q" type="search" name="lvji-q7x" readonly autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="search" enterkeyhint="search" aria-autocomplete="none" data-1p-ignore="true" data-lpignore="true" data-form-type="other" placeholder="如：南昌 / 海边 / 古都" value="'+esc(ui.guideQ||"")+'"></label>';
+ var h='<div class="field discover-search"><span>搜城市或玩法</span><div class="inp guide-q" id="guide-q" role="textbox" aria-label="搜城市或玩法" contenteditable="true" inputmode="search" enterkeyhint="search" autocorrect="off" autocapitalize="none" spellcheck="false" data-placeholder="如：南昌 / 海边 / 古都">'+esc(ui.guideQ||"")+'</div></div>';
   var popPlaces=[];popG.items.forEach(function(i){if(!popPlaces.some(function(p){return p.title===i.title}))popPlaces.push(i)});
   var popCount=Object.keys(ui.popSel).filter(function(k){return ui.popSel[k]&&k.indexOf(popG.city+"|")===0}).length;
   var placeList=popPlaces.filter(function(i){return i.kind!=="food"}),foodList=popPlaces.filter(function(i){return i.kind==="food"});
@@ -1863,7 +1870,7 @@ function viewPlanShell(t){
 }
 function viewFind(t){
  var h='<h2 class="big">发现</h2>'
- +'<label class="field discover-search"><span>搜城市或玩法</span><input class="inp" id="guide-q" type="search" name="lvji-q7x" readonly autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="search" enterkeyhint="search" aria-autocomplete="none" data-1p-ignore="true" data-lpignore="true" data-form-type="other" placeholder="如：南昌 / 海边 / 古都" value="'+esc(ui.guideQ||"")+'"></label>'
+ +'<div class="field discover-search"><span>搜城市或玩法</span><div class="inp guide-q" id="guide-q" role="textbox" aria-label="搜城市或玩法" contenteditable="true" inputmode="search" enterkeyhint="search" autocorrect="off" autocapitalize="none" spellcheck="false" data-placeholder="如：南昌 / 海边 / 古都">'+esc(ui.guideQ||"")+'</div></div>'
  +'<div class="tabs find-tabs" role="tablist" aria-label="发现方式">'
  +[["guides","攻略"],["box","盲盒"]].map(function(x){return '<button class="chip '+(ui.findMode===x[0]?"on":"")+'" data-act="find-mode" data-v="'+x[0]+'">'+x[1]+'</button>'}).join("")
  +'</div>';
@@ -2637,6 +2644,7 @@ function chatSend(){
  S.messages.push({id:nid(),tripId:t.id,author:au,text:txt,createdAt:Date.now()});render();
 }
 document.addEventListener("keydown",function(e){
+ if(e.key==="Enter"&&e.target.id==="guide-q"){e.preventDefault();e.target.blur()}
  if(e.key==="Enter"&&e.target.id==="chat-text"){e.preventDefault();chatSend()}
  if(e.key==="Enter"&&e.target.classList&&e.target.classList.contains("celledit")){e.preventDefault();e.target.blur()}
  if(e.key==="Escape")closeSheet();
@@ -2660,15 +2668,34 @@ function cellNoteSave(el,trim){
  if(el.dataset.who==="A")row.noteA=val;else row.noteB=val;
  if(trim&&el.value!==val)el.value=val;
 }
-/* v53 搜索框彻底关 iOS 自动填充：readonly 时 iOS 不弹联系人条，
-   用户点按瞬间才解除 readonly，键盘照常打开打字 */
-["pointerdown","touchstart","focusin"].forEach(function(ev){
- document.addEventListener(ev,function(e){
-  if(e.target&&e.target.id==="guide-q"&&e.target.hasAttribute("readonly"))e.target.removeAttribute("readonly");
- },{passive:true,capture:true});
+/* v55 输入法闪退根治：搜索不再用原生 input（iOS 会误判联系人自动填充并顶键盘），
+   改 contenteditable；中文组合输入期间不做任何重绘，组合结束才过滤 */
+document.addEventListener("compositionstart",function(e){window._imeComposing=1});
+document.addEventListener("compositionend",function(e){
+ window._imeComposing=0;
+ if(e.target&&e.target.id==="guide-q")guideSearchApply(e.target);
+ var ae=document.activeElement;
+ if(window._renderQueued&&!(ae&&(ae.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName||"")))){window._renderQueued=0;render()}
 });
-document.addEventListener("focusout",function(e){
- if(e.target&&e.target.id==="guide-q")e.target.setAttribute("readonly","");
+document.addEventListener("focusout",function(){
+ setTimeout(function(){
+  var ae=document.activeElement;
+  if(window._renderQueued&&!window._imeComposing&&!(ae&&(ae.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName||"")))){window._renderQueued=0;render()}
+ },80);
+});
+function guideSearchApply(el){
+ var v=(el.textContent||"").replace(/[\r\n]+/g,"");
+ if(el.textContent!==v&&!window._imeComposing)el.textContent=v;
+ ui.guideQ=v;
+ var grid=document.getElementById("guide-grid");if(grid)grid.innerHTML=guideListHTML();
+ var chips=document.getElementById("city-chips");if(chips){var _sl=chips.scrollLeft;chips.innerHTML=cityChipsHTML();chips.scrollLeft=_sl}
+}
+document.addEventListener("paste",function(e){
+ if(e.target&&e.target.id==="guide-q"){
+  e.preventDefault();
+  var txt=((e.clipboardData||window.clipboardData).getData("text")||"").replace(/[\r\n]+/g," ");
+  document.execCommand("insertText",false,txt);
+ }
 });
 document.addEventListener("input",function(e){
  if(e.target.classList&&e.target.classList.contains("celledit")){
@@ -2678,10 +2705,7 @@ document.addEventListener("input",function(e){
    e.target.rows=Math.max(1,Math.min(4,Math.ceil(vlen/9)||1));
   }
  }
- if(e.target.id==="guide-q"){ui.guideQ=e.target.value;
-  var grid=document.getElementById("guide-grid");if(grid)grid.innerHTML=guideListHTML();
-  var chips=document.getElementById("city-chips");if(chips){var _sl=chips.scrollLeft;chips.innerHTML=cityChipsHTML();chips.scrollLeft=_sl}
- }
+ if(e.target.id==="guide-q"&&!window._imeComposing&&!e.isComposing)guideSearchApply(e.target);
  if(e.target.classList&&e.target.classList.contains("calc-inp")){
   ui.calc=ui.calc||{days:3,people:2,transport:800,hotel:350,food:180,ticket:120,other:300};
   ui.calc[e.target.dataset.k]=parseFloat(e.target.value)||0;
@@ -2748,7 +2772,7 @@ function walkFinish(){
 render();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=54",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=55",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
@@ -2805,6 +2829,10 @@ render();
  function backup(){try{if(stateHash()!==lastHash)localStorage.setItem(LS,JSON.stringify({t:Date.now(),base:base,data:S}))}catch(e){}}
  function clearBackup(h){try{var b=JSON.parse(localStorage.getItem(LS)||'null');if(b&&hash(JSON.stringify(b.data))===h)localStorage.removeItem(LS)}catch(e){}}
  function readBackup(){try{var b=JSON.parse(localStorage.getItem(LS)||'null');return b&&b.data?b:null}catch(e){return null}}
+ var renderDeferred=false;
+ function editableFocused(){var ae=document.activeElement;return !!(ae&&(ae.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName||'')))}
+ function renderWhenIdle(){if(window._imeComposing||editableFocused()){renderDeferred=true;return}renderDeferred=false;origRender()}
+ document.addEventListener('focusout',function(){setTimeout(function(){if(renderDeferred&&!window._imeComposing&&!editableFocused()){renderDeferred=false;origRender()}},80)});
  function captureFocus(){var ae=document.activeElement;if(!ae||!ae.classList||!ae.classList.contains('celledit'))return null;return{kind:ae.dataset.cellkind,id:ae.dataset.id,who:ae.dataset.who,val:ae.value,start:ae.selectionStart,end:ae.selectionEnd,dirty:stateHash()!==lastHash}}
  function restoreFocus(f){if(!f)return;var el=document.querySelector('textarea.celledit[data-cellkind="'+f.kind+'"][data-id="'+f.id+'"][data-who="'+f.who+'"]');if(!el)return;if(f.dirty&&el.value!==f.val)el.value=f.val;el.focus();try{el.setSelectionRange(f.start,f.end)}catch(e){}}
  document.getElementById('cloud-copy').onclick=function(){var link=location.origin+location.pathname+'?code='+code;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(function(){status('☁️ 链接已复制，发给同伴')},function(){prompt('复制分享链接',link)});else prompt('复制分享链接',link)};
@@ -3017,7 +3045,7 @@ render();
    if(!remote)return false;
    var local=clone(S),clean=stateHash()===lastHash;
    var merged=clean?remote.data:merge3(base||initial||{},local,remote.data);
-   var foc=captureFocus();setState(merged);origRender();restoreFocus(foc);
+   var foc=captureFocus();setState(merged);if(foc){origRender();restoreFocus(foc)}else renderWhenIdle();
    if(stateHash()===(remote.meta.hash||'')){markSynced(remote.meta);status('☁️ 已同步同伴修改 · '+S.trips.length+'个计划')}
    else{base=clone(remote.data);lastHash=remote.meta.hash||hash(JSON.stringify(remote.data));remoteHash=lastHash;status('☁️ 已合并双方修改，保存中…');schedule()}
    return true;
@@ -3053,12 +3081,12 @@ render();
        var bk=readBackup(),localChanged=stateHash()!==hash(JSON.stringify(initial));
        var data=localChanged?merge3(initial,clone(S),remote.data):remote.data;
        if(bk&&hash(JSON.stringify(bk.data))!==(remote.meta.hash||''))data=merge3(bk.base||remote.data,bk.data,data);
-       setState(data);origRender();
+       setState(data);renderWhenIdle();
        ready=true;
        if(stateHash()===(remote.meta.hash||'')){markSynced(remote.meta);status('☁️ 已同步 · '+S.trips.length+'个计划')}
        else{base=clone(remote.data);lastHash=remote.meta.hash||'';remoteHash=lastHash;schedule()}
      }else{
-       ready=true;var bk2=readBackup();if(bk2){setState(bk2.data);origRender()}base=clone(initial);lastHash='';remoteHash='';status('☁️ 新计划，自动保存中');schedule();
+       ready=true;var bk2=readBackup();if(bk2){setState(bk2.data);renderWhenIdle()}base=clone(initial);lastHash='';remoteHash='';status('☁️ 新计划，自动保存中');schedule();
      }
    }catch(e){
      /* Never save local empty state over remote when the first read fails. */
