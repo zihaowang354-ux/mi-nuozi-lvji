@@ -637,6 +637,128 @@ body[data-section="find"] .grid3{grid-template-columns:repeat(2,1fr);gap:10px}
 .avatar{filter:grayscale(.25)}
 .nextrow{border-radius:13px;background:var(--soft)}
 
+/* v25 回到温暖情侣手帐：奶油底+白玻璃+一主色，板块色只做小面积区分，颜色收敛。
+   v24深墨编辑风被否（比之前丑）：撤深墨/珊瑚单调，恢复公仔感与流光玻璃但降饱和、去彩虹描边。 */
+:root{
+ --bg:#fff6ea;--mint:#ffe7c7;--card:#fffdf9;--ink:#3a2a20;--sub:#7d6753;--mut:#b39a80;
+ --blue:#e8720c;--sky:#f59e0b;--line:#f1dfc6;--soft:#fff1dc;--pink:#fdeef2;--pink2:#ffe0e9;
+ --bluecell:#e6f0f7;--pinkcell:#fdeef2;--yel:#ffedb8;--red:#d92d20;--green:#1b9e6b;
+ --shadow:0 2px 6px rgba(180,110,20,.05),0 14px 34px rgba(180,110,20,.09);
+ --accent:#f08300;
+}
+body[data-section="home"]{--accent:#f08300}
+body[data-section="plan"]{--accent:#e85d8a}
+body[data-section="bill"]{--accent:#1b9e6b}
+body[data-section="pack"]{--accent:#3e7cb1}
+body[data-section="food"]{--accent:#e05252}
+body[data-section="walk"]{--accent:#7c63c7}
+body[data-section="find"]{--accent:#0e9594}
+body[data-section="mine"]{--accent:#c77d0a}
+@media(prefers-color-scheme:dark){
+ :root{--bg:#211710;--mint:#33220f;--card:#2c2016;--ink:#fff3e0;--sub:#d8c3a5;--mut:#a68b6d;--line:#4a3620;--soft:#3a2a18;--pink:#3d2430;--pink2:#4a2c3a;--bluecell:#1d3448;--pinkcell:#3d2733;--yel:#453a17;--shadow:0 14px 34px rgba(0,0,0,.38)}
+}
+html{background:var(--bg)}
+body{background:
+ radial-gradient(560px 380px at 108% -6%,rgba(255,183,197,.5),transparent 65%),
+ radial-gradient(520px 360px at -12% 22%,rgba(255,214,165,.55),transparent 65%),
+ radial-gradient(480px 420px at 50% 108%,rgba(196,181,253,.32),transparent 65%),
+ var(--bg);
+ background-attachment:fixed;color:var(--ink)}
+body::before{display:block!important;content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+ background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.28) 48%,transparent 62%);
+ background-size:220% 220%;animation:v25sheen 9s ease-in-out infinite alternate}
+@keyframes v25sheen{from{background-position:110% 0}to{background-position:-10% 0}}
+#app{position:relative;z-index:1}
+header{background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid color-mix(in srgb,var(--line) 65%,transparent)}
+.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(140deg,#ffb03a,#f08300);box-shadow:0 10px 22px rgba(240,131,0,.35),inset 0 1px 0 rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.6)}
+.logo img{padding:2px;object-fit:contain}
+h1{font-size:19px;color:var(--ink)}
+header .smallbtn{background:linear-gradient(120deg,#ffb03a,#f08300);color:#fff;border-color:transparent;box-shadow:0 8px 18px rgba(240,131,0,.32)}
+.tripchips{gap:8px}
+.tripchips .chip{padding:8px 16px 9px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--card) 82%,transparent);color:var(--sub)}
+.tripchips .chip.on{background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 82%,#fff),var(--accent));color:#fff;border-color:transparent;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 38%,transparent)}
+.tripchips .chip.dark{color:var(--accent);background:var(--card)}
+h2.big{font-size:28px;color:var(--ink)}
+h2.big::after{background:linear-gradient(90deg,var(--accent),#ec4899)}
+h2.sec{color:var(--ink)}
+.card,.pinkcard,.nextrow,.transrow,.nearcard,.itemcard,.duo,.memberhead,.wxcard,.guide{
+ background:color-mix(in srgb,var(--card) 88%,transparent);
+ border:1px solid rgba(255,255,255,.65);border-radius:24px;box-shadow:var(--shadow);
+ backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%)}
+@media(prefers-color-scheme:dark){.card,.pinkcard,.nextrow,.transrow,.nearcard,.itemcard,.duo,.memberhead,.wxcard{border-color:rgba(255,255,255,.12)}}
+.hero{background:linear-gradient(125deg,#f97316,#f59e0b 48%,#ec6a9a 88%);border-radius:28px;box-shadow:0 20px 44px rgba(249,115,22,.34);min-height:0;padding:24px 138px 24px 22px}
+.hero::before{background:radial-gradient(300px 200px at 95% 0%,rgba(255,255,255,.38),transparent 65%),linear-gradient(115deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);background-size:100% 100%,220% 220%;animation:v25sheen 6s ease-in-out infinite alternate}
+.hero .xs{color:rgba(255,255,255,.9)!important}
+.hero h2{font-size:30px}
+.hero .doll{width:132px;right:4px;bottom:0;animation:v25float 4.5s ease-in-out infinite}
+@keyframes v25float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.hero .smallbtn{background:#fff;color:#c2570a;border-color:#fff;box-shadow:0 8px 18px rgba(160,60,0,.25)}
+.hero .smallbtn+.smallbtn{background:rgba(255,255,255,.22);color:#fff;border-color:rgba(255,255,255,.55);backdrop-filter:blur(8px)}
+.summary-card{border-radius:22px!important}
+.summary-card:nth-child(1){background:linear-gradient(150deg,#eaf3fb,color-mix(in srgb,var(--card) 88%,transparent))}
+.summary-card:nth-child(2){background:linear-gradient(150deg,#fdeef2,color-mix(in srgb,var(--card) 88%,transparent))}
+.summary-card:nth-child(3){background:linear-gradient(150deg,#e6f6ec,color-mix(in srgb,var(--card) 88%,transparent))}
+.summary-num{color:var(--ink)}
+.discover-ic{background:linear-gradient(140deg,#14b8a6,#0e9594);border-radius:16px}
+.wx-day{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7);border-radius:14px}
+.wx-temp{background:#e3f2fb;color:#0b6e99}
+.travel-tabs,.find-tabs{background:color-mix(in srgb,var(--card) 80%,transparent);border:1px solid rgba(255,255,255,.65);border-radius:999px;padding:5px;box-shadow:var(--shadow)}
+.travel-tabs .chip,.find-tabs .chip{border-radius:999px;color:var(--sub)!important;transition:all .28s cubic-bezier(.22,.9,.3,1)}
+.travel-tabs .chip.on,.find-tabs .chip.on{background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent))!important;color:#fff!important;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 40%,transparent)}
+.chip,.smallbtn{background:color-mix(in srgb,var(--card) 86%,transparent);border:1px solid var(--line);color:var(--sub)}
+.chip.on,.smallbtn.solid{background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 82%,#fff),var(--accent));border-color:transparent;color:#fff;box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 36%,transparent)}
+.btn{border-radius:999px;background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 80%,#fff),var(--accent) 60%,color-mix(in srgb,var(--accent) 82%,#ec4899));color:#fff;box-shadow:0 12px 26px color-mix(in srgb,var(--accent) 38%,transparent),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .18s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:color-mix(in srgb,var(--card) 82%,transparent);color:var(--accent);border:1px solid var(--line);box-shadow:none}
+.btn.red{background:linear-gradient(120deg,#ffe3ec,#ffd3e2);color:#d92d20;box-shadow:none}
+.btn.yel{background:linear-gradient(120deg,#ffedb8,#ffe29a);color:#8a6d00;box-shadow:none}
+.pinkcard{border-radius:24px}
+.pinkthumb.icon{background:linear-gradient(150deg,var(--pink),var(--soft))}
+.pinknote{background:rgba(255,255,255,.75);border:1px solid rgba(255,255,255,.8)}
+@media(prefers-color-scheme:dark){.pinknote{background:rgba(0,0,0,.25);border-color:rgba(255,255,255,.1)}.wx-day{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)}}
+.guide{border-radius:24px;min-height:142px;border:1px solid rgba(255,255,255,.7)}
+.guide::before{inset:0;background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 55%,transparent)}
+.guide .b{font-size:24px!important;color:#33261a}
+.guide .sm{color:#7a6552!important}.guide .xs{color:#a07c5c!important}
+.guide-go{background:rgba(255,255,255,.85);color:#c2570a}
+.inp{background:rgba(255,255,255,.78);border:1px solid var(--line);border-radius:16px}
+.inp:focus{background:#fff;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 20%,transparent)}
+@media(prefers-color-scheme:dark){.inp{background:rgba(0,0,0,.25)}.inp:focus{background:rgba(0,0,0,.4)}}
+.bottomnav{background:color-mix(in srgb,var(--card) 82%,transparent);border:1px solid rgba(255,255,255,.7);border-radius:30px;box-shadow:0 18px 44px rgba(180,110,20,.22)}
+.bottomnav button.on{background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent)}
+.bottomnav .ic{filter:none;opacity:1}
+.bottomnav button.plus{background:linear-gradient(140deg,#ffb03a,#f08300 55%,#ec6a9a);box-shadow:0 12px 26px rgba(240,131,0,.45),inset 0 1px 0 rgba(255,255,255,.6)}
+.sheet{background:linear-gradient(180deg,#fffaf1,var(--bg));border:1px solid rgba(255,255,255,.7);border-radius:28px 28px 0 0;box-shadow:0 -20px 54px rgba(180,110,20,.28)}
+@media(prefers-color-scheme:dark){.sheet{background:linear-gradient(180deg,#332416,var(--bg));border-color:rgba(255,255,255,.12)}}
+.sheetwrap{background:rgba(90,50,10,.42)}
+.sheet .chip:has(input:checked){background:linear-gradient(120deg,#2fbf8f,#1b9e6b);color:#fff;border-color:transparent}
+.pill{background:rgba(255,255,255,.85);color:var(--sub)}
+@media(prefers-color-scheme:dark){.pill{background:rgba(0,0,0,.3)}}
+.nearcard{border-radius:18px}
+.transrow.on{background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 82%,#fff),var(--accent));color:#fff;border-color:transparent}
+.selbtn.on{background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 82%,#fff),var(--accent));border-color:transparent}
+.settings-list{background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid rgba(255,255,255,.65);border-radius:24px}
+.settings-list .card{background:transparent;backdrop-filter:none}
+#cloud-bar{background:color-mix(in srgb,var(--card) 90%,transparent)!important;color:var(--ink)!important;border:1px solid rgba(255,255,255,.7)!important;box-shadow:0 16px 40px rgba(180,110,20,.25)!important}
+#cloud-bar button{background:linear-gradient(120deg,#ffb03a,#f08300)!important;color:#fff!important}
+.toast{background:#3a2a20;color:#fff6ea}
+.avatar{filter:none}
+.cell{border-radius:13px}
+.duo{border-radius:24px}
+/* 截图页高级动效：入场错落+流光扫过+点按回弹，克制不花 */
+main.page-in .card,main.page-in .pinkcard,main.page-in .guide,main.page-in .hero,main.page-in .duo,main.page-in .memberhead,main.page-in .wxcard{animation:v25rise .55s cubic-bezier(.22,.9,.3,1) both}
+main.page-in .card:nth-child(2),main.page-in .guide:nth-child(2){animation-delay:.05s}
+main.page-in .card:nth-child(3),main.page-in .guide:nth-child(3){animation-delay:.1s}
+main.page-in .card:nth-child(4),main.page-in .guide:nth-child(4){animation-delay:.15s}
+@keyframes v25rise{from{opacity:0;transform:translateY(16px) scale(.985)}to{opacity:1;transform:none}}
+.guide,.pinkcard,.summary-card{transition:transform .22s cubic-bezier(.22,.9,.3,1),box-shadow .22s}
+.guide:active,.pinkcard:active,.summary-card:active{transform:scale(.975)}
+.sheet{animation:v25sheet .45s cubic-bezier(.22,.9,.3,1) both}
+@keyframes v25sheet{from{transform:translateY(46px);opacity:.4}to{transform:none;opacity:1}}
+.bar i{transition:width .7s cubic-bezier(.22,.9,.3,1)}
+@media(max-width:640px){.hero{padding:22px 118px 22px 20px}.hero h2{font-size:27px}.hero .doll{width:112px}}
+@media(prefers-reduced-motion:reduce){body::before,.hero::before,.hero .doll,main.page-in .card,main.page-in .pinkcard,main.page-in .guide,main.page-in .hero,.sheet{animation:none}}
+
 </style>
 </head>
 <body>
@@ -887,7 +1009,7 @@ function render(){
  document.body.dataset.section=ui.tab==="travel"?ui.travel:ui.tab;
  var nav=[["home","🏠","首页"],["travel","🧭","旅行"],["find","✨","发现"],["mine","👥","我的"]];
  var h='<header><div class="wrap"><div class="hrow"><div class="logo"><img src="'+DOLL1+'" alt="咪和诺子公仔"></div>'
- +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v24</p></div>'
+ +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v25</p></div>'
  +'<nav class="topnav" aria-label="主导航">'+nav.map(function(n){return '<button data-act="tab" data-v="'+n[0]+'" class="'+(ui.tab===n[0]?"on":"")+'">'+n[2]+'</button>'}).join("")+'</nav>'
  +(t?'<button class="smallbtn" data-act="members">👥 '+members(t).length+'人</button>':"")
  +'</div>';
@@ -2006,7 +2128,7 @@ function walkFinish(){
 render();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=24",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=25",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
