@@ -949,6 +949,24 @@ header{background:color-mix(in srgb,var(--bg) 86%,transparent);
 .bottomnav .ic img{width:34px;height:28px}
 .empty .ic img{width:auto;height:76px}
 
+/* v30 总览分区：每天一个独立分区卡，橙色深浅交替，信息去重 */
+.ovday{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin:0 0 18px;box-shadow:0 1px 2px rgba(180,110,20,.05),0 12px 30px rgba(180,110,20,.09)}
+.ovday-head{display:flex;align-items:center;gap:12px;padding:13px 16px;color:#fff;background:linear-gradient(120deg,#ffb03a,#f08300)}
+.ovday:nth-of-type(even) .ovday-head{background:linear-gradient(120deg,#f08300,#e8720c)}
+.ovday-head b{font-size:18px;line-height:1.25}
+.ovday-head .xs{color:rgba(255,255,255,.86)}
+.ovday-no{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-weight:900;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45)}
+.ovday-go{flex:none;min-height:44px;padding:8px 12px;border-radius:99px;background:rgba(255,255,255,.92);color:#c2570a;font-weight:800}
+.ovday-body{padding:6px 16px 10px}
+.ovrow{display:flex;align-items:center;gap:4px;padding:4px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 65%,transparent)}
+.ovrow:last-child{border-bottom:0}
+.ovmain{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;padding:9px 0}
+.ovtime{flex:none;font-weight:800;color:#e8720c;font-variant-numeric:tabular-nums}
+.ovdup{display:inline-block;padding:1px 7px;border-radius:99px;background:#ffedd5;color:#c2570a;font-size:12px;font-weight:800}
+.ovdel{flex:none;width:44px;height:44px;border-radius:50%;font-size:16px}
+.ovdist{margin:2px 0 2px 56px;color:var(--mut);font-size:12px}
+@media(prefers-color-scheme:dark){.ovdup{background:#453018;color:#ffb03a}}
+
 </style>
 </head>
 <body>
@@ -1199,7 +1217,7 @@ function render(){
  document.body.dataset.section=ui.tab==="travel"?ui.travel:ui.tab;
  var nav=[["home","🏠","首页"],["travel","🧭","旅行"],["find","✨","发现"],["mine","👥","我的"]];
  var h='<header><div class="wrap"><div class="hrow"><div class="logo"><img src="'+DOLL1+'" alt="咪和诺子公仔"></div>'
- +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v29</p></div>'
+ +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v30</p></div>'
  +'<nav class="topnav" aria-label="主导航">'+nav.map(function(n){return '<button data-act="tab" data-v="'+n[0]+'" class="'+(ui.tab===n[0]?"on":"")+'">'+n[2]+'</button>'}).join("")+'</nav>'
  +(t?'<button class="smallbtn" data-act="members">👥 '+members(t).length+'人</button>':"")
  +'</div>';
@@ -1334,17 +1352,25 @@ function viewPlan(t){
  if(res.length)h+='<div class="alert warn">🎫 预约提醒：'+res.map(function(i){return esc(i.title)+(i.reserveDate?"（"+esc(i.reserveDate)+"前）":"")}).join("、")+' 还没预约</div>';
  function sorted(list){return list.slice().sort(function(a,b){return a.day-b.day||((a.startTime||"99")<(b.startTime||"99")?-1:1)})}
  if(ui.day===0){
-  h+='<h2 class="sec" style="margin-top:0">总览 · '+esc(t.title)+'</h2>';
+  var shownDays=0;for(var qd=1;qd<=days;qd++)if(items.some(function(i){return i.day===qd}))shownDays++;
+  h+='<div class="row" style="align-items:baseline;margin:2px 0 14px"><h2 class="sec grow" style="margin:0">总览</h2><span class="sm sub">'+shownDays+' 天 · '+items.length+' 个安排</span></div>';
   if(!items.length)h+='<div class="card empty"><span class="ic"><img src="'+DOLL1+'" alt="咪和诺子公仔"></span><b>还没有安排</b><br>去发现页选地点，或点下面手动加。</div>';
   for(var dd=1;dd<=days;dd++){
    var di=sorted(items.filter(function(i){return i.day===dd}));
    if(!di.length)continue;
-   h+='<div class="overviewday">'+dayLabel(t,dd)+' <span class="sm" style="font-weight:500">第 '+dd+' 天 · '+di.length+' 个安排</span></div>';
-   di.forEach(function(i,idx){
-    var k=KINDS[i.kind]||KINDS.other;
-    if(idx)h+='<div class="ovdist">🔗 '+fmtDist(itemDist(di[idx-1],i))+'</div>';
-    h+='<button class="ovrow" data-act="item-detail" data-id="'+i.id+'"><span class="kindic">'+k[2]+'</span><span class="grow"><b>'+esc(i.title)+'</b>'+(i.startTime?' <span class="sm sub">'+esc(i.startTime)+'</span>':"")+'</span><span class="mut">›</span></button>';
+   /* 展示去重：同天同名同时间同类型只显示一条，标 ×N，不删数据 */
+   var uniq=[],seen={};
+   di.forEach(function(i){var key=[i.title,i.startTime||"",i.kind].join("|");if(seen[key])seen[key].dup++;else{var u={item:i,dup:1};seen[key]=u;uniq.push(u)}});
+   var times=di.map(function(i){return i.startTime}).filter(Boolean).sort();
+   var range=times.length?(times[0]+(times.length>1&&times[times.length-1]!==times[0]?"–"+times[times.length-1]:"")):"时间待定";
+   var needRes=di.filter(function(i){return i.reserve&&!i.reserveDone}).length;
+   h+='<section class="ovday"><div class="ovday-head"><span class="ovday-no">D'+dd+'</span><span class="grow"><b>'+dayLabel(t,dd)+'</b><br><span class="xs">'+di.length+' 个安排 · '+esc(range)+(needRes?' · 🎫 '+needRes+' 待预约':'')+'</span></span><button class="ovday-go" data-act="day" data-v="'+dd+'">看这天 ›</button></div><div class="ovday-body">';
+   uniq.forEach(function(u,idx){
+    var i=u.item,k=KINDS[i.kind]||KINDS.other;
+    if(idx){var dist=itemDist(uniq[idx-1].item,i);if(dist!=null)h+='<div class="ovdist">🔗 直线 '+fmtDist(dist)+'</div>'}
+    h+='<div class="ovrow"><button class="ovmain" data-act="item-detail" data-id="'+i.id+'"><span class="kindic">'+k[2]+'</span><span class="grow"><b>'+esc(i.title)+'</b>'+(u.dup>1?' <span class="ovdup">×'+u.dup+'</span>':'')+(i.detail?'<br><span class="xs sub">'+esc(i.detail)+'</span>':'')+'</span>'+(i.startTime?'<span class="ovtime">'+esc(i.startTime)+'</span>':'<span class="xs mut">待定</span>')+'</button><button class="ovdel" data-act="item-del-card" data-id="'+i.id+'" aria-label="删除'+esc(i.title)+'" title="删除这条行程">🗑️</button></div>';
    });
+   h+='</div></section>';
   }
   h+='<button class="btn" data-act="item-new">+ 加安排</button>';
   return h;
