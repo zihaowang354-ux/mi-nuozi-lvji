@@ -1,9 +1,10 @@
+
 (function(){
  var qs=new URLSearchParams(location.search);
  var code=(qs.get('code')||'').toLowerCase().replace(/[^a-z0-9]/g,'');
  if(code.length<6){var a="abcdefghjkmnpqrstuvwxyz23456789";code="";for(var i=0;i<12;i++)code+=a[Math.floor(Math.random()*a.length)];qs.set('code',code);history.replaceState(null,'',location.pathname+'?'+qs.toString());}
  var NS='lvji-'+code, BASE='https://mantledb.sh/v2/'+NS+'/';
- var loaded=false,lastUpdated=0,saveTimer=null,lastHash='',chunkCache=[],saving=false,queued=false;
+ var ready=false,lastHash='',remoteHash='',base=null,initial=null,saveTimer=null,saving=false,queued=false,polling=false,loading=false;
  var bar=document.createElement('div');
  bar.id='cloud-bar';bar.style.cssText='position:fixed;right:10px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9999;background:#fff8ec;border:1px solid #f2c063;color:#7a4a00;border-radius:999px;padding:6px 8px;font:12px system-ui;box-shadow:0 4px 16px rgba(0,0,0,.15);display:flex;gap:6px;align-items:center;max-width:calc(100vw - 20px);flex-wrap:nowrap;box-sizing:border-box';
  bar.innerHTML='<span id="cloud-status">☁️ 连接中…</span><b>'+code+'</b><button id="cloud-copy" style="border:0;background:#f59e0b;color:#fff;border-radius:999px;padding:7px 10px;white-space:nowrap">复制分享链接</button><button id="cloud-join" style="border:0;background:#fff;color:#b45309;border-radius:999px;padding:7px 10px;white-space:nowrap">输邀请码</button><button id="cloud-hide" aria-label="隐藏分享弹窗" title="隐藏" style="border:0;background:transparent;color:#7a4a00;border-radius:50%;width:32px;height:32px;flex:none;font-size:18px;line-height:1">×</button>';
@@ -14,9 +15,11 @@
  mini.onclick=function(){bar.style.display='flex';mini.style.display='none';try{sessionStorage.removeItem('cloud-bar-hidden')}catch(e){}};
  try{if(sessionStorage.getItem('cloud-bar-hidden')){bar.style.display='none';mini.style.display='block'}}catch(e){}
  function status(t){var e=document.getElementById('cloud-status');if(e)e.textContent=t}
- document.getElementById('cloud-copy').onclick=function(){var link=location.origin+location.pathname+'?code='+code;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(function(){status('☁️ 链接已复制，发给诺子')},function(){prompt('复制分享链接',link)});else prompt('复制分享链接',link)};
+ document.getElementById('cloud-copy').onclick=function(){var link=location.origin+location.pathname+'?code='+code;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(function(){status('☁️ 链接已复制，发给同伴')},function(){prompt('复制分享链接',link)});else prompt('复制分享链接',link)};
  document.getElementById('cloud-join').onclick=function(){var c=prompt('输入同伴的邀请码（链接里 code= 后面那串）');if(!c)return;var m=c.match(/code=([A-Za-z0-9]+)/);c=(m?m[1]:c).toLowerCase().replace(/[^a-z0-9]/g,'');if(c.length>=6)location.search='?code='+c};
+ function clone(x){return JSON.parse(JSON.stringify(x))}
  function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)+'-'+s.length}
+ function stateHash(){return hash(JSON.stringify(S))}
  function b64(buf){var u=new Uint8Array(buf),s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
  function unb64(s){var bin=atob(s),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
  async function pack(str){
@@ -35,64 +38,144 @@
    return new TextDecoder().decode(unb64(p.slice(4)));
  }
  function api(path,method,body){
-   return fetch(BASE+path,{method:method||'GET',headers:{'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined}).then(function(r){
+   var opt={method:method||'GET',cache:'no-store'};
+   if(body){opt.headers={'Content-Type':'application/json'};opt.body=JSON.stringify(body)}
+   return fetch(BASE+path,opt).then(function(r){
      if(r.status===404)return null;
      if(!r.ok)throw new Error('http '+r.status);
      return r.json();
    });
  }
- async function applyPayload(payload,updated,chunks){
-   var data=JSON.parse(await unpack(payload));
-   if(!data||typeof data!=='object')return;
-   Object.keys(S).forEach(function(k){if(Array.isArray(data[k]))S[k]=data[k]});
-   if(S.trips&&S.trips[0]&&typeof ui!=='undefined')ui.tripId=S.trips[0].id;
-   lastUpdated=updated||lastUpdated;lastHash=hash(JSON.stringify(S));chunkCache=chunks||chunkCache;
-   origRender();
+ function setState(data){
+   var keepTrip=(typeof ui!=='undefined')?ui.tripId:null;
+   Object.keys(S).forEach(function(k){S[k]=Array.isArray(data[k])?data[k]:[]});
+   if(typeof ui!=='undefined'){
+     var exists=S.trips.some(function(t){return t.id===keepTrip});
+     ui.tripId=exists?keepTrip:(S.trips[0]?S.trips[0].id:null);
+   }
  }
- async function loadRemote(){
-   var meta=await api('meta');
+ function keyOf(x){return x&&x.id!=null?'id:'+x.id:'json:'+JSON.stringify(x)}
+ function merge3(baseData,localData,remoteData){
+   var out={},keys={};
+   [baseData||{},localData||{},remoteData||{}].forEach(function(d){Object.keys(d).forEach(function(k){keys[k]=1})});
+   Object.keys(keys).forEach(function(k){
+     var b=Array.isArray((baseData||{})[k])?baseData[k]:[];
+     var l=Array.isArray((localData||{})[k])?localData[k]:[];
+     var r=Array.isArray((remoteData||{})[k])?remoteData[k]:[];
+     var bMap={},lMap={},result=[],pos={};
+     b.forEach(function(x){bMap[keyOf(x)]=JSON.stringify(x)});
+     l.forEach(function(x){lMap[keyOf(x)]=x});
+     r.forEach(function(x){
+       var key=keyOf(x);
+       if(bMap[key]!=null&&!lMap[key])return; /* local deletion */
+       pos[key]=result.length;result.push(clone(x));
+     });
+     l.forEach(function(x){
+       var key=keyOf(x),sx=JSON.stringify(x);
+       if(bMap[key]==null||bMap[key]!==sx){ /* local addition/change wins for same record */
+         if(pos[key]!=null)result[pos[key]]=clone(x);
+         else{pos[key]=result.length;result.push(clone(x))}
+       }
+     });
+     out[k]=result;
+   });
+   return out;
+ }
+ async function loadRemote(meta){
+   meta=meta||await api('meta');
    if(!meta||!meta.chunks)return null;
-   var parts=[];
-   for(var i=0;i<meta.chunks;i++){var c=await api('c'+i);if(!c||typeof c.d!=='string')throw new Error('chunk missing');parts.push(c.d)}
-   return {meta:meta,payload:parts.join(''),chunks:parts};
+   var prefix=meta.rev?('r'+meta.rev+'c'):'c',parts=[];
+   for(var i=0;i<meta.chunks;i++){var c=await api(prefix+i);if(!c||typeof c.d!=='string')throw new Error('chunk missing');parts.push(c.d)}
+   var data=JSON.parse(await unpack(parts.join('')));
+   if(!data||typeof data!=='object')throw new Error('bad data');
+   return {meta:meta,data:data};
+ }
+ function markSynced(meta){
+   base=clone(S);lastHash=stateHash();remoteHash=(meta&&meta.hash)||lastHash;
+ }
+ async function reconcileRemote(meta){
+   var remote=await loadRemote(meta);
+   if(!remote)return false;
+   var local=clone(S),clean=stateHash()===lastHash;
+   var merged=clean?remote.data:merge3(base||initial||{},local,remote.data);
+   setState(merged);origRender();
+   if(stateHash()===(remote.meta.hash||'')){markSynced(remote.meta);status('☁️ 已同步同伴修改 · '+S.trips.length+'个计划')}
+   else{base=clone(remote.data);lastHash=remote.meta.hash||hash(JSON.stringify(remote.data));remoteHash=lastHash;status('☁️ 已合并双方修改，保存中…');schedule()}
+   return true;
  }
  async function save(){
-   if(!loaded)return;
+   if(!ready)return;
    if(saving){queued=true;return}
-   var str=JSON.stringify(S),h=hash(str);
-   if(h===lastHash)return;
+   if(stateHash()===lastHash)return;
    saving=true;status('☁️ 保存中…');
    try{
+     var meta=await api('meta');
+     if(meta&&meta.hash&&meta.hash!==remoteHash){
+       await reconcileRemote(meta);
+       saving=false;
+       if(stateHash()!==lastHash)schedule();
+       return;
+     }
+     var str=JSON.stringify(S),h=hash(str);
+     if(h===lastHash){saving=false;return}
      var payload=await pack(str);
      if(payload.length>950000){status('☁️ 照片太多存不下，先导出备份');saving=false;return}
      var chunks=[];for(var i=0;i<payload.length;i+=40000)chunks.push(payload.slice(i,i+40000));
-     for(var j=0;j<chunks.length;j++){
-       if(chunkCache[j]!==chunks[j])await api('c'+j,'POST',{d:chunks[j]});
-     }
-     for(var k=chunks.length;k<chunkCache.length;k++){try{await api('c'+k,'DELETE')}catch(e){}}
+     var rev=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+     for(var j=0;j<chunks.length;j++)await api('r'+rev+'c'+j,'POST',{d:chunks[j]});
      var now=Date.now();
-     await api('meta','POST',{updated:now,chunks:chunks.length,hash:h});
-     chunkCache=chunks;lastHash=h;lastUpdated=now;status('☁️ 已自动保存');
+     await api('meta','POST',{updated:now,chunks:chunks.length,hash:h,rev:rev});
+     markSynced({hash:h});status('☁️ 已自动保存 · '+S.trips.length+'个计划');
    }catch(e){status('☁️ 保存失败，稍后自动重试');setTimeout(schedule,8000)}
    saving=false;
    if(queued){queued=false;schedule()}
  }
- function schedule(){clearTimeout(saveTimer);saveTimer=setTimeout(save,900)}
+ function schedule(){if(!ready)return;clearTimeout(saveTimer);saveTimer=setTimeout(save,900)}
  var origRender=render;
  render=function(){origRender();schedule()};
- loadRemote().then(async function(r){
-   loaded=true;
-   if(r){await applyPayload(r.payload,r.meta.updated,r.chunks);status('☁️ 已同步，改动自动保存')}
-   else{status('☁️ 新计划，自动保存中');schedule()}
- }).catch(function(){loaded=true;status('☁️ 连接失败，恢复后自动保存');setTimeout(schedule,8000)});
- setInterval(function(){
-   if(saving)return;
-   var ae=document.activeElement;if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
-   api('meta').then(function(meta){
-     if(meta&&meta.updated>lastUpdated&&meta.hash!==lastHash){
-       loadRemote().then(function(r){if(r)return applyPayload(r.payload,r.meta.updated,r.chunks)}).then(function(){status('☁️ 已同步同伴修改')}).catch(function(){});
+ initial=clone(S);base=clone(S);lastHash=stateHash();
+ async function initialLoad(){
+   if(loading||ready)return;loading=true;status('☁️ 正在读取同伴计划…');
+   try{
+     var remote=await loadRemote();
+     if(remote){
+       var localChanged=stateHash()!==hash(JSON.stringify(initial));
+       var data=localChanged?merge3(initial,clone(S),remote.data):remote.data;
+       setState(data);origRender();
+       ready=true;
+       if(stateHash()===(remote.meta.hash||'')){markSynced(remote.meta);status('☁️ 已同步 · '+S.trips.length+'个计划')}
+       else{base=clone(remote.data);lastHash=remote.meta.hash||'';remoteHash=lastHash;schedule()}
+     }else{
+       ready=true;base=clone(S);lastHash='';remoteHash='';status('☁️ 新计划，自动保存中');schedule();
      }
-   }).catch(function(){});
- },15000);
- document.addEventListener('visibilitychange',function(){if(document.hidden)save()});
+   }catch(e){
+     /* Never save local empty state over remote when the first read fails. */
+     ready=false;status('☁️ 读取失败，正在重试…');setTimeout(initialLoad,5000);
+   }
+   loading=false;
+ }
+ async function poll(){
+   if(!ready||saving||polling)return;polling=true;
+   try{
+     var meta=await api('meta');
+     if(meta&&meta.hash&&meta.hash!==remoteHash){
+       var ae=document.activeElement;
+       if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&stateHash()===lastHash){
+         status('☁️ 同伴有更新，点空白处同步');
+       }else{
+         await reconcileRemote(meta);
+       }
+     }
+   }catch(e){}
+   polling=false;
+ }
+ initialLoad();
+ setInterval(poll,5000);
+ document.addEventListener('focusout',function(){setTimeout(poll,300)});
+ window.addEventListener('focus',poll);
+ window.addEventListener('online',function(){ready?poll():initialLoad()});
+ document.addEventListener('visibilitychange',function(){
+   if(document.hidden){if(ready&&stateHash()!==lastHash)save()}
+   else poll();
+ });
 })();
