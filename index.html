@@ -974,6 +974,21 @@ body.nav-hidden header{transform:translateY(calc(-100% - 2px));opacity:0;pointer
 body.nav-hidden .travel-tabs,body.nav-hidden .find-tabs{top:calc(8px + env(safe-area-inset-top,0px))}
 @media(prefers-reduced-motion:reduce){header,.travel-tabs,.find-tabs{transition:none}}
 
+/* v33 所有添加项可删除：列表直达垃圾桶，不用进编辑页找 */
+.delbtn{flex:none;width:44px;height:44px;min-height:44px;border-radius:50%;color:#d92d20;font-size:16px;display:inline-grid;place-items:center}
+.delbtn:active{background:rgba(217,45,32,.10);transform:scale(.94)}
+.duogrid{grid-template-columns:104px 1fr 1fr}
+.memberhead{grid-template-columns:104px 1fr 1fr}
+.duoname-wrap{display:flex;align-items:center;min-width:0}
+.duoname-wrap .duoname{flex:1;min-width:0}
+.duodel{width:34px;height:44px;min-height:44px;font-size:14px}
+.markerchip{display:inline-flex;align-items:center;gap:4px}
+.markerchip button{width:32px;height:32px;min-height:32px;margin:-6px -8px -6px 0;border-radius:50%;color:#d92d20;font-weight:900}
+.ovday-del{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);font-size:15px}
+.delday{margin-top:10px;color:#d92d20}
+@media(max-width:640px){.duogrid,.memberhead{grid-template-columns:94px 1fr 1fr}.duoname{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.delbtn{transition:none}}
+
 </style>
 </head>
 <body>
@@ -1224,7 +1239,7 @@ function render(){
  document.body.dataset.section=ui.tab==="travel"?ui.travel:ui.tab;
  var nav=[["home","🏠","首页"],["travel","🧭","旅行"],["find","✨","发现"],["mine","👥","我的"]];
  var h='<header><div class="wrap"><div class="hrow"><div class="logo"><img src="'+DOLL1+'" alt="咪和诺子公仔"></div>'
- +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v32</p></div>'
+ +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v33</p></div>'
  +'<nav class="topnav" aria-label="主导航">'+nav.map(function(n){return '<button data-act="tab" data-v="'+n[0]+'" class="'+(ui.tab===n[0]?"on":"")+'">'+n[2]+'</button>'}).join("")+'</nav>'
  +(t?'<button class="smallbtn" data-act="members">👥 '+members(t).length+'人</button>':"")
  +'</div>';
@@ -1332,7 +1347,7 @@ function viewHome(t){
  if(S.trips.length>1){
   h+='<h2 class="sec">我的旅程</h2><div class="grid2">'+S.trips.map(function(x){
    var cnt=S.items.filter(function(i){return i.tripId===x.id}).length;
-   return '<button class="card" style="text-align:left" data-act="sel-trip-go" data-id="'+x.id+'"><b>'+esc(x.title)+'</b><br><span class="sm sub">'+esc([x.destination,x.startDate].filter(Boolean).join(" · ")||"日期待定")+' · '+cnt+' 个安排</span></button>'}).join("")+'</div>';
+   return '<div class="card row" style="align-items:flex-start"><button class="grow" style="text-align:left;min-width:0" data-act="sel-trip-go" data-id="'+x.id+'"><b>'+esc(x.title)+'</b><br><span class="sm sub">'+esc([x.destination,x.startDate].filter(Boolean).join(" · ")||"日期待定")+' · '+cnt+' 个安排</span></button><button class="delbtn" data-act="trip-del-id" data-id="'+x.id+'" aria-label="删除旅程 '+esc(x.title)+'" title="删除这次旅程">🗑️</button></div>'}).join("")+'</div>';
  }
  return h+discoverEntry();
 }
@@ -1371,7 +1386,7 @@ function viewPlan(t){
    var times=di.map(function(i){return i.startTime}).filter(Boolean).sort();
    var range=times.length?(times[0]+(times.length>1&&times[times.length-1]!==times[0]?"–"+times[times.length-1]:"")):"时间待定";
    var needRes=di.filter(function(i){return i.reserve&&!i.reserveDone}).length;
-   h+='<section class="ovday"><div class="ovday-head"><span class="ovday-no">D'+dd+'</span><span class="grow"><b>'+dayLabel(t,dd)+'</b><br><span class="xs">'+di.length+' 个安排 · '+esc(range)+(needRes?' · 🎫 '+needRes+' 待预约':'')+'</span></span><button class="ovday-go" data-act="day" data-v="'+dd+'">看这天 ›</button></div><div class="ovday-body">';
+   h+='<section class="ovday"><div class="ovday-head"><span class="ovday-no">D'+dd+'</span><span class="grow"><b>'+dayLabel(t,dd)+'</b><br><span class="xs">'+di.length+' 个安排 · '+esc(range)+(needRes?' · 🎫 '+needRes+' 待预约':'')+'</span></span><button class="ovday-go" data-act="day" data-v="'+dd+'">看这天 ›</button>'+(days>1?'<button class="ovday-del" data-act="day-del" data-v="'+dd+'" aria-label="删除第 '+dd+' 天" title="删除这一天">🗑️</button>':"")+'</div><div class="ovday-body">';
    uniq.forEach(function(u,idx){
     var i=u.item,k=KINDS[i.kind]||KINDS.other;
     if(idx){var dist=itemDist(uniq[idx-1].item,i);if(dist!=null)h+='<div class="ovdist">🔗 直线 '+fmtDist(dist)+'</div>'}
@@ -1388,6 +1403,7 @@ function viewPlan(t){
  if(!dayItems.length)h+='<div class="card empty"><span class="ic"><img src="'+DOLL1+'" alt="咪和诺子公仔"></span><b>这一天还空着</b><br>加个景点，或去发现页选地点。</div>';
  dayItems.forEach(function(i,idx){h+=pinkCard(i,t,idx?dayItems[idx-1]:null)});
  h+='<button class="btn" data-act="item-new">+ 给第 '+ui.day+' 天加安排</button>';
+ if(days>1)h+='<button class="btn ghost delday" data-act="day-del" data-v="'+ui.day+'">🗑️ 删除第 '+ui.day+' 天</button>';
  return h;
 }
 function viewBill(t){
@@ -1396,7 +1412,7 @@ function viewBill(t){
  var total=billTotal(t),mem=members(t);
  var h='<div class="tabs">'+[["detail","账单明细"],["cat","类目统计"],["aa","AA 汇总"]].map(function(v){return '<button class="chip '+(ui.billView===v[0]?"on":"")+'" data-act="bill-view" data-v="'+v[0]+'">'+v[1]+'</button>'}).join("")+'</div>';
  h+='<div class="card" style="background:#191817;color:#fff;position:relative;overflow:hidden"><div class="sm" style="color:rgba(255,255,255,.65)">总花费（折合人民币）</div><div style="font-size:36px;font-weight:900">¥ '+yuan(total)+'</div>';
- if(t.budgetCents){var pct=Math.min(100,total/t.budgetCents*100);h+='<div class="bar" style="background:rgba(255,255,255,.7)"><i class="'+(total>t.budgetCents?"over":pct>=80?"warn":"")+'" style="width:'+pct+'%"></i></div><div class="sm" style="color:rgba(255,255,255,.72);margin-top:6px">预算 ¥'+yuan(t.budgetCents)+' · '+(total>t.budgetCents?"超了 ¥"+yuan(total-t.budgetCents):"还剩 ¥"+yuan(t.budgetCents-total))+' <button class="smallbtn" data-act="edit-trip" style="margin-left:8px">改预算</button></div>'}
+ if(t.budgetCents){var pct=Math.min(100,total/t.budgetCents*100);h+='<div class="bar" style="background:rgba(255,255,255,.7)"><i class="'+(total>t.budgetCents?"over":pct>=80?"warn":"")+'" style="width:'+pct+'%"></i></div><div class="sm" style="color:rgba(255,255,255,.72);margin-top:6px;padding-right:112px;line-height:2">预算 ¥'+yuan(t.budgetCents)+' · '+(total>t.budgetCents?"超了 ¥"+yuan(total-t.budgetCents):"还剩 ¥"+yuan(t.budgetCents-total))+' <button class="smallbtn" data-act="edit-trip" style="margin-left:8px">改预算</button> <button class="smallbtn" data-act="budget-clear" style="margin-left:4px">删预算</button></div>'}
  else h+='<button class="smallbtn" data-act="edit-trip">设个预算，超支提前提醒</button>';
  h+='<img src="'+DOLL1+'" alt="" aria-hidden="true" style="position:absolute;right:12px;bottom:0;width:104px;pointer-events:none"></div>';
  if(!ex.length)h+='<p class="sub" style="text-align:center;margin:26px 0">还没记账，花了钱随手记一笔，不怕超预算。</p>';
@@ -1405,7 +1421,7 @@ function viewBill(t){
   Object.keys(byDate).sort().reverse().forEach(function(date){
    var list=byDate[date];
    h+='<div class="row" style="background:var(--soft);border-radius:13px;padding:8px 14px;margin:16px 0 9px"><b class="grow">'+esc(date.replace(/-/g,"."))+'</b><b>¥ '+yuan(list.reduce(function(s,e){return s+cny(e)},0))+'</b></div>';
-   h+=list.map(function(e){return '<button class="card row" style="width:100%;text-align:left;padding:13px 16px;margin-bottom:8px" data-act="exp-edit" data-id="'+e.id+'"><span class="kindic" style="background:var(--bluecell)">🪙</span><span class="grow"><b>'+esc(e.title)+'</b><br><span class="xs sub">'+esc(e.category+(e.payer?" · "+e.payer+"付":""))+'</span></span><span style="text-align:right"><b>¥ '+yuan(cny(e))+'</b>'+(e.currency!=="CNY"?'<br><span class="xs mut">'+esc(e.currency)+" "+yuan(e.amountCents)+'</span>':"")+'</span></button>'}).join("");
+   h+=list.map(function(e){return '<div class="card row" style="width:100%;padding:9px 10px 9px 16px;margin-bottom:8px"><button class="row grow" style="text-align:left;min-width:0" data-act="exp-edit" data-id="'+e.id+'"><span class="kindic" style="background:var(--bluecell)">🪙</span><span class="grow" style="min-width:0"><b>'+esc(e.title)+'</b><br><span class="xs sub">'+esc(e.category+(e.payer?" · "+e.payer+"付":""))+'</span></span><span style="text-align:right;flex:none"><b>¥ '+yuan(cny(e))+'</b>'+(e.currency!=="CNY"?'<br><span class="xs mut">'+esc(e.currency)+" "+yuan(e.amountCents)+'</span>':"")+'</span></button><button class="delbtn" data-act="exp-del-card" data-id="'+e.id+'" aria-label="删除账单 '+esc(e.title)+'" title="删除这笔">🗑️</button></div>'}).join("");
   });
  }else if(ui.billView==="cat"){
   var byCat={};ex.forEach(function(e){byCat[e.category]=(byCat[e.category]||0)+cny(e)});
@@ -1445,7 +1461,7 @@ function duoSection(title,rows,kind){
  var coverA=0,coverB=0,h='<section class="duo"><h3><span>'+esc(title)+' '+dots()+'</span>'
  +(kind==="spot"?'<button class="smallbtn" data-act="spot-new">+ 加景点</button>':"")+'</h3><div class="duogrid">';
  rows.forEach(function(r){
-  h+='<button class="duoname" data-act="'+(kind==="spot"?"spot-edit":"pack-edit")+'" data-id="'+r.id+'" title="点名称可改名、合并行或删除">'+esc(r.name)+'</button>';
+  h+='<div class="duoname-wrap"><button class="duoname" data-act="'+(kind==="spot"?"spot-edit":"pack-edit")+'" data-id="'+r.id+'" title="点名称可改名或合并行">'+esc(r.name)+'</button><button class="delbtn duodel" data-act="'+(kind==="spot"?"spot-del-card":"pack-del-card")+'" data-id="'+r.id+'" aria-label="删除'+esc(r.name)+'" title="删除这一行">🗑️</button></div>';
   if(coverA>0)coverA--;else{var spanA=Math.max(1,Math.min(r.spanA||1,rows.length));h+=duoCell(r,kind,"A",spanA);coverA=spanA-1}
   if(coverB>0)coverB--;else{var spanB=Math.max(1,Math.min(r.spanB||1,rows.length));h+=duoCell(r,kind,"B",spanB);coverB=spanB-1}
  });
@@ -1466,7 +1482,7 @@ function viewPack(t){
  +(pp.total&&pp.both===pp.total?'<p class="b" style="color:var(--green);margin:10px 0 0">🎉 全部装好，可以出发了！</p>':"")
  +'</section>';
  h+=duoSection("不去的景点打×",S.spots.filter(function(s){return s.tripId===t.id}),"spot");
- h+='<div class="row" style="flex-wrap:wrap;margin:4px 0 12px"><span class="sm sub" style="flex:1 1 100%">左右两格直接点进去写：行李填数量或备注（如 4、我带大的、用你的），景点填想法；格子左边圆圈打勾装好 / 切换去不去，点名称改分类、合并行或删除</span>'
+ h+='<div class="row" style="flex-wrap:wrap;margin:4px 0 12px"><span class="sm sub" style="flex:1 1 100%">左右两格直接点进去写：行李填数量或备注（如 4、我带大的、用你的），景点填想法；格子左边圆圈打勾装好 / 切换去不去，点名称改分类或合并行，名称旁垃圾桶直接删除</span>'
  +'<button class="smallbtn" style="margin-left:auto" data-act="tpl-save">存为我的模板</button><button class="smallbtn solid" data-act="pack-new">+ 加行李</button></div>';
  if(S.templates.length)h+='<div class="row" style="flex-wrap:wrap;margin-bottom:12px">'+S.templates.map(function(x){return '<span class="chip" style="background:var(--yel)"><button data-act="tpl-apply" data-id="'+x.id+'" style="min-height:24px;font-weight:700">套用「'+esc(x.name)+'」</button> <button data-act="tpl-del" data-id="'+x.id+'" aria-label="删除模板" style="min-height:24px">✕</button></span>'}).join("")+'</div>';
  var packing=S.packing.filter(function(p){return p.tripId===t.id});
@@ -1491,14 +1507,15 @@ function viewWalk(t){
  if(!walk.running)h+='<button class="btn" style="margin-top:14px" data-act="walk-start">▶ 开始记录</button>';
  else{
   h+='<div class="row" style="margin-top:14px"><input class="inp grow" id="walk-marker" maxlength="60" placeholder="标记地点，如：洪崖洞" aria-label="标记地点名"><button class="smallbtn solid" style="padding:11px 18px" data-act="walk-mark">标记地点</button></div>';
-  if(walk.markers.length)h+='<div class="row" style="flex-wrap:wrap;margin-top:10px">'+walk.markers.map(function(m){return '<span class="chip" style="background:var(--pink2)">📍'+esc(m.name)+'</span>'}).join("")+'</div>';
-  h+='<div class="f2" style="margin-top:14px"><button class="btn" style="background:var(--ink);color:var(--bg)" data-act="walk-pause">'+(walk.paused?"▶ 继续":"⏸ 暂停")+'</button><button class="btn" style="background:#f08300" data-act="walk-finish">结束并保存</button></div>';
+  if(walk.markers.length)h+='<div class="row" style="flex-wrap:wrap;margin-top:10px">'+walk.markers.map(function(m,mi){return '<span class="chip markerchip" style="background:var(--pink2)">📍'+esc(m.name)+'<button data-act="walk-marker-del" data-v="'+mi+'" aria-label="删除标记 '+esc(m.name)+'" title="删除这个标记">✕</button></span>'}).join("")+'</div>';
+  h+='<div class="f2" style="margin-top:14px"><button class="btn" style="background:var(--ink);color:var(--bg)" data-act="walk-pause">'+(walk.paused?"▶ 继续":"⏸ 暂停")+'</button><button class="btn" style="background:#f08300" data-act="walk-finish">结束并保存</button></div>'
+  +'<button class="btn ghost delday" data-act="walk-discard">🗑️ 不要这次记录</button>';
  }
  h+='</section>';
  if(walks.length)h+='<h2 class="sec">走过的路</h2>'+walks.map(function(w){
   return '<div class="card" style="margin-bottom:10px"><div class="row"><div class="grow"><b>'+esc(w.title)+'</b><div class="sm sub">'+esc(new Date(w.createdAt).toLocaleDateString("zh-CN"))+' · '+(w.distanceM/1000).toFixed(2)+'KM · '+fmtDur(w.durationSec)+' · '+w.points.length+' 个轨迹点</div></div>'
   +'<button class="smallbtn" data-act="walk-del" data-id="'+w.id+'" aria-label="删除这条轨迹">🗑️</button></div>'
-  +(w.markers.length?'<div class="row" style="flex-wrap:wrap;margin-top:8px">'+w.markers.map(function(m){return '<span class="chip" style="background:var(--bluecell)">📍'+esc(m.name)+'</span>'}).join("")+'</div>':"")+'</div>'}).join("");
+  +(w.markers.length?'<div class="row" style="flex-wrap:wrap;margin-top:8px">'+w.markers.map(function(m,mi){return '<span class="chip markerchip" style="background:var(--bluecell)">📍'+esc(m.name)+'<button data-act="walk-saved-marker-del" data-id="'+w.id+'" data-v="'+mi+'" aria-label="删除标记 '+esc(m.name)+'" title="删除这个标记">✕</button></span>'}).join("")+'</div>':"")+'</div>'}).join("");
  return h;
 }
 function drawWalkMap(){
@@ -1546,7 +1563,7 @@ function viewFood(t){
  if(foods.length)h+='<section class="card"><b style="display:block;margin-bottom:10px">我的打卡清单</b>'+foods.map(function(f){
    return '<div class="row" style="background:var(--soft);border-radius:15px;padding:10px 13px;margin-bottom:8px"><button data-act="food-toggle" data-id="'+f.id+'" aria-label="打卡'+esc(f.name)+'" style="width:44px;height:44px;border-radius:50%;flex:none;background:'+(f.done?"var(--green)":"var(--card)")+';color:#fff;border:2px solid var(--line)">'+(f.done?"✓":"")+'</button>'
    +'<button class="grow" style="text-align:left;min-height:34px" data-act="food-edit" data-id="'+f.id+'"><b style="'+(f.done?"text-decoration:line-through;opacity:.6":"")+'">'+esc(f.name)+'</b>'+(f.rating?' <span style="color:#e8a100">'+"★".repeat(f.rating)+'</span>':"")+(f.note?'<br><span class="xs sub">'+esc(f.note)+'</span>':"")+'</button>'
-   +'<a class="smallbtn" target="_blank" rel="noopener" href="https://uri.amap.com/search?keyword='+encodeURIComponent((city?city+" ":"")+f.name)+'&src=mi-nuozi-lvji">导航 ›</a></div>'}).join("")+'</section>';
+   +'<a class="smallbtn" target="_blank" rel="noopener" href="https://uri.amap.com/search?keyword='+encodeURIComponent((city?city+" ":"")+f.name)+'&src=mi-nuozi-lvji">导航 ›</a><button class="delbtn" data-act="food-del-card" data-id="'+f.id+'" aria-label="删除美食 '+esc(f.name)+'" title="删除这一样">🗑️</button></div>'}).join("")+'</section>';
  else h+='<div class="card empty"><span class="ic">🍜</span>还没列想吃的，从上面当地推荐里挑，或点「+ 加想吃的」。</div>';
  return h;
 }
@@ -1592,7 +1609,7 @@ function viewFind(t){
     +'<button class="selbtn '+(on?"on":"")+'" data-act="pop-toggle" data-v="'+esc(i.title)+'" aria-label="'+(on?'取消选择':'选择')+esc(i.title)+'">'+(on?"✓":"+")+'</button></div>'}).join("")
   +(kindList.length>18?'<button class="btn ghost" style="margin-top:12px" data-act="pop-more">'+(ui.popMore?'收起':'展开全部 '+kindList.length+' 个')+'</button>':'')
   +'</section>'
-  +(popCount?'<div class="sticky-action"><button class="btn" data-act="pop-gen">生成计划（已选 '+popCount+'）</button></div>':'');
+  +(popCount?'<div class="sticky-action row" style="gap:8px"><button class="btn grow" data-act="pop-gen">生成计划（已选 '+popCount+'）</button><button class="btn ghost" style="width:auto;flex:none;padding-left:16px;padding-right:16px" data-act="pop-clear">清空已选</button></div>':'');
  }else if(ui.findMode==="guides"){
   h+='<div class="grid3" id="guide-grid">'+guideListHTML()+'</div>'
   +(!(ui.guideQ||"").trim()?'<button class="btn ghost" style="margin-top:14px" data-act="guide-all">'+(ui.guideAll?'收起攻略':'展开全部 '+GUIDES.length+' 城')+'</button>':'')
@@ -1604,8 +1621,8 @@ function viewFind(t){
   +'<button class="btn" data-act="plan-gen">排一版给我看看</button>';
   if(ui.planResult){
    h+='<div style="margin-top:14px"><p style="background:var(--soft);border-radius:14px;padding:11px 14px" class="sm">'+esc(ui.planResult.summary)+'</p>'
-   +'<div style="max-height:300px;overflow-y:auto">'+ui.planResult.items.map(function(i){var k=KINDS[i.kind]||KINDS.other;return '<p class="sm" style="background:'+k[1]+';color:#1c2b33;border-radius:12px;padding:9px 12px;margin:0 0 7px"><b>第'+i.day+'天 '+esc(i.startTime)+'</b> '+esc(i.title)+(i.detail?" · "+esc(i.detail):"")+'</p>'}).join("")+'</div>'
-   +'<button class="btn" style="margin-top:10px" data-act="plan-import">导入这 '+ui.planResult.items.length+' 条</button></div>';
+   +'<div style="max-height:300px;overflow-y:auto">'+ui.planResult.items.map(function(i,pi){var k=KINDS[i.kind]||KINDS.other;return '<div class="row sm" style="background:'+k[1]+';color:#1c2b33;border-radius:12px;padding:6px 8px 6px 12px;margin:0 0 7px"><span class="grow"><b>第'+i.day+'天 '+esc(i.startTime)+'</b> '+esc(i.title)+(i.detail?" · "+esc(i.detail):"")+'</span><button class="delbtn" data-act="plan-item-del" data-v="'+pi+'" aria-label="删除 '+esc(i.title)+'" title="不要这一条">🗑️</button></div>'}).join("")+'</div>'
+   +'<div class="row" style="gap:8px;margin-top:10px"><button class="btn grow" data-act="plan-import">导入这 '+ui.planResult.items.length+' 条</button><button class="btn ghost" style="width:auto;flex:none;padding-left:16px;padding-right:16px" data-act="plan-clear">删掉这版</button></div></div>';
   }
   h+='</section></details>'
   +'<button class="btn ghost" style="margin-top:12px" data-act="paste">粘贴攻略或订单导入</button>';
@@ -1614,7 +1631,7 @@ function viewFind(t){
   +'<div class="card" style="max-width:420px;margin:14px auto;min-height:84px;display:grid;place-items:center"><div id="box-face">'
   +(ui.box?'<div><b>'+esc(ui.box[0])+'</b><div class="sm sub">'+esc(ui.box[2])+'</div></div>':'<span class="sub">点下面开抽</span>')+'</div></div>'
   +'<div class="row" style="justify-content:center;flex-wrap:wrap"><button class="smallbtn" style="background:#f08300;color:#fff;border:0;padding:11px 26px;font-weight:900" data-act="box-roll" '+(ui.rolling?"disabled":"")+'>'+(ui.rolling?"抽取中…":ui.box?"再抽一个":"开盲盒")+'</button>'
-  +(ui.box&&!ui.rolling?'<button class="smallbtn" style="background:var(--ink);color:var(--bg);padding:11px 22px" data-act="box-add">加进行程</button>':"")+'</div></section>';
+  +(ui.box&&!ui.rolling?'<button class="smallbtn" style="background:var(--ink);color:var(--bg);padding:11px 22px" data-act="box-add">加进行程</button><button class="smallbtn" style="padding:11px 18px" data-act="box-clear">不要这个</button>':"")+'</div></section>';
  }
  return h;
 }
@@ -1634,7 +1651,7 @@ function viewMine(t){
  +'<p class="xs mut">改动会自动同步。点右下角云朵复制分享链接，发给同伴就能一起改。</p>'
  +'<details class="simple-details"><summary>装到手机桌面</summary><div class="card"><p class="sm sub" style="margin:0">iPhone 用 Safari 打开 → 分享 → 添加到主屏幕。安卓 Chrome 菜单里选「安装应用」。</p></div></details>';
  if(S.trips.length>1)h+='<h2 class="sec">我的旅程</h2>'+S.trips.map(function(x){return '<div class="card row" style="margin-bottom:9px;'+(x.id===t.id?"outline:2px solid var(--sky)":"")+'"><button class="grow" style="text-align:left;background:none;border:0;padding:0;font:inherit;color:inherit" data-act="sel-trip" data-id="'+x.id+'"><b class="trunc">'+esc(x.title)+'</b><br><span class="sm sub">'+esc([x.destination,x.startDate||"日期待定"].filter(Boolean).join(" · "))+'</span></button><button class="smallbtn" style="color:#d92d20;flex:none" data-act="trip-del-id" data-id="'+x.id+'" aria-label="删除旅程 '+esc(x.title)+'">🗑️ 删除</button></div>'}).join("");
- if(S.templates.length)h+='<h2 class="sec">行李模板</h2><div class="row" style="flex-wrap:wrap">'+S.templates.map(function(x){return '<span class="chip" style="background:var(--yel)">'+esc(x.name)+'</span>'}).join("")+'</div>';
+ if(S.templates.length)h+='<h2 class="sec">行李模板</h2><div class="row" style="flex-wrap:wrap">'+S.templates.map(function(x){return '<span class="chip markerchip" style="background:var(--yel)">'+esc(x.name)+'<button data-act="tpl-del" data-id="'+x.id+'" aria-label="删除模板 '+esc(x.name)+'" title="删除这个模板">✕</button></span>'}).join("")+'</div>';
  return h;
 }
 /* ---------- 弹窗表单 ---------- */
@@ -1730,9 +1747,12 @@ function itemDetail(i){
   +(i.note?'<p style="margin:12px 0 0">'+esc(i.note)+'</p>':"")+'</div>'
   +'<div class="f2" style="margin-top:14px"><a class="btn" href="'+mapsUrl+'" target="_blank" rel="noopener" style="text-decoration:none">高德导航</a>'
   +'<label class="btn yel" style="cursor:pointer">加图片备注<input type="file" accept="image/*" id="item-img" style="display:none"></label></div>'
+  +(safeImg(i.imageUrl)?'<button class="btn ghost" type="button" style="margin-top:10px;color:#d92d20" data-act="item-img-del" data-id="'+i.id+'">🗑️ 删除图片备注</button>':"")
   +(i.reserve&&!i.reserveDone?'<button class="btn" type="button" style="margin-top:10px;background:var(--green)" data-act="reserve-done" data-id="'+i.id+'">我预约好了</button>':"")
+  +(i.reserve&&i.reserveDone?'<button class="btn ghost" type="button" style="margin-top:10px" data-act="reserve-undo" data-id="'+i.id+'">取消已预约标记</button>':"")
   +'<div id="nearby-box"></div><div id="weather-box"><p class="sm sub">🌤️ 天气加载中…</p></div>'
-  +'<button class="btn ghost" type="button" style="margin-top:10px" data-act="item-edit" data-id="'+i.id+'">编辑这条行程</button>',null);
+  +'<button class="btn ghost" type="button" style="margin-top:10px" data-act="item-edit" data-id="'+i.id+'">编辑这条行程</button>'
+  +'<button class="btn red" type="button" style="margin-top:10px" data-act="item-del-card" data-id="'+i.id+'">🗑️ 删除这条行程</button>',null);
  renderNearby(i);loadWeather(i);
  var inp=document.getElementById("item-img");
  if(inp)inp.addEventListener("change",function(){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){i.imageUrl=r.result;closeSheet();render();toast("图片备注加上了")};r.readAsDataURL(f)});
@@ -1862,7 +1882,7 @@ function packSheet(existing){
   +'<p class="xs mut">合并格像截图里那样：一格备注跨多行，比如化妆护肤蓝列写「宝宝，你都带上，我给你拿」合并 8 行。</p>'
   +errBox()+'<button class="btn" type="submit">保存</button>'
   +(existing?'<div style="border-top:1px solid var(--line);margin-top:18px;padding-top:14px"><b>团队评论</b>'
-   +(comments.length?comments.map(function(c){return '<p class="sm" style="background:var(--soft);border-radius:14px;padding:9px 12px"><b style="color:var(--blue)">'+esc(c.author)+'</b>：'+esc(c.text)+'</p>'}).join(""):'<p class="sm sub">还没人评论，比如「这个我来带」。</p>')
+   +(comments.length?comments.map(function(c){return '<div class="row sm" style="background:var(--soft);border-radius:14px;padding:5px 6px 5px 12px;margin:0 0 8px"><span class="grow"><b style="color:var(--blue)">'+esc(c.author)+'</b>：'+esc(c.text)+'</span><button class="delbtn" type="button" data-act="comment-del" data-id="'+c.id+'" data-v="'+existing.id+'" aria-label="删除评论" title="删除这条评论">🗑️</button></div>'}).join(""):'<p class="sm sub">还没人评论，比如「这个我来带」。</p>')
    +'<div class="row"><select class="inp" id="cmt-author" style="width:100px;flex:none" aria-label="评论身份">'+members(t).map(function(m){return '<option>'+esc(m)+'</option>'}).join("")+'</select>'
    +'<input class="inp grow" id="cmt-text" maxlength="120" placeholder="评论一句…" aria-label="评论内容"><button class="smallbtn solid" type="button" data-act="comment-add" data-id="'+existing.id+'">发送</button></div></div>'
    +'<button class="btn red" type="button" style="margin-top:12px" data-act="pack-del" data-id="'+existing.id+'">删除这件</button>':""),
@@ -2122,10 +2142,38 @@ function byId(arr,id){return arr.filter(function(x){return x.id===+id})[0]}
 function deleteTrip(tripId){
  var x=byId(S.trips,tripId);if(!x)return;
  if(!confirm("删除旅程「"+x.title+"」？\n行程、账单、行李、美食都会一起删掉，同伴那边也会同步删除，删了找不回来。"))return;
- ["items","expenses","packing","spots","walks","messages","photos","diaries","docs","foods","souvenirs","comments"].forEach(function(k){S[k]=(S[k]||[]).filter(function(y){return y.tripId!==x.id})});
+ var packIds={};S.packing.forEach(function(p){if(p.tripId===x.id)packIds[p.id]=1});
+ ["items","expenses","packing","spots","walks","messages","photos","diaries","docs","foods","souvenirs"].forEach(function(k){S[k]=(S[k]||[]).filter(function(y){return y.tripId!==x.id})});
+ S.comments=(S.comments||[]).filter(function(c){return !packIds[c.packingId]});
  S.trips=S.trips.filter(function(y){return y.id!==x.id});
  if(ui.tripId===x.id)ui.tripId=S.trips.length?S.trips[0].id:null;
  ui.tab="home";closeSheet();render();toast("旅程「"+x.title+"」删掉了");
+}
+function confirmDel(label){return confirm("删除「"+label+"」？\n同伴那边也会同步删除，删了找不回来。")}
+function deleteDay(t,day){
+ if(!t||!day)return;
+ var items=S.items.filter(function(i){return i.tripId===t.id});
+ var maxDay=Math.max(1,items.reduce(function(m,i){return Math.max(m,i.day)},1));
+ var days=maxDay+ui.extraDays;
+ if(days<=1){toast("只剩一天了，不能再删");return}
+ var dayItems=items.filter(function(i){return i.day===day});
+ var msg=dayItems.length?("删除第 "+day+" 天和这天的 "+dayItems.length+" 个安排？\n后面的天数会往前挪，同伴那边也会同步删除。"):("删除第 "+day+" 天？");
+ if(!confirm(msg))return;
+ S.items=S.items.filter(function(i){return !(i.tripId===t.id&&i.day===day)});
+ S.items.forEach(function(i){if(i.tripId===t.id&&i.day>day)i.day--});
+ if(day>maxDay&&ui.extraDays>0)ui.extraDays--;
+ else if(ui.extraDays>0&&maxDay+ui.extraDays-1<Math.max(1,S.items.filter(function(i){return i.tripId===t.id}).reduce(function(m,i){return Math.max(m,i.day)},1)))ui.extraDays=Math.max(0,ui.extraDays-1);
+ var newMax=Math.max(1,S.items.filter(function(i){return i.tripId===t.id}).reduce(function(m,i){return Math.max(m,i.day)},1));
+ if(ui.day>newMax+ui.extraDays)ui.day=newMax+ui.extraDays;
+ if(ui.day===day&&ui.day>1)ui.day--;
+ render();toast("第 "+day+" 天删掉了");
+}
+function discardWalk(){
+ if(!confirm("不要这次 Citywalk 记录？\n轨迹点和标记都会删掉，不保存。"))return;
+ if(walk.watchId!=null&&navigator.geolocation)navigator.geolocation.clearWatch(walk.watchId);
+ clearInterval(walk.timer);
+ walk.running=false;walk.paused=false;walk.points=[];walk.markers=[];walk.elapsed=0;walk.gpsError="";
+ render();toast("这次记录删掉了");
 }
 document.addEventListener("click",function(e){
  var el=e.target.closest("[data-act]");if(!el)return;
@@ -2150,6 +2198,8 @@ document.addEventListener("click",function(e){
   case "sheet-bg":closeSheet();break;
   case "day":ui.day=+v;render();break;
   case "add-day":ui.extraDays++;ui.day=(ui.day===0?1:ui.day+1);render();break;
+  case "day-del":deleteDay(t,+v);break;
+  case "budget-clear":if(t&&confirm("删除这次旅程的预算？\n账单不会删，只是不再显示预算提醒。")){t.budgetCents=0;render();toast("预算删掉了")}break;
   case "transport":transportSheet(byId(S.items,el.dataset.from),byId(S.items,el.dataset.to));break;
   case "geo-fill":geoFill();break;
   case "nearby-tab":ui.nearTab=v;renderNearby(byId(S.items,id));break;
@@ -2162,33 +2212,40 @@ document.addEventListener("click",function(e){
   case "recover-plan":{var jb=document.getElementById("cloud-join");if(jb)jb.click();else toast("同步条还没加载好，稍等一下")}break;
   case "pop-city":ui.popCity=v;ui.popTouched=true;ui.popMore=false;render();break;
   case "pop-toggle":{var key=ui.popCity+"|"+v;ui.popSel[key]=ui.popSel[key]?0:1;render();break}
+  case "pop-clear":ui.popSel={};render();toast("已选地点清空了");break;
   case "pop-gen":popGen();break;
   case "item-new":if(t)itemSheet(null);else toast("先新建一次旅程");break;
   case "item-edit":closeSheet();itemSheet(byId(S.items,id));break;
   case "item-detail":itemDetail(byId(S.items,id));break;
   case "item-del":S.items=S.items.filter(function(x){return x.id!==+id});closeSheet();render();toast("删掉了");break;
-  case "item-del-card":{var di=byId(S.items,id);if(!di){render();toast("这条行程已经不在了");break}if(!confirm("删除行程「"+di.title+"」？\n同伴那边也会同步删除。"))break;S.items=S.items.filter(function(x){return x.id!==di.id});render();toast("「"+di.title+"」删掉了");break}
+  case "item-del-card":{var di=byId(S.items,id);if(!di){render();toast("这条行程已经不在了");break}if(!confirm("删除行程「"+di.title+"」？\n同伴那边也会同步删除。"))break;S.items=S.items.filter(function(x){return x.id!==di.id});closeSheet();render();toast("「"+di.title+"」删掉了");break}
+  case "item-img-del":{var ii=byId(S.items,id);if(ii&&confirm("删除这条行程的图片备注？")){ii.imageUrl="";closeSheet();render();toast("图片备注删掉了")}break}
   case "reserve-done":{var it=byId(S.items,id);if(it){it.reserveDone=1;closeSheet();render();toast("🎫 「"+it.title+"」预约好了")}break}
+  case "reserve-undo":{var iu=byId(S.items,id);if(iu){iu.reserveDone=0;closeSheet();render();toast("已取消预约标记")}break}
   case "paste":pasteSheet();break;
   case "exp-new":expenseSheet(null);break;
   case "exp-edit":expenseSheet(byId(S.expenses,id));break;
   case "exp-del":S.expenses=S.expenses.filter(function(x){return x.id!==+id});closeSheet();render();toast("删掉了");break;
+  case "exp-del-card":{var de=byId(S.expenses,id);if(de&&confirmDel(de.title)){S.expenses=S.expenses.filter(function(x){return x.id!==de.id});render();toast("「"+de.title+"」删掉了")}break}
   case "bill-view":ui.billView=v;render();break;
   case "pack-new":packSheet(null);break;
   case "pack-edit":packSheet(byId(S.packing,id));break;
-  case "pack-del":S.packing=S.packing.filter(function(x){return x.id!==+id});closeSheet();render();toast("删掉了");break;
+  case "pack-del":S.packing=S.packing.filter(function(x){return x.id!==+id});S.comments=S.comments.filter(function(c){return c.packingId!==+id});closeSheet();render();toast("删掉了");break;
+  case "pack-del-card":{var dp=byId(S.packing,id);if(dp&&confirmDel(dp.name)){S.packing=S.packing.filter(function(x){return x.id!==dp.id});S.comments=S.comments.filter(function(c){return c.packingId!==dp.id});render();toast("「"+dp.name+"」删掉了")}break}
   case "pack-toggle":{var p=byId(S.packing,id);if(p){if(el.dataset.who==="A")p.packedA=p.packedA?0:1;else p.packedB=p.packedB?0:1;render()}break}
   case "comment-add":{var txt=document.getElementById("cmt-text").value.trim();var au=document.getElementById("cmt-author").value;
    if(txt){S.comments.push({id:nid(),packingId:+id,author:au,text:txt});packSheet(byId(S.packing,id));toast("评论发了")}break}
+  case "comment-del":{var dc=byId(S.comments,id);if(dc&&confirm("删除这条评论？\n同伴那边也会同步删除。")){S.comments=S.comments.filter(function(x){return x.id!==dc.id});packSheet(byId(S.packing,v));render();toast("评论删掉了")}break}
   case "spot-toggle":{var sp=byId(S.spots,id);if(sp){if(el.dataset.who==="A")sp.wantA=sp.wantA?0:1;else sp.wantB=sp.wantB?0:1;render()}break}
   case "spot-new":spotSheet(null);break;
   case "spot-edit":spotSheet(byId(S.spots,id));break;
   case "spot-del":S.spots=S.spots.filter(function(x){return x.id!==+id});closeSheet();render();toast("删掉了");break;
+  case "spot-del-card":{var ds=byId(S.spots,id);if(ds&&confirmDel(ds.name)){S.spots=S.spots.filter(function(x){return x.id!==ds.id});render();toast("「"+ds.name+"」删掉了")}break}
   case "tpl-save":if(t){var list=S.packing.filter(function(p){return p.tripId===t.id});
    if(!list.length){toast("清单是空的，先加点行李");break}
    S.templates.unshift({id:nid(),name:t.title+"清单",items:list.map(function(p){return{category:p.category,name:p.name,noteA:p.noteA,noteB:p.noteB,spanA:p.spanA,spanB:p.spanB}})});render();toast("已存为模板，下次一键套用")}break;
   case "tpl-apply":{var tpl=byId(S.templates,id);if(t&&tpl){tpl.items.forEach(function(x){S.packing.push(Object.assign({id:nid(),tripId:t.id,packedA:0,packedB:0},x))});render();toast("套用了 "+tpl.items.length+" 件")}break}
-  case "tpl-del":S.templates=S.templates.filter(function(x){return x.id!==+id});render();break;
+  case "tpl-del":{var dt=byId(S.templates,id);if(dt&&confirmDel(dt.name+"模板")){S.templates=S.templates.filter(function(x){return x.id!==dt.id});render();toast("模板删掉了")}break}
   case "weather-advice":weatherAdvice();break;
   case "weather-add-pack":if(t&&ui.weatherAdvice){ui.weatherAdvice.list.forEach(function(name){
     if(!S.packing.some(function(p){return p.tripId===t.id&&p.name===name}))S.packing.push({id:nid(),tripId:t.id,category:"服饰类",name:name,noteA:"",noteB:"",packedA:0,packedB:0,spanA:1,spanB:1})});
@@ -2200,7 +2257,10 @@ document.addEventListener("click",function(e){
    if(!mn){toast("先写标记地点名");break}
    var last=walk.points[walk.points.length-1];
    walk.markers.push({name:mn,lat:last?last.lat:null,lng:last?last.lng:null});render();toast("已标记「"+mn+"」");break}
-  case "walk-del":S.walks=S.walks.filter(function(x){return x.id!==+id});render();break;
+  case "walk-del":{var dw=byId(S.walks,id);if(dw&&confirmDel(dw.title)){S.walks=S.walks.filter(function(x){return x.id!==dw.id});render();toast("轨迹删掉了")}break}
+  case "walk-marker-del":{var wm=walk.markers[+v];if(wm){walk.markers.splice(+v,1);render();toast("标记「"+wm.name+"」删掉了")}break}
+  case "walk-saved-marker-del":{var sw=byId(S.walks,id);if(sw&&sw.markers[+v]){var sm=sw.markers.splice(+v,1)[0];render();toast("标记「"+sm.name+"」删掉了")}break}
+  case "walk-discard":discardWalk();break;
   case "chat-send":chatSend();break;
   case "photo-open":{var ph=byId(S.photos,id);if(ph){
    document.getElementById("sheet").innerHTML='<div class="lightbox" data-act="sheet-bg"><img src="'+safeImg(ph.url)+'" alt="'+esc(ph.caption||"旅行照片")+'">'
@@ -2221,6 +2281,7 @@ document.addEventListener("click",function(e){
   case "food-add-all":{var ft2=trip();if(ft2){var g2=cityGeo(ft2),c2=g2?g2.city:String(ft2.destination||"").trim(),inf2=GUIDE_INFO[c2],added=0;if(inf2&&inf2.food)inf2.food.split("、").forEach(function(x){x=x.trim();if(x&&!S.foods.some(function(f){return f.tripId===ft2.id&&f.name===x})){S.foods.push({id:nid(),tripId:ft2.id,name:x,note:c2+"必吃",rating:0,done:0});added++}});render();toast(added?"已加入 "+added+" 样当地美食":"推荐的都已在清单里")}break}
   case "food-edit":foodSheet(byId(S.foods,id));break;
   case "food-del":S.foods=S.foods.filter(function(x){return x.id!==+id});closeSheet();render();toast("删掉了");break;
+  case "food-del-card":{var df=byId(S.foods,id);if(df&&confirmDel(df.name)){S.foods=S.foods.filter(function(x){return x.id!==df.id});render();toast("「"+df.name+"」删掉了")}break}
   case "food-toggle":{var fd2=byId(S.foods,id);if(fd2){fd2.done=fd2.done?0:1;render();if(fd2.done)toast("🍜 「"+fd2.name+"」打卡成功")}break}
   case "sou-new":souSheet(null);break;
   case "sou-edit":souSheet(byId(S.souvenirs,id));break;
@@ -2230,6 +2291,9 @@ document.addEventListener("click",function(e){
   case "guide-detail":guideDetail(el.dataset.city);break;
   case "guide-copy":copyGuide(el.dataset.city);break;
   case "plan-gen":genPlan();break;
+  case "plan-item-del":if(ui.planResult&&ui.planResult.items[+v]){var pr=ui.planResult.items.splice(+v,1)[0];if(!ui.planResult.items.length)ui.planResult=null;render();toast("「"+pr.title+"」不要了")}break;
+  case "plan-clear":ui.planResult=null;render();toast("这版计划删掉了");break;
+  case "box-clear":ui.box=null;render();toast("盲盒结果不要了");break;
   case "plan-import":
    if(!t){toast("先新建一次旅程，或从攻略一键复用");break}
    if(ui.planResult){ui.planResult.items.forEach(function(i){S.items.push({id:nid(),tripId:t.id,day:i.day,kind:i.kind,title:i.title,detail:i.detail,startTime:i.startTime,endTime:i.endTime,costCents:0,rating:0,note:i.note,mood:"",lat:null,lng:null,imageUrl:"",reserve:/预约|抢票/.test(i.note||"")?1:0,reserveDate:"",grabAt:"",reserveDone:0})});
@@ -2352,7 +2416,7 @@ function walkFinish(){
 render();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=29",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=33",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
