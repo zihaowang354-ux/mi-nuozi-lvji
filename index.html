@@ -1186,6 +1186,37 @@ body{background:radial-gradient(560px 360px at 105% -80px,rgba(159,96,14,.06),tr
 .discover-search .guide-q:empty:before{content:attr(data-placeholder);color:#b7a58e;pointer-events:none}
 .discover-search .guide-q:focus{border-color:#f59e0b;box-shadow:0 0 0 3px rgba(245,158,11,.22)}
 
+/* v56 版块分区明显：底色压深一档、卡片实底白+粗描边+明确间距，
+   版块标题带橙棕色带；同橙色系、干净不晕染，一眼分清哪块是哪块。 */
+body{background:#f4e3cb}
+main .card,main .pinkcard,main .duo,main .memberhead,main .wxcard,main .summary-card,main .settings-list,main .guide,main .itemcard,main .nearcard,main .nextrow{
+ background:#fffefa;border:1.5px solid #dfb27c;border-radius:22px;
+ box-shadow:0 2px 0 rgba(159,96,14,.10),0 12px 26px rgba(122,78,33,.13)}
+main section.card,main .duo,main .memberhead,main .wxcard{margin-bottom:18px}
+main .memberhead{border-top:6px solid #f08300;padding-top:16px}
+main .duo{overflow:hidden;padding:0}
+main .duo h3{margin:0;padding:14px 16px;background:linear-gradient(120deg,#9a6a35,#7a4e21);color:#fff;font-size:17px;font-weight:900;letter-spacing:.01em}
+main .duo h3 .smallbtn{background:#fff;color:#7a4e21;border-color:transparent}
+main .duogrid{padding:12px;background:#fff8ec}
+main section.card>.row:first-child{padding-bottom:12px;margin-bottom:12px;border-bottom:2px dashed #ecc491}
+main section.card>.row:first-child b{font-size:17px}
+h2.sec{display:flex;align-items:center;gap:10px;margin:32px 0 14px;font-size:19px;font-weight:900}
+h2.sec::before{content:"";flex:none;width:7px;height:24px;border-radius:99px;background:linear-gradient(180deg,#ffb03a,#e8720c)}
+h2.sec::after{content:"";flex:1;height:2px;border-radius:99px;background:linear-gradient(90deg,#dfb27c,transparent)}
+main .ovday{background:#fffefa;border:1.5px solid #dfb27c;border-radius:22px;padding:14px 16px;margin:0 0 18px;box-shadow:0 2px 0 rgba(159,96,14,.10),0 12px 26px rgba(122,78,33,.13)}
+main .settings-list{overflow:hidden}
+main .settings-list .card{border:0;border-bottom:1.5px solid #f0d7b4;border-radius:0;box-shadow:none}
+main .settings-list .card:last-child{border-bottom:0}
+main .guide{border:1.5px solid #dfb27c}
+main .pinkcard{border-left:6px solid #f08300;margin-bottom:14px}
+@media(prefers-color-scheme:dark){
+ body{background:#17100a}
+ main .card,main .pinkcard,main .duo,main .memberhead,main .wxcard,main .summary-card,main .settings-list,main .guide,main .itemcard,main .nearcard,main .nextrow,main .ovday{background:#2a1f14;border-color:#6b4a24;box-shadow:none}
+ main .duogrid{background:#241a10}
+ main section.card>.row:first-child{border-bottom-color:#6b4a24}
+ main .settings-list .card{border-bottom-color:#453322}
+}
+
 </style>
 </head>
 <body>
@@ -1469,7 +1500,7 @@ function render(){
  var h='';
  if(S.trips.length>1){
    h+='<div class="wrap"><div class="tripchips" style="margin-top:calc(10px + env(safe-area-inset-top,0px))">'+S.trips.map(function(x){return '<button class="chip '+(t&&t.id===x.id?"on":"")+'" data-act="sel-trip" data-id="'+x.id+'">'+esc(x.title)+'</button>'}).join("")
-  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v55</span></div></div>';
+  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v56</span></div></div>';
  }
  var _pk=_pageKey;var _anim=!_samePage;window._lastPage=_pk;h+='<main class="wrap'+(_anim?' page-in':'')+'">';
  if(ui.tab==="home")h+=viewHome(t);
@@ -2772,7 +2803,7 @@ function walkFinish(){
 render();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=55",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=56",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
