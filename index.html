@@ -447,7 +447,7 @@ function reserveList(t){return S.items.filter(function(i){return i.tripId===t.id
 /* ---------- 路线/距离/天气/周边 ---------- */
 var CITY_GEO={"北京":[39.9042,116.4074],"上海":[31.2304,121.4737],"成都":[30.5728,104.0668],"重庆":[29.563,106.5516],"西安":[34.3416,108.9398],"杭州":[30.2741,120.1551],"南京":[32.0603,118.7969],"青岛":[36.0671,120.3826],"厦门":[24.4798,118.0894],"长沙":[28.2282,112.9388],"武汉":[30.5928,114.3055],"广州":[23.1291,113.2644],"深圳":[22.5431,114.0579],"苏州":[31.2989,120.5853],"西宁":[36.6171,101.7782],"大理":[25.6065,100.2676],"南昌":[28.682,115.8579],"汕头":[23.3535,116.6822],"昆明":[25.0389,102.7183],"丽江":[26.8721,100.2299],"桂林":[25.2736,110.2900],"哈尔滨":[45.8038,126.5349],"天津":[39.3434,117.3616],"洛阳":[34.6197,112.4540],"泉州":[24.8741,118.6757],"威海":[37.5131,122.1204],"扬州":[32.3942,119.4129],"景德镇":[29.2687,117.1784],"张家界":[29.3153,110.4341],"贵阳":[26.6470,106.6302],"三亚":[18.2528,109.5119],"敦煌":[40.1421,94.6618],"合肥":[31.8206,117.2272],"兰州":[36.0611,103.8343],"福州":[26.0745,119.2965],"无锡":[31.4912,120.3119],"宁波":[29.8683,121.544],"郑州":[34.7466,113.6254],"沈阳":[41.8057,123.4315],"大连":[38.914,121.6147],"长春":[43.8868,125.3245],"太原":[37.8706,112.5489],"呼和浩特":[40.8426,111.7492],"乌鲁木齐":[43.8256,87.6168],"拉萨":[29.6525,91.1721],"银川":[38.4872,106.2309],"海口":[20.044,110.1999],"南宁":[22.817,108.3669],"香港":[22.3193,114.1694],"澳门":[22.1987,113.5439]};
 function cityGeo(t){var d=(t&&t.destination)||"";for(var k in CITY_GEO)if(d.indexOf(k)>=0)return{lat:CITY_GEO[k][0],lng:CITY_GEO[k][1],city:k};return null}
-function fmtDist(m){if(m==null||!isFinite(m))return"距离待补坐标";return m<1000?Math.round(m)+"m":(m/1000).toFixed(2)+"km"}
+function fmtDist(m){if(m==null||!isFinite(m))return"距离自动定位中";return m<1000?Math.round(m)+"m":(m/1000).toFixed(2)+"km"}
 function itemDist(a,b){if(!a||!b||a.lat==null||b.lat==null)return null;return hav(a,b)}
 function navUrl(i,t,mode){var m={car:"car",bus:"bus",walk:"walk",ride:"ride"}[mode]||"car";
  if(i.lat!=null&&i.lng!=null)return "https://uri.amap.com/navigation?to="+i.lng+","+i.lat+","+encodeURIComponent(i.title)+"&mode="+m+"&src=mi-nuozi-lvji&callnative=1";
@@ -514,6 +514,7 @@ function render(){
  app.innerHTML=h;
  if(ui.tab==="travel"&&ui.travel==="plan"&&ui.planView==="map")drawMap();
  if(ui.tab==="travel"&&ui.travel==="walk")drawWalkMap();
+ if(t&&window.autoGeoTrip)setTimeout(function(){autoGeoTrip(t)},600);
 }
 function viewEmpty(){
  return '<div class="card" style="border:2px dashed #f2c94c;background:var(--soft)"><p style="margin:0">轻松<b>管理自己行程</b>，担心超预算？行李忘带？不知道去哪？记录花费、检查行李、双人表商量去哪，深度游打开 <b style="color:#ff7a7a">citywalk</b> 记录轨迹，用脚丈量城市！</p></div>'
@@ -596,7 +597,7 @@ function viewHome(t){
  if(t)h+=weatherCard(t);
  h+='<div class="row" style="margin-top:24px"><h2 class="sec grow" style="margin:0">全部功能</h2><span class="xs mut">点卡片直接去用</span></div><div class="feat">'
  +'<button data-act="go" data-v="plan"><span class="ic">🧭</span>按天行程<span>粉卡、总览、日期、预约提醒</span></button>'
- +'<button data-act="go" data-v="plan"><span class="ic">🗺️</span>地图与距离<span>补坐标、连线、交通选择、高德导航</span></button>'
+ +'<button data-act="go" data-v="plan"><span class="ic">🗺️</span>地图与距离<span>自动定位、连线、交通选择、高德导航</span></button>'
  +'<button data-act="go" data-v="plan"><span class="ic">📍</span>地点详情<span>周边美食住宿、拍照机位、7日天气</span></button>'
  +'<button data-act="go" data-v="plan"><span class="ic">🌦️</span>天气提醒<span>出发日期预报、降雨降温预警、穿衣带伞建议</span></button>'
  +'<button data-act="tab" data-v="find"><span class="ic">📚</span>'+GUIDES.length+' 城热门攻略<span>每城25+景点美食、路线、住宿、避坑、预算，一键复用</span></button>'
@@ -664,7 +665,7 @@ function viewPlan(t){
  var res=reserveList(t);
  h+=weatherCard(t);
  if(res.length)h+='<div class="alert warn">🎫 预约提醒：'+res.map(function(i){return esc(i.title)+(i.reserveDate?"（"+esc(i.reserveDate)+"前）":"")}).join("、")+' 还没预约</div>';
- h+='<div class="row" style="flex-wrap:wrap;margin-bottom:14px"><button class="smallbtn" data-act="paste">📋 导入航班/火车/地点</button><button class="smallbtn yel" data-act="tab" data-v="find">✨ 热门地点 · 生成计划</button><button class="smallbtn" data-act="geo-fill">📍 补坐标算距离</button></div>';
+ h+='<div class="row" style="flex-wrap:wrap;margin-bottom:14px"><button class="smallbtn" data-act="paste">📋 导入航班/火车/地点</button><button class="smallbtn yel" data-act="tab" data-v="find">✨ 热门地点 · 生成计划</button><span class="smallbtn" style="cursor:default">📍 坐标自动定位</span></div>';
  function sorted(list){return list.slice().sort(function(a,b){return a.day-b.day||((a.startTime||"99")<(b.startTime||"99")?-1:1)})}
  if(ui.planView==="map"){
   var scope=ui.day===0?sorted(items):sorted(items.filter(function(i){return i.day===ui.day}));
@@ -675,13 +676,13 @@ function viewPlan(t){
   if(loc.length){
    h+='<div class="mapstrip">'+loc.map(function(i,idx){return (idx?'<span class="mapdist">🔗<br>'+fmtDist(itemDist(loc[idx-1],i))+'</span>':"")+'<button class="mapnum '+(ui.mapSel===idx?"on":"")+'" data-act="map-sel" data-v="'+idx+'">'+(idx+1)+'</button>'}).join("")+'</div>';
    h+='<div class="mapwrap"><canvas class="map" id="mapcv" width="1000" height="620" aria-label="路线示意地图"></canvas>'
-   +'<div class="maptools"><button data-act="map-mode" data-v="straight">🔗<span>连线</span></button><button data-act="geo-fill">📍<span>定点</span></button><button data-act="plan-view" data-v="list">⛶<span>列表</span></button></div></div>'
+   +'<div class="maptools"><button data-act="map-mode" data-v="straight">🔗<span>连线</span></button><button data-act="plan-view" data-v="list">⛶<span>列表</span></button></div></div>'
    +'<p class="xs mut" style="text-align:center">每天路线图（按经纬度绘制）· 点编号看站点</p>';
    var sel=loc[ui.mapSel||0]||loc[0];
    h+=pinkCard(sel,t,null);
    h+=loc.map(function(i,idx){return '<button class="card row" style="width:100%;text-align:left;padding:13px 16px;margin-bottom:9px;'+(ui.mapSel===idx?"outline:2px solid var(--sky)":"")+'" data-act="item-detail" data-id="'+i.id+'"><span style="width:28px;height:28px;border-radius:50%;background:#ff6b6b;color:#fff;display:grid;place-items:center;font-weight:900;flex:none">'+(idx+1)+'</span><span class="grow"><b>'+esc((i.mood?i.mood+" ":"")+i.title)+'</b><br><span class="xs sub">'+esc("第"+i.day+"天 "+i.startTime+" "+(i.detail||""))+'</span></span><span>🧭</span></button>'}).join("");
-  }else h+='<div class="card empty"><span class="ic">📍</span><b>还没有带坐标的地点</b><br>点「补坐标算距离」自动定位，或编辑行程时填经纬度，就能在地图上连线。</div>';
-  if(unl.length)h+='<p class="xs mut">还没上地图：'+esc(unl.map(function(i){return i.title}).join("、"))+'（点补坐标）</p>';
+  }else h+='<div class="card empty"><span class="ic">📍</span><b>还没有带坐标的地点</b><br>坐标会自动定位，稍等一下就能在地图上连线，不用填经纬度。</div>';
+  if(unl.length)h+='<p class="xs mut">还没上地图：'+esc(unl.map(function(i){return i.title}).join("、"))+'（自动定位中）</p>';
   return h;
  }
  if(ui.day===0){
@@ -1100,20 +1101,20 @@ function itemSheet(existing){
   +TA("备注","note",i.note,'placeholder="提前预约、拍照机位、注意事项…" maxlength="300"')
   +'<label class="row" style="background:var(--pink);border-radius:15px;padding:12px 14px;margin-bottom:12px;font-weight:700"><input type="checkbox" name="reserve" '+(i.reserve?"checked":"")+' style="width:20px;height:20px"> 🎫 需要预约/抢票（会进提醒列表）</label>'
   +'<div class="f2">'+F("最晚预约日期","reserveDate",i.reserveDate||"",'type="date"')+F("开票/抢票时间","grabAt",i.grabAt||"",'type="datetime-local"')+'</div>'
-  +'<div class="f2">'+F("纬度（上地图用）","lat",i.lat==null?"":i.lat,'placeholder="29.5647" inputmode="decimal"')+F("经度","lng",i.lng==null?"":i.lng,'placeholder="106.5507" inputmode="decimal"')+'</div>'
-  +'<button class="smallbtn" type="button" data-act="item-locate" style="margin-bottom:14px">📍 用我当前位置</button>'
+  +'<p class="xs mut" style="margin:0 0 14px">📍 坐标保存后自动定位，不用填经纬度，地图和距离会自动算。</p>'
   +errBox()+'<button class="btn" type="submit">保存</button>'
   +(existing?'<button class="btn red" type="button" style="margin-top:10px" data-act="item-del" data-id="'+existing.id+'">删除这条</button>':""),
   function(fd){
    var title=String(fd.get("title")||"").trim();if(!title){setErr("写一下去哪/做什么");return}
-   var lat=String(fd.get("lat")||"").trim(),lng=String(fd.get("lng")||"").trim();
    var data={tripId:t.id,kind:String(fd.get("kind")),title:title,detail:String(fd.get("detail")||""),day:Math.max(1,parseInt(fd.get("day"))||1),
     startTime:String(fd.get("startTime")||""),endTime:String(fd.get("endTime")||""),costCents:toCents(fd.get("cost")),rating:parseInt(fd.get("rating"))||0,
     note:String(fd.get("note")||""),mood:String(fd.get("mood")||"").trim(),reserve:fd.get("reserve")?1:0,reserveDate:String(fd.get("reserveDate")||""),grabAt:String(fd.get("grabAt")||""),
-    lat:lat?parseFloat(lat):null,lng:lng?parseFloat(lng):null};
-   if(existing){data.reserveDone=existing.reserveDone||0;data.imageUrl=existing.imageUrl||"";Object.assign(existing,data)}
-   else S.items.push(Object.assign({id:nid(),imageUrl:"",reserveDone:0},data));
-   ui.day=data.day;closeSheet();render();toast("行程存好了");
+    lat:(existing&&existing.title===title)?existing.lat:null,lng:(existing&&existing.title===title)?existing.lng:null};
+   var saved;
+   if(existing){data.reserveDone=existing.reserveDone||0;data.imageUrl=existing.imageUrl||"";Object.assign(existing,data);saved=existing}
+   else{saved=Object.assign({id:nid(),imageUrl:"",reserveDone:0},data);S.items.push(saved)}
+   ui.day=data.day;closeSheet();render();toast("行程存好了，坐标自动定位中");
+   if(saved.lat==null)autoGeoItems([saved],t,true);
   });
 }
 function itemDetail(i){
@@ -1154,7 +1155,7 @@ function renderNearby(i){
 function loadWeather(i){
  var box=document.getElementById("weather-box");if(!box)return;
  var t=trip(),g=(i.lat!=null)?{lat:i.lat,lng:i.lng,city:(cityGeo(t)||{}).city||i.title}:cityGeo(t);
- if(!g){box.innerHTML='<p class="sm sub">🌤️ 填目的地城市或补坐标后显示7日天气。</p>';return}
+ if(!g){box.innerHTML='<p class="sm sub">🌤️ 填目的地城市后显示7日天气。</p>';return}
  var url="https://api.open-meteo.com/v1/forecast?latitude="+g.lat+"&longitude="+g.lng+"&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=7";
  fetch(url).then(function(r){return r.json()}).then(function(j){
   var d=j.daily;if(!d)throw 0;
@@ -1169,28 +1170,38 @@ function transportSheet(a,b){
  var modes=["","car","ride","walk","bus"];
  openSheet("选择交通方式",
   '<div style="background:var(--bluecell);border-radius:18px;padding:16px;margin-bottom:14px"><div>○ <b>'+esc(a.title)+'</b></div><div style="border-left:2px dotted #38b6e3;height:22px;margin-left:5px"></div><div>● <b>'+esc(b.title)+'</b></div></div>'
-  +(m==null?'<p class="sm sub">这两站还没坐标，算不了距离。先点行程页「补坐标算距离」，或直接导航。</p>'
+  +(m==null?'<p class="sm sub">这两站坐标自动定位中，稍等再看距离，或直接导航。</p>'
    :rows.map(function(r,idx){return '<a class="transrow '+(idx===0?"on":"")+'" href="'+navUrl(b,t,modes[idx]||"car")+'" target="_blank" rel="noopener"><span>'+r[0]+' '+r[1]+' <b>'+r[2]+'</b>'+(r[3]?' <span class="mut">| '+r[3]+'</span>':"")+'</span><span>➤</span></a>'}).join("")
     +'<p class="xs mut">距离为直线，驾车/骑行/步行/公交为按路网系数估算，点任意一行跳高德导航看真实路线。</p>')
-  +'<button class="btn" type="button" data-act="geo-fill">📍 补坐标算距离</button>',null);
+  +'<p class="xs mut" style="text-align:center">📍 坐标自动定位，不用填经纬度</p>',null);
 }
-function geoFill(){
- var t=trip();if(!t){toast("先新建一次旅程");return}
- var list=S.items.filter(function(i){return i.tripId===t.id&&i.lat==null});
- if(!list.length){toast("坐标都齐了");return}
- toast("正在给 "+list.length+" 个地点定位…");
+/* 经纬度全自动：按地点名+目的地城市自动定位，用户不用填 */
+var _geoAutoDone={};
+function autoGeoItems(list,t,silent){
+ list=(list||[]).filter(function(i){return i&&i.lat==null});
+ if(!list.length||!t)return;
  var city=(cityGeo(t)||{}).city||t.destination||"";
- var done=0,ok=0;
+ var ok=0;
  function next(idx){
-  if(idx>=list.length){closeSheet();render();toast("定位完成："+ok+"/"+list.length+" 个，距离已算");return}
-  var i=list[idx],q=i.title.replace(/[（(].*?[）)]/g,"").trim();
-  fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(q+" "+city))
+  if(idx>=list.length){if(ok){render();if(!silent)toast("自动定位完成："+ok+" 个地点，距离已算")}return}
+  var i=list[idx],q=String(i.title||"").replace(/[（(].*?[）)]/g,"").trim();
+  if(!q){next(idx+1);return}
+  fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=zh-CN&q="+encodeURIComponent(q+" "+city))
    .then(function(r){return r.json()}).then(function(j){
      if(j&&j[0]){i.lat=parseFloat(j[0].lat);i.lng=parseFloat(j[0].lon);ok++}
    }).catch(function(){}).then(function(){setTimeout(function(){next(idx+1)},350)});
  }
  next(0);
 }
+function autoGeoTrip(t){
+ if(!t)return;
+ var list=S.items.filter(function(i){return i.tripId===t.id&&i.lat==null});
+ if(!list.length)return;
+ var key=t.id+":"+list.map(function(i){return i.id}).join(",");
+ if(_geoAutoDone[key])return;_geoAutoDone[key]=1;
+ autoGeoItems(list,t,true);
+}
+function geoFill(){var t=trip();if(t)autoGeoTrip(t)}
 function popGen(){
  var g=GUIDES.filter(function(x){return x.city===ui.popCity})[0];if(!g)return;
  var sel=g.items.filter(function(i){return ui.popSel[g.city+"|"+i.title]});
@@ -1209,7 +1220,7 @@ function popGen(){
  applyPackTemplate(t.id);
  if(info.food)info.food.split("、").slice(0,10).forEach(function(f){S.foods.push({id:nid(),tripId:t.id,name:f.trim(),note:g.city+"必吃",rating:0,done:0})});
  ui.popSel={};ui.tab="travel";ui.travel="plan";ui.day=0;ui.planView="list";render();
- toast("已生成「"+t.title+"」"+places.length+" 个地点，点补坐标算距离");
+ toast("已生成「"+t.title+"」"+places.length+" 个地点，坐标自动定位中");autoGeoTrip(t);
 }
 function expenseSheet(existing){
  var t=trip();if(!t){toast("先新建一次旅程");return}
@@ -1329,7 +1340,7 @@ function copyGuide(city){
  /* 美食打卡预填 */
  if(info.food)info.food.split("、").slice(0,10).forEach(function(f){S.foods.push({id:nid(),tripId:t.id,name:f.trim(),note:city+"必吃",rating:0,done:0})});
  closeSheet();ui.tab="travel";ui.travel="plan";ui.day=1;render();
- toast("已把「"+city+"」攻略复制成你的行程");
+ toast("已把「"+city+"」攻略复制成你的行程，坐标自动定位中");autoGeoTrip(t);
 }
 function pasteSheet(){
  var t=trip();
@@ -1550,11 +1561,6 @@ document.addEventListener("click",function(e){
   case "item-edit":closeSheet();itemSheet(byId(S.items,id));break;
   case "item-detail":ui.mapSel=null;itemDetail(byId(S.items,id));break;
   case "item-del":S.items=S.items.filter(function(x){return x.id!==+id});closeSheet();render();toast("删掉了");break;
-  case "item-locate":
-   if(!navigator.geolocation){setErr("设备不支持定位，手动填经纬度吧");break}
-   navigator.geolocation.getCurrentPosition(function(p){
-    var f=document.getElementById("sheet-form");f.elements.lat.value=p.coords.latitude.toFixed(6);f.elements.lng.value=p.coords.longitude.toFixed(6);toast("已填入当前位置");
-   },function(){setErr("定位失败，检查一下定位权限")});break;
   case "reserve-done":{var it=byId(S.items,id);if(it){it.reserveDone=1;closeSheet();render();toast("🎫 「"+it.title+"」预约好了")}break}
   case "paste":pasteSheet();break;
   case "exp-new":expenseSheet(null);break;
