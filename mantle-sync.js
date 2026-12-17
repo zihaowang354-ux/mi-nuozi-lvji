@@ -37,7 +37,8 @@
  }
  async function unpack(p){
    if(p.indexOf('gz:')===0){
-     var ds=new DecompressionStream('gzip');
+     if(typeof DecompressionStream==='undefined')throw new Error('parse-unsupported');
+    var ds=new DecompressionStream('gzip');
      return await new Response(new Blob([unb64(p.slice(3))]).stream().pipeThrough(ds)).text();
    }
    return new TextDecoder().decode(unb64(p.slice(4)));
@@ -45,7 +46,7 @@
  function api(method,body){
    function once(){
      var ctl=(typeof AbortController!=='undefined')?new AbortController():null;
-     var timer=ctl?setTimeout(function(){ctl.abort()},9000):null;
+     var timer=ctl?setTimeout(function(){ctl.abort()},15000):null;
      var opt={method:method||'GET',cache:'no-store'};
      if(ctl)opt.signal=ctl.signal;
      if(body){opt.headers={'Content-Type':'application/json'};opt.body=JSON.stringify(body)}
@@ -163,7 +164,7 @@
      }
    }catch(e){
      /* Never save local empty state over remote when the first read fails. */
-     ready=false;status('☁️ 读取失败，正在重试…');setTimeout(initialLoad,5000);
+     ready=false;var why=/parse|JSON|bad data|atob/i.test(String((e&&e.message)||e))?'数据解析':'网络连不上服务器';status('☁️ 读取失败（'+why+'），重试中…');setTimeout(initialLoad,5000);
    }
    loading=false;
  }
