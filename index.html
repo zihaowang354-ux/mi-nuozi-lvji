@@ -967,6 +967,13 @@ header{background:color-mix(in srgb,var(--bg) 86%,transparent);
 .ovdist{margin:2px 0 2px 56px;color:var(--mut);font-size:12px}
 @media(prefers-color-scheme:dark){.ovdup{background:#453018;color:#ffb03a}}
 
+/* v31 页眉滚动隐藏：下滑页眉+底栏一起藏，上滑/回顶部/弹窗/输入时显示 */
+header{transition:transform .32s ease,opacity .32s ease;will-change:transform}
+body.nav-hidden header{transform:translateY(calc(-100% - 2px));opacity:0;pointer-events:none}
+.travel-tabs,.find-tabs{transition:top .32s ease}
+body.nav-hidden .travel-tabs,body.nav-hidden .find-tabs{top:calc(8px + env(safe-area-inset-top,0px))}
+@media(prefers-reduced-motion:reduce){header,.travel-tabs,.find-tabs{transition:none}}
+
 </style>
 </head>
 <body>
@@ -1217,7 +1224,7 @@ function render(){
  document.body.dataset.section=ui.tab==="travel"?ui.travel:ui.tab;
  var nav=[["home","🏠","首页"],["travel","🧭","旅行"],["find","✨","发现"],["mine","👥","我的"]];
  var h='<header><div class="wrap"><div class="hrow"><div class="logo"><img src="'+DOLL1+'" alt="咪和诺子公仔"></div>'
- +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v30</p></div>'
+ +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v31</p></div>'
  +'<nav class="topnav" aria-label="主导航">'+nav.map(function(n){return '<button data-act="tab" data-v="'+n[0]+'" class="'+(ui.tab===n[0]?"on":"")+'">'+n[2]+'</button>'}).join("")+'</nav>'
  +(t?'<button class="smallbtn" data-act="members">👥 '+members(t).length+'人</button>':"")
  +'</div>';
