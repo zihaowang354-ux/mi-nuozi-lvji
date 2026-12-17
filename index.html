@@ -1357,7 +1357,7 @@ function render(){
  document.body.dataset.section=ui.tab==="travel"?ui.travel:ui.tab;
  var nav=[["home","🏠","首页"],["travel","🧭","旅行"],["find","✨","发现"],["mine","👥","我的"]];
  var h='<header><div class="wrap"><div class="hrow"><div class="logo"><img src="'+DOLL1+'" alt="咪和诺子公仔"></div>'
- +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v35</p></div>'
+ +'<div class="grow"><h1>咪和诺子旅记</h1><p class="hsub">'+esc(t?([t.title,t.destination,t.startDate].filter(Boolean).join(" · ")||"管理行程、账单和行李"):GUIDES.length+"城攻略 · 双人同步")+' · v36</p></div>'
  +'<nav class="topnav" aria-label="主导航">'+nav.map(function(n){return '<button data-act="tab" data-v="'+n[0]+'" class="'+(ui.tab===n[0]?"on":"")+'">'+n[2]+'</button>'}).join("")+'</nav>'
  +(t?'<button class="smallbtn" data-act="members">👥 '+members(t).length+'人</button>':"")
  +'</div>';
@@ -1517,11 +1517,26 @@ function viewPlan(t){
  }
  var dayItems=sorted(items.filter(function(i){return i.day===ui.day}));
  var dayCost=dayItems.reduce(function(s,i){return s+i.costCents},0);
- h+='<div class="row"><h2 class="sec grow" style="margin:0">第 '+ui.day+' 天'+(t.startDate?' <span class="sm sub" style="font-weight:500">'+dayLabel(t,ui.day)+'</span>':"")+'</h2>'+(dayCost?'<b style="color:var(--blue)">预计 ¥'+yuan(dayCost)+'</b>':"")+'</div><div style="height:12px"></div>';
  if(!dayItems.length)h+='<div class="card empty"><span class="ic"><img src="'+DOLL1+'" alt="咪和诺子公仔"></span><b>这一天还空着</b><br>加个景点，或点上面「选地点」勾选。</div>';
- dayItems.forEach(function(i,idx){h+=pinkCard(i,t,idx?dayItems[idx-1]:null)});
+ else{
+  var dtimes=dayItems.map(function(i){return i.startTime}).filter(Boolean).sort();
+  var drange=dtimes.length?(dtimes[0]+(dtimes.length>1&&dtimes[dtimes.length-1]!==dtimes[0]?"–"+dtimes[dtimes.length-1]:"")):"时间待定";
+  var dRes=dayItems.filter(function(i){return i.reserve&&!i.reserveDone}).length;
+  h+='<section class="ovday"><div class="ovday-head"><span class="ovday-no">D'+ui.day+'</span><span class="grow"><b>第 '+ui.day+' 天'+(t.startDate?' · '+dayLabel(t,ui.day):"")+'</b><br><span class="xs">'+dayItems.length+' 个安排 · '+esc(drange)+(dayCost?' · 预计 ¥'+yuan(dayCost):"")+(dRes?' · 🎫 '+dRes+' 待预约':"")+'</span></span>'+(days>1?'<button class="ovday-del" data-act="day-del" data-v="'+ui.day+'" aria-label="删除第 '+ui.day+' 天" title="删除这一天">🗑️</button>':"")+'</div><div class="ovday-body">';
+  dayItems.forEach(function(i,idx){
+   var k=KINDS[i.kind]||KINDS.other;
+   if(idx){var dist=itemDist(dayItems[idx-1],i);
+    h+='<div class="ovdist"><button class="distbtn" data-act="transport" data-from="'+dayItems[idx-1].id+'" data-to="'+i.id+'">🔗 '+(dist!=null?'直线 '+fmtDist(dist):'交通方式')+' ⌄</button> <a class="navlink" href="'+navUrl(i,t,"car")+'" target="_blank" rel="noopener">导航 ›</a></div>';}
+   h+='<div class="ovrow"><button class="ovmain" data-act="item-detail" data-id="'+i.id+'"><span class="kindic">'+k[2]+'</span><span class="grow"><b>'+esc((i.mood?i.mood+" ":"")+i.title)+'</b>'
+   +(i.detail?'<br><span class="xs sub">'+esc(i.detail)+'</span>':"")
+   +(i.note?'<br><span class="xs" style="color:#b45a00">'+esc(i.note)+'</span>':"")
+   +(i.reserve&&!i.reserveDone?'<br><span class="xs" style="color:#c2570a;font-weight:800">🎫 待预约'+(i.reserveDate?" · "+esc(i.reserveDate)+"前":"")+'</span>':"")
+   +'</span>'+(i.startTime?'<span class="ovtime">'+esc(i.startTime+(i.endTime?"–"+i.endTime:""))+'</span>':'<span class="xs mut">待定</span>')+'</button><button class="ovdel" data-act="item-del-card" data-id="'+i.id+'" aria-label="删除'+esc(i.title)+'" title="删除这条行程">🗑️</button></div>';
+  });
+  h+='</div></section>';
+ }
  h+='<button class="btn" data-act="item-new">+ 给第 '+ui.day+' 天加安排</button>';
- if(days>1)h+='<button class="btn ghost delday" data-act="day-del" data-v="'+ui.day+'">🗑️ 删除第 '+ui.day+' 天</button>';
+ if(days>1&&!dayItems.length)h+='<button class="btn ghost delday" data-act="day-del" data-v="'+ui.day+'">🗑️ 删除第 '+ui.day+' 天</button>';
  return h;
 }
 function viewBill(t){
@@ -2573,7 +2588,7 @@ function walkFinish(){
 render();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=35",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=36",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
