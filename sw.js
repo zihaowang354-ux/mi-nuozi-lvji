@@ -1,5 +1,5 @@
-var CACHE="mi-nuozi-v12";
-var SHELL=[".","index.html","app.css","app1.js","app2.js","sync.js","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","doll-1.webp","doll-2.webp"];
+var CACHE="mi-nuozi-v13";
+var SHELL=[".","index.html","mantle-sync.js","manifest.webmanifest","icon.svg"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(CACHE).then(function(c){return Promise.allSettled(SHELL.map(function(u){return c.add(u)}))}).then(function(){return self.skipWaiting()}))});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==CACHE}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}))});
 self.addEventListener("fetch",function(e){
