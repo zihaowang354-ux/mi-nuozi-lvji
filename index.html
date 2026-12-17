@@ -256,7 +256,7 @@ body.nav-hidden #cloud-bar,body.nav-hidden #cloud-mini{bottom:calc(12px + env(sa
 .guide-go{display:inline-block;margin-top:11px;background:rgba(255,255,255,.72);border-radius:999px;padding:7px 13px;font-weight:800;font-size:13px}
 .discover-search{margin:4px 0 12px}
 .discover-search .inp{border-radius:999px;padding:13px 17px;font-size:16px}
-.sticky-action{position:sticky;bottom:calc(154px + env(safe-area-inset-bottom,0px));z-index:20;margin-top:14px}
+.sticky-action{position:sticky;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:20;margin-top:14px}
 .sticky-action .btn{box-shadow:0 12px 28px rgba(120,70,0,.28)}
 .simple-details{margin-top:16px}
 .simple-details summary{cursor:pointer;font-weight:800;padding:13px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;list-style:none}
@@ -1109,16 +1109,15 @@ section.card div[style*="grid-template-columns:1fr 1fr"]>div:nth-child(4n){backg
 
 /* v38 同橙色系：全站只用橙/琥珀/奶油/棕的深浅层次，不再跨青粉绿紫蓝色系；状态靠文字、图标与明暗区分。 */
 
-/* v40 生成按钮固定在同步条上方；去向可选加入当前/新建；全同橙色系 */
-.generate-bar{position:fixed;left:12px;right:12px;bottom:calc(154px + env(safe-area-inset-bottom,0px));z-index:35;max-width:616px;margin:0 auto;padding:8px;border:1px solid rgba(240,131,0,.28);border-radius:24px;background:rgba(255,250,241,.94);box-shadow:0 18px 42px rgba(159,96,14,.24),inset 0 1px 0 rgba(255,255,255,.8);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:bottom .32s ease}
+/* v42 生成栏两个按钮二选一，点哪个直接走哪个；固定在同步条上方 */
+.generate-bar{position:fixed;left:12px;right:12px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:35;max-width:616px;margin:0 auto;padding:8px;border:1px solid rgba(240,131,0,.28);border-radius:24px;background:rgba(255,250,241,.94);box-shadow:0 18px 42px rgba(159,96,14,.24),inset 0 1px 0 rgba(255,255,255,.8);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:bottom .32s ease}
 body.nav-hidden .generate-bar{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
-body:has(.generate-bar) main{padding-bottom:calc(304px + env(safe-area-inset-bottom,0px))!important}
-.dest-choice{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin-bottom:7px;border-radius:999px;background:rgba(240,131,0,.12)}
-.dest-choice button{min-height:38px;border:0;border-radius:999px;background:transparent;color:#8a5a16;font:inherit;font-size:14px;font-weight:900;cursor:pointer}
-.dest-choice button.on{background:linear-gradient(120deg,#ffb03a,#f08300);color:#fff;box-shadow:0 7px 18px rgba(240,131,0,.30)}
-.generate-main{display:flex;gap:8px;align-items:stretch}
-.generate-main .btn{margin:0;min-height:50px}
-.generate-main .generate-clear{width:auto;flex:none;padding-left:18px;padding-right:18px}
+body:has(.generate-bar) main{padding-bottom:calc(292px + env(safe-area-inset-bottom,0px))!important}
+.generate-meta{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px;padding:0 4px 6px;color:#8a5a16;font-size:13px;font-weight:800}
+.generate-meta button{min-width:52px;min-height:34px;border:0;border-radius:999px;background:rgba(240,131,0,.12);color:#9a5a00;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
+.generate-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.generate-actions.single{grid-template-columns:1fr}
+.generate-actions .btn{margin:0;min-height:54px;padding-left:10px;padding-right:10px;font-size:16px;white-space:nowrap}
 .gd-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .gd-actions .btn{margin:0;min-height:50px}
 .gd-actions .gd-places{grid-column:1/-1}
@@ -1126,7 +1125,7 @@ body:has(.generate-bar) main{padding-bottom:calc(304px + env(safe-area-inset-bot
 .plan-import-actions .btn{margin:0;min-height:50px;padding-left:10px;padding-right:10px}
 .plan-import-actions .plan-clear{grid-column:1/-1}
 @media(min-width:860px){.generate-bar{bottom:84px}body:has(.generate-bar) main{padding-bottom:220px!important}}
-@media(prefers-color-scheme:dark){.generate-bar{background:rgba(58,43,23,.95);border-color:rgba(255,176,58,.30);box-shadow:0 18px 42px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,244,226,.12)}.dest-choice{background:rgba(255,176,58,.13)}.dest-choice button{color:#f2c98a}.dest-choice button.on{color:#fff}}
+@media(prefers-color-scheme:dark){.generate-bar{background:rgba(58,43,23,.95);border-color:rgba(255,176,58,.30);box-shadow:0 18px 42px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,244,226,.12)}.generate-meta{color:#f2c98a}.generate-meta button{background:rgba(255,176,58,.16);color:#ffd9a0}}
 @media(prefers-reduced-motion:reduce){.generate-bar{transition:none}}
 /* 入场动画只淡入，避免 transform 让 fixed 生成栏按长页面定位 */
 @keyframes pageIn{from{opacity:0}to{opacity:1}}
@@ -1317,7 +1316,7 @@ function guideCore(g){return g.items.filter(function(i){return !i.extra})}
 function guidePlaceCount(g){var s={};g.items.forEach(function(i){s[i.title]=1});return Object.keys(s).length}
 /* ---------- 状态（云端自动保存，分享链接同步；导出备份兜底） ---------- */
 var S={trips:[],items:[],expenses:[],packing:[],spots:[],walks:[],templates:[],comments:[],messages:[],photos:[],diaries:[],docs:[],foods:[],souvenirs:[]};
-var ui={tab:"home",travel:"plan",tripId:null,day:1,extraDays:0,billView:"detail",findMode:"guides",planMode:"list",popMore:false,foodMore:false,guideAll:false,box:null,rolling:false,planResult:null,weatherAdvice:null,chatAuthor:"",guideQ:"",popCity:"重庆",popTouched:false,popSel:{},popDest:"current",nearTab:"food"};
+var ui={tab:"home",travel:"plan",tripId:null,day:1,extraDays:0,billView:"detail",findMode:"guides",planMode:"list",popMore:false,foodMore:false,guideAll:false,box:null,rolling:false,planResult:null,weatherAdvice:null,chatAuthor:"",guideQ:"",popCity:"重庆",popTouched:false,popSel:{},nearTab:"food"};
 var _id=Date.now()*1000+Math.floor(Math.random()*1000);function nid(){return ++_id}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function validImg(u){u=String(u==null?"":u);return (/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(u)||/^https:\/\/[^\s"'<>]+$/.test(u))?u:""}
@@ -1388,7 +1387,7 @@ function render(){
  var h='';
  if(S.trips.length>1){
    h+='<div class="wrap"><div class="tripchips" style="margin-top:calc(10px + env(safe-area-inset-top,0px))">'+S.trips.map(function(x){return '<button class="chip '+(t&&t.id===x.id?"on":"")+'" data-act="sel-trip" data-id="'+x.id+'">'+esc(x.title)+'</button>'}).join("")
-  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v41</span></div></div>';
+  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v42</span></div></div>';
  }
  var _pk=ui.tab+'/'+ui.travel;var _anim=_pk!==window._lastPage;window._lastPage=_pk;h+='<main class="wrap'+(_anim?' page-in':'')+'">';
  if(ui.tab==="home")h+=viewHome(t);
@@ -1761,9 +1760,11 @@ function viewSelectPlaces(t){
     +'<button class="selbtn '+(on?"on":"")+'" data-act="pop-toggle" data-v="'+esc(i.title)+'" aria-label="'+(on?'取消选择':'选择')+esc(i.title)+'">'+(on?"✓":"+")+'</button></div>'}).join("")
   +(kindList.length>18?'<button class="btn ghost" style="margin-top:12px" data-act="pop-more">'+(ui.popMore?'收起':'展开全部 '+kindList.length+' 个')+'</button>':'')
   +'</section>'
-  +(popCount?'<div class="generate-bar" role="region" aria-label="生成行程">'
-    +(t?'<div class="dest-choice" role="group" aria-label="选择生成去向"><button type="button" class="'+(ui.popDest!=="new"?"on":"")+'" data-act="pop-dest" data-v="current" aria-pressed="'+(ui.popDest!=="new")+'">加入当前行程</button><button type="button" class="'+(ui.popDest==="new"?"on":"")+'" data-act="pop-dest" data-v="new" aria-pressed="'+(ui.popDest==="new")+'">新建行程</button></div>':'')
-    +'<div class="generate-main"><button class="btn grow" data-act="pop-gen">'+(t&&ui.popDest!=="new"?'生成并加入当前行程':'生成新行程')+'（已选 '+popCount+'）</button><button class="btn ghost generate-clear" data-act="pop-clear">清空</button></div></div>':'');
+  +(popCount?'<div class="generate-bar" role="region" aria-label="已选地点去向二选一">'
+    +'<div class="generate-meta"><span>已选 '+popCount+' 个，点一个就行</span><button type="button" data-act="pop-clear">清空</button></div>'
+    +(t?'<div class="generate-actions" role="group" aria-label="加入当前行程或新建行程，二选一"><button type="button" class="btn" data-act="pop-gen" data-v="current">加入当前行程</button><button type="button" class="btn ghost" data-act="pop-gen" data-v="new">新建行程</button></div>'
+       :'<div class="generate-actions single"><button type="button" class="btn" data-act="pop-gen" data-v="new">生成新行程</button></div>')
+    +'</div>':'');
  return h;
 }
 function viewPlanShell(t){
@@ -2024,7 +2025,7 @@ function popGen(mode){
   slot++;added++;
  });
  if(info.food)info.food.split("、").slice(0,10).forEach(function(f){f=f.trim();if(f&&!S.foods.some(function(x){return x.tripId===t.id&&x.name===f}))S.foods.push({id:nid(),tripId:t.id,name:f,note:g.city+"必吃",rating:0,done:0})});
- ui.popSel={};ui.popDest="current";ui.tab="travel";ui.travel="plan";ui.day=0;ui.planMode="list";render();
+ ui.popSel={};ui.tab="travel";ui.travel="plan";ui.day=0;ui.planMode="list";render();
  toast(merged?("已并入「"+t.title+"」"+added+" 个地点"+(skipped?"，已有的 "+skipped+" 个没重复加":"")+"，坐标自动定位中"):("已生成「"+t.title+"」"+added+" 个地点，坐标自动定位中"));autoGeoTrip(t);
 }
 function expenseSheet(existing){
@@ -2434,8 +2435,7 @@ document.addEventListener("click",function(e){
   case "pop-city":ui.popCity=v;ui.popTouched=true;ui.popMore=false;render();break;
   case "pop-toggle":{var key=ui.popCity+"|"+v;ui.popSel[key]=ui.popSel[key]?0:1;render();break}
   case "pop-clear":ui.popSel={};render();toast("已选地点清空了");break;
-  case "pop-dest":ui.popDest=v==="new"?"new":"current";render();break;
-  case "pop-gen":popGen(ui.popDest);break;
+  case "pop-gen":popGen(v==="new"?"new":"current");break;
   case "item-new":if(t)itemSheet(null);else toast("先新建一次旅程");break;
   case "item-edit":closeSheet();itemSheet(byId(S.items,id));break;
   case "item-detail":itemDetail(byId(S.items,id));break;
@@ -2644,7 +2644,7 @@ function walkFinish(){
 render();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=40",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=42",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
