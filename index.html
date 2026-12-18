@@ -1509,6 +1509,10 @@ function pinkCard(i,t,prev){
  return h;
 }
 function dayLabel(t,d){if(!t.startDate)return"第 "+d+" 天";var dt=new Date(t.startDate+"T00:00:00");if(isNaN(dt))return"第 "+d+" 天";dt.setDate(dt.getDate()+d-1);return (dt.getMonth()+1)+"."+dt.getDate()+" 周"+"日一二三四五六"[dt.getDay()]}
+/* 日期防乱加：新增日期前必须说清加到哪几天并经确认；选地点加入当前行程只进当前这一天 */
+function tripDayCount(t){var items=S.items.filter(function(i){return i.tripId===t.id});var maxDay=Math.max(1,items.reduce(function(m,i){return Math.max(m,i.day)},1));return maxDay+(t.extraDays||0)}
+function dayRangeText(t,a,b){return a===b?("第 "+a+" 天（"+dayLabel(t,a)+"）"):("第 "+a+"–"+b+" 天（"+dayLabel(t,a)+" 到 "+dayLabel(t,b)+"）")}
+function confirmNewDays(t,newTo,what){var cur=tripDayCount(t);if(newTo<=cur)return true;return confirm(what+"会新增日期："+dayRangeText(t,cur+1,newTo)+"。\n确定要加这些日期吗？点取消就不会加，现有行程不动。")}
 /* ---------- 渲染 ---------- */
 function guideCard(g){
  var info=GUIDE_INFO[g.city]||{};
@@ -1556,7 +1560,7 @@ function render(){
  var h='';
  if(S.trips.length>1){
    h+='<div class="wrap"><div class="tripchips" style="margin-top:calc(10px + env(safe-area-inset-top,0px))">'+S.trips.map(function(x){return '<button class="chip '+(t&&t.id===x.id?"on":"")+'" data-act="sel-trip" data-id="'+x.id+'">'+esc(x.title)+'</button>'}).join("")
-  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v59</span></div></div>';
+  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v60</span></div></div>';
  }
  var _pk=_pageKey;var _anim=!_samePage;window._lastPage=_pk;h+='<main class="wrap'+(_anim?' page-in':'')+'">';
  if(ui.tab==="home")h+=viewHome(t);
@@ -1687,7 +1691,7 @@ function viewPlan(t,placesAboveAdd){
  var h='<div class="row daychips" style="margin-bottom:12px">';
  h+='<button class="chip '+(ui.day===0?"on":"")+'" data-act="day" data-v="0">总览</button>';
  for(var d=1;d<=days;d++)h+='<button class="chip '+(ui.day===d?"on":"")+'" data-act="day" data-v="'+d+'">'+dayLabel(t,d)+'</button>';
- h+='<button class="chip dark" data-act="add-day" aria-label="加一天">＋</button></div>';
+ h+='<button class="chip dark" data-act="add-day" aria-label="加一天">＋加一天</button></div>';
  var res=reserveList(t);
  if(res.length)h+='<div class="alert warn">🎫 预约提醒：'+res.map(function(i){return esc(i.title)+(i.reserveDate?"（"+esc(i.reserveDate)+"前）":"")}).join("、")+' 还没预约</div>';
  function sorted(list){return list.slice().sort(function(a,b){return a.day-b.day||((a.startTime||"99")<(b.startTime||"99")?-1:1)})}
@@ -1943,7 +1947,7 @@ function viewSelectPlaces(t){
   +(kindList.length>18?'<button class="btn ghost" style="margin-top:12px" data-act="pop-more">'+(ui.popMore?'收起':'展开全部 '+kindList.length+' 个')+'</button>':'')
   +'</section>'
   +(popCount?'<div class="generate-bar" role="region" aria-label="已选地点去向二选一">'
-    +'<div class="generate-meta"><span>已选 '+popCount+' 个，点一个就行</span><button type="button" data-act="pop-clear">清空</button></div>'
+    +'<div class="generate-meta"><span>已选 '+popCount+' 个'+(t?' · 加入当前行程只进第 '+(ui.day>0?ui.day:tripDayCount(t))+' 天，不新增日期':'')+'</span><button type="button" data-act="pop-clear">清空</button></div>'
     +(t?'<div class="generate-actions" role="group" aria-label="加入当前行程或新建行程，二选一"><button type="button" class="btn" data-act="pop-gen" data-v="current">加入当前行程</button><button type="button" class="btn ghost" data-act="pop-gen" data-v="new">新建行程</button></div>'
        :'<div class="generate-actions single"><button type="button" class="btn" data-act="pop-gen" data-v="new">生成新行程</button></div>')
     +'</div>':'');
@@ -2201,22 +2205,23 @@ function popGen(mode){
   S.trips.unshift(t);ui.tripId=t.id;applyPackTemplate(t.id);
  }
  var existing=S.items.filter(function(i){return i.tripId===t.id});
- var startDay=existing.length?Math.max.apply(null,existing.map(function(i){return i.day}))+(t.extraDays||0)+1:1;
+ /* 加入当前行程：只进正在看的这一天（总览时进最后一天），绝不自己往后排新日期；新建行程才按 3 个一天生成 */
+ var targetDay=merged?(ui.day>0?Math.min(ui.day,tripDayCount(t)):tripDayCount(t)):1;
  var times=["09:30","14:00","18:30"],slot=0;
  places.forEach(function(i){
   if(merged&&existing.some(function(x){return x.title===i.title})){skipped++;return}
-  S.items.push({id:nid(),tripId:t.id,day:startDay+Math.floor(slot/3),kind:i.kind,title:i.title,detail:i.detail,startTime:times[slot%3],endTime:"",costCents:0,rating:0,note:i.note,mood:"",lat:null,lng:null,imageUrl:"",
+  S.items.push({id:nid(),tripId:t.id,day:merged?targetDay:(1+Math.floor(slot/3)),kind:i.kind,title:i.title,detail:i.detail,startTime:merged?(i.startTime||times[slot%3]):times[slot%3],endTime:"",costCents:0,rating:0,note:i.note,mood:"",lat:null,lng:null,imageUrl:"",
    reserve:/预约|抢票|购票/.test(i.note||"")?1:0,reserveDate:"",grabAt:"",reserveDone:0});
   slot++;added++;
  });
  if(info.food)info.food.split("、").slice(0,10).forEach(function(f){f=f.trim();if(f&&!S.foods.some(function(x){return x.tripId===t.id&&x.name===f}))S.foods.push({id:nid(),tripId:t.id,name:f,note:g.city+"必吃",rating:0,done:0})});
- ui.popSel={};ui.tab="travel";ui.travel="plan";ui.day=0;ui.planMode="list";render();
- toast(merged?("已并入「"+t.title+"」"+added+" 个地点"+(skipped?"，已有的 "+skipped+" 个没重复加":"")+"，坐标自动定位中"):("已生成「"+t.title+"」"+added+" 个地点，坐标自动定位中"));autoGeoTrip(t);
+ ui.popSel={};ui.tab="travel";ui.travel="plan";ui.day=merged?targetDay:0;ui.planMode="list";render();
+ toast(merged?("已加入「"+t.title+"」第 "+targetDay+" 天 "+added+" 个地点，没有新增日期"+(skipped?"，已有的 "+skipped+" 个没重复加":"")+"，坐标自动定位中"):("已生成「"+t.title+"」"+added+" 个地点，坐标自动定位中"));autoGeoTrip(t);
 }
 function expenseSheet(existing){
  var t=trip();if(!t){toast("先新建一次旅程");return}
  var mem=members(t);
- var e=existing||{title:"",amountCents:0,category:"餐饮",date:t.startDate||"",payer:mem[0],currency:"CNY",rate:1,split:mem.slice()};
+ var e=existing||{title:"",amountCents:0,category:"餐饮",date:"",payer:mem[0],currency:"CNY",rate:1,split:mem.slice()};
  var expMore=!!(existing&&(e.currency!=="CNY"||e.payer!==mem[0]||(e.split||[]).length!==mem.length));
  openSheet(existing?"编辑账单":"记一笔",
   F("花在哪 *","title",e.title,'placeholder="如：火锅、落地重庆、住宿" maxlength="60"')
@@ -2351,9 +2356,11 @@ function copyGuide(city,mode){
   S.trips.unshift(t);ui.tripId=t.id;applyPackTemplate(t.id);
  }
  var existing=S.items.filter(function(i){return i.tripId===t.id});
- var offset=existing.length?Math.max.apply(null,existing.map(function(i){return i.day}))+(t.extraDays||0):0;
- guideCore(g).forEach(function(i){
-  if(merged&&existing.some(function(x){return x.title===i.title})){skipped++;return}
+ var offset=existing.length?tripDayCount(t):0;
+ var guideItems=guideCore(g).filter(function(i){return !(merged&&existing.some(function(x){return x.title===i.title}))});
+ if(merged&&guideItems.length&&!confirmNewDays(t,offset+Math.max.apply(null,guideItems.map(function(i){return i.day})),"把「"+city+"」整套攻略并入当前行程")){toast("没加，日期和行程都没动");return}
+ skipped=guideCore(g).length-guideItems.length;
+ guideItems.forEach(function(i){
   S.items.push({id:nid(),tripId:t.id,day:offset+i.day,kind:i.kind,title:i.title,detail:i.detail,startTime:i.startTime,endTime:i.endTime,costCents:0,rating:0,note:i.note,mood:"",lat:null,lng:null,imageUrl:"",
    reserve:/预约|抢票|购票/.test(i.note||"")?1:0,reserveDate:"",grabAt:"",reserveDone:0});
   added++;
@@ -2368,7 +2375,7 @@ function pasteSheet(){
  openSheet("导入航班/火车/地点",
   '<p class="sm sub">把航班/火车订单短信、酒店预订、别人的攻略或地点清单粘进来，自动解析成行程。只提取原文写了的，不编造班次时间。</p>'
   +TA("粘贴内容","text","",'rows="7" placeholder="如：东方航空MU5423 上海浦东T1 09:00出发，11:45到达重庆江北T3&#10;或一行一个地点：洪崖洞&#10;八一好吃街&#10;李子坝"')
-  +F("默认放第几天","day",ui.day,'type="number" min="1" max="30"')
+  +F("默认放第几天","day",ui.day||1,'type="number" min="1" max="30"')
   +'<div id="paste-result"></div>'+errBox()
   +'<button class="btn" type="submit">解析并导入</button>',
   function(fd){
@@ -2398,7 +2405,7 @@ function parsePaste(text,day){
 }
 function diarySheet(existing){
  var t=trip();if(!t)return;
- var d=existing||{day:ui.day,title:"",mood:"😊",text:"",date:new Date().toISOString().slice(0,10)};
+ var d=existing||{day:ui.day||1,title:"",mood:"😊",text:"",date:""};
  openSheet(existing?"编辑日记":"写日记",
   '<div class="f3">'+F("第几天","day",d.day,'type="number" min="1" max="30"')+F("日期","date",d.date,'type="date"')+F("心情","mood",d.mood,'maxlength="4" placeholder="😊"')+'</div>'
   +F("标题","title",d.title,'placeholder="如：洪崖洞的夜景绝了" maxlength="50"')
@@ -2581,9 +2588,9 @@ function discardWalk(){
 function scrollPlaces(){setTimeout(function(){var el=document.getElementById("places-above-add");if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},60)}
 /* 横滑城市时手指滑动不误触城市按钮，避免滑到一半瞬移切换 */
 (function(){var sx=0,sy=0,moved=false;
- document.addEventListener("pointerdown",function(e){if(e.target.closest&&e.target.closest("#city-chips")){sx=e.clientX;sy=e.clientY;moved=false}},true);
+ document.addEventListener("pointerdown",function(e){if(e.target.closest&&e.target.closest("#city-chips,.daychips")){sx=e.clientX;sy=e.clientY;moved=false}},true);
  document.addEventListener("pointermove",function(e){if(Math.abs(e.clientX-sx)>10&&Math.abs(e.clientX-sx)>Math.abs(e.clientY-sy))moved=true},true);
- document.addEventListener("click",function(e){if(moved&&e.target.closest&&e.target.closest("#city-chips")){e.preventDefault();e.stopPropagation();moved=false}},true);
+ document.addEventListener("click",function(e){if(moved&&e.target.closest&&e.target.closest("#city-chips,.daychips")){e.preventDefault();e.stopPropagation();moved=false}},true);
 })();
 document.addEventListener("click",function(e){
  var el=e.target.closest("[data-act]");if(!el)return;
@@ -2611,7 +2618,7 @@ document.addEventListener("click",function(e){
   case "sheet-close":closeSheet();break;
   case "sheet-bg":closeSheet();break;
   case "day":ui.day=+v;render();break;
-  case "add-day":if(t){t.extraDays=(t.extraDays||0)+1;ui.day=(ui.day===0?1:ui.day+1);render()}break;
+  case "add-day":if(t){var curDays=tripDayCount(t);if(curDays>=30){toast("已经 30 天了，先删掉不用的天再加");break}if(!confirm("加一天？\n会新增 "+dayRangeText(t,curDays+1,curDays+1)+"，同伴那边也会同步看到。"))break;t.extraDays=(t.extraDays||0)+1;ui.day=curDays+1;render();toast("加好了，现在是 "+dayRangeText(t,ui.day,ui.day))}break;
   case "day-del":deleteDay(t,+v);break;
   case "budget-clear":if(t&&confirm("删除这次旅程的预算？\n账单不会删，只是不再显示预算提醒。")){t.budgetCents=0;render();toast("预算删掉了")}break;
   case "transport":transportSheet(byId(S.items,el.dataset.from),byId(S.items,el.dataset.to));break;
@@ -2714,8 +2721,11 @@ document.addEventListener("click",function(e){
      target={id:nid(),title:pdest?pdest+pdays+"日游":"新行程",destination:pdest,startDate:"",budgetCents:pbudget,memberA:"我",memberB:"同伴",members:["我","同伴"],inviteCode:inviteCode()};
      S.trips.unshift(target);ui.tripId=target.id;applyPackTemplate(target.id)}
     var have=mergedPlan?S.items.filter(function(x){return x.tripId===target.id}):[],imp=0,skip=0;
-    var offset=have.length?Math.max.apply(null,have.map(function(x){return x.day}))+(target.extraDays||0):0;
-    ui.planResult.items.forEach(function(i){if(have.some(function(x){return x.title===i.title})){skip++;return}S.items.push({id:nid(),tripId:target.id,day:offset+i.day,kind:i.kind,title:i.title,detail:i.detail,startTime:i.startTime,endTime:i.endTime,costCents:0,rating:0,note:i.note,mood:"",lat:null,lng:null,imageUrl:"",reserve:/预约|抢票/.test(i.note||"")?1:0,reserveDate:"",grabAt:"",reserveDone:0});imp++});
+    var offset=have.length?tripDayCount(target):0;
+    var planToAdd=ui.planResult.items.filter(function(i){return !have.some(function(x){return x.title===i.title})});
+    if(mergedPlan&&planToAdd.length&&!confirmNewDays(target,offset+Math.max.apply(null,planToAdd.map(function(x){return x.day})),"把这版计划并入当前行程")){toast("没并入，日期和行程都没动");break}
+    skip=ui.planResult.items.length-planToAdd.length;
+    planToAdd.forEach(function(i){S.items.push({id:nid(),tripId:target.id,day:offset+i.day,kind:i.kind,title:i.title,detail:i.detail,startTime:i.startTime,endTime:i.endTime,costCents:0,rating:0,note:i.note,mood:"",lat:null,lng:null,imageUrl:"",reserve:/预约|抢票/.test(i.note||"")?1:0,reserveDate:"",grabAt:"",reserveDone:0});imp++});
     ui.planResult=null;ui.tab="travel";ui.travel="plan";ui.planMode="list";ui.day=mergedPlan?0:1;render();
     toast(mergedPlan?("已并入当前行程 "+imp+" 条"+(skip?"，已有的 "+skip+" 条没重复加":"")):("已新建「"+target.title+"」并导入 "+imp+" 条"));autoGeoTrip(target)}break;
   case "box-roll":ui.rolling=true;render();var n=0;
@@ -2891,7 +2901,7 @@ render();
 })();
 
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=59",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=60",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
