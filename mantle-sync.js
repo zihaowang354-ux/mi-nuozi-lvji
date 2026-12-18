@@ -24,15 +24,17 @@
    }catch(e){}
  }
  var code=cleanCode(qs.get('code'));
+ var codeFromUrl=code.length>=6,codeFresh=false;
+ var standaloneMode=!!(navigator.standalone||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches));
  if(code.length<6){
    var remembered=knownCodes();
    code=remembered.length?remembered[0].code:'';
-   if(code.length<6){var a="abcdefghjkmnpqrstuvwxyz23456789";code="";for(var i=0;i<12;i++)code+=a[Math.floor(Math.random()*a.length)];}
+   if(code.length<6){codeFresh=true;var a="abcdefghjkmnpqrstuvwxyz23456789";code="";for(var i=0;i<12;i++)code+=a[Math.floor(Math.random()*a.length)];}
    qs.set('code',code);history.replaceState(null,'',location.pathname+'?'+qs.toString());
  }
  rememberCode(code);
  try{
-   var manifest={name:'咪和诺子旅记',short_name:'咪诺旅记',description:'和同伴一起排行程、账单、行李，云端同步',lang:'zh-CN',start_url:location.pathname+'?code='+code,scope:location.pathname.replace(/[^/]*$/,''),display:'standalone',orientation:'portrait',background_color:'#fff8ec',theme_color:'#f59e0b',icons:(/vercel\.app$/.test(location.hostname)?[{src:'icon-192.png',sizes:'192x192',type:'image/png'},{src:'icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any maskable'}]:[{src:'icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any maskable'}])};
+   var manifest={name:'咪和诺子旅记',short_name:'咪诺旅记',description:'和同伴一起排行程、账单、行李，云端同步',lang:'zh-CN',start_url:location.pathname+'?code='+code,scope:location.pathname.replace(/[^/]*$/,''),display:'standalone',orientation:'portrait',background_color:'#fff8ec',theme_color:'#f59e0b',icons:(/vercel\.app$/.test(location.hostname)?[{src:location.origin+location.pathname.replace(/[^/]*$/,'')+'icon-192.png',sizes:'192x192',type:'image/png'},{src:location.origin+location.pathname.replace(/[^/]*$/,'')+'icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any maskable'}]:[{src:location.origin+location.pathname.replace(/[^/]*$/,'')+'icon.svg',sizes:'any',type:'image/svg+xml',purpose:'any maskable'}])};
    var mlink=document.querySelector('link[rel="manifest"]');
    if(mlink&&window.Blob&&URL.createObjectURL)mlink.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'}));
  }catch(e){}
@@ -42,7 +44,7 @@
  var ready=false,lastHash='',remoteHash='',base=null,basePrev=null,basePrevHash='',initial=null,saveTimer=null,saving=false,queued=false,polling=false,loading=false,dirtySince=0,LS='lvji-backup-'+code;
  var bar=document.createElement('div');
  bar.id='cloud-bar';bar.style.cssText='position:fixed;right:10px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9999;background:#fff8ec;border:1px solid #f2c063;color:#7a4a00;border-radius:999px;padding:6px 8px;font:12px system-ui;box-shadow:0 4px 16px rgba(0,0,0,.15);display:flex;gap:6px;align-items:center;max-width:calc(100vw - 20px);flex-wrap:nowrap;box-sizing:border-box';
- bar.innerHTML='<span id="cloud-status">☁️ 连接中…</span><button id="cloud-code" title="复制邀请码" style="border:0;background:#7c4a12;color:#fff;border-radius:999px;padding:7px 10px;min-height:44px;white-space:nowrap;font-weight:700">邀请码 '+code+'</button><button id="cloud-copy" style="border:0;background:#f59e0b;color:#fff;border-radius:999px;padding:7px 14px;min-height:44px;white-space:nowrap;font-weight:700">复制链接</button><button id="cloud-join" aria-label="找回计划" style="display:none">找回计划</button><button id="cloud-hide" aria-label="隐藏分享弹窗" title="隐藏" style="border:0;background:transparent;color:#7a4a00;border-radius:50%;width:44px;height:44px;flex:none;font-size:18px;line-height:1">×</button>';
+ bar.innerHTML='<span id="cloud-status">☁️ 连接中…</span><button id="cloud-code" title="复制邀请码" style="border:0;background:#7c4a12;color:#fff;border-radius:999px;padding:7px 10px;min-height:44px;white-space:nowrap;font-weight:700">邀请码 '+code+'</button><button id="cloud-copy" style="border:0;background:#f59e0b;color:#fff;border-radius:999px;padding:7px 14px;min-height:44px;white-space:nowrap;font-weight:700">复制链接</button><button id="cloud-join" aria-label="填邀请码找回之前的计划" style="border:1.5px solid #7c4a12;background:#fff;color:#7c4a12;border-radius:999px;padding:7px 12px;min-height:44px;white-space:nowrap;font-weight:800">填邀请码</button><button id="cloud-hide" aria-label="隐藏分享弹窗" title="隐藏" style="border:0;background:transparent;color:#7a4a00;border-radius:50%;width:44px;height:44px;flex:none;font-size:18px;line-height:1">×</button>';
  document.body.appendChild(bar);
  var mini=document.createElement('button');mini.id='cloud-mini';mini.textContent='☁️';mini.title='分享/同步';mini.setAttribute('aria-label','显示分享弹窗');mini.style.cssText='position:fixed;right:12px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9999;width:44px;height:44px;border-radius:50%;border:1px solid #f2c063;background:#fff8ec;box-shadow:0 4px 16px rgba(0,0,0,.15);display:none;font-size:20px';document.body.appendChild(mini);
  var cst=document.createElement('style');cst.textContent='main{padding-bottom:calc(176px + env(safe-area-inset-bottom,0px))!important}html{scroll-padding-bottom:calc(176px + env(safe-area-inset-bottom,0px))}#cloud-status{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}@media(max-width:560px){#cloud-bar{left:10px;right:10px;justify-content:space-between}#cloud-copy{padding:7px 10px!important}}@media(min-width:860px){main{padding-bottom:84px!important}#cloud-bar,#cloud-mini{bottom:18px!important}}';document.head.appendChild(cst);
@@ -106,7 +108,7 @@
      status('☁️ 已找回 '+added+' 个之前的计划，保存中…');
    }catch(e){status('☁️ 找回失败，检查链接或网络再试')}
  }
- function openRecovery(){
+ function openRecovery(auto){
    var old=document.getElementById('cloud-recovery');if(old)old.remove();
    var list=knownCodes();
    var box=document.createElement('div');box.id='cloud-recovery';
@@ -116,16 +118,19 @@
      var current=x.code===code?'（当前）':'';
      return '<div style="display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #f3e2c7"><div style="flex:1;min-width:0"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+titles.replace(/[<>&"]/g,'')+current+'</b><small style="color:#8a6d4f">'+x.code+'</small></div>'+(x.code===code?'':'<button data-recover-open="'+x.code+'" style="border:0;background:#fff;color:#b45309;border:1px solid #f2c063;border-radius:999px;padding:8px 10px">打开</button><button data-recover-merge="'+x.code+'" style="border:0;background:#f59e0b;color:#fff;border-radius:999px;padding:8px 10px">合并回来</button>')+'</div>';
    }).join('');
-   box.innerHTML='<div style="background:#fff8ec;color:#33261a;width:100%;max-width:520px;max-height:82vh;overflow:auto;border-radius:22px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.25)"><div style="display:flex;align-items:center;gap:10px"><h3 style="margin:0;flex:1">找回之前的计划</h3><button id="cloud-recovery-close" style="border:0;background:transparent;font-size:24px">×</button></div><p style="color:#7a6552;line-height:1.5">当前邀请码：<b style="color:#7c4a12">'+code+'</b>。之前和别人做的计划在他们那条带 code 的链接里。本机打开过的会列在下面；没列出的，把那条链接粘贴进来。</p>'+rows+'<input id="cloud-recovery-input" placeholder="粘贴之前的链接或邀请码" style="width:100%;box-sizing:border-box;margin-top:14px;padding:12px;border:1px solid #f2c063;border-radius:14px;background:#fff"><div style="display:flex;gap:8px;margin-top:10px"><button id="cloud-recovery-open-input" style="flex:1;border:0;background:#fff;color:#b45309;border:1px solid #f2c063;border-radius:999px;padding:11px">打开那个计划</button><button id="cloud-recovery-merge-input" style="flex:1;border:0;background:#f59e0b;color:#fff;border-radius:999px;padding:11px">合并到当前</button></div></div>';
+   box.innerHTML='<div style="background:#fff8ec;color:#33261a;width:100%;max-width:520px;max-height:82vh;overflow:auto;border-radius:22px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.25)"><div style="display:flex;align-items:center;gap:10px"><h3 style="margin:0;flex:1">填邀请码，找回之前的计划</h3><button id="cloud-recovery-close" style="border:0;background:transparent;font-size:24px">×</button></div><p style="color:#7a6552;line-height:1.6">'+(auto?'桌面图标版和浏览器是分开的，邀请码没跟过来，所以这里先开了一个空计划——<b style="color:#7c4a12">之前编辑的数据都在云端，没丢</b>。把之前那条带邀请码的链接粘贴进来（或直接填邀请码），点「打开我的计划」就回去了，之后桌面版会记住。':'当前邀请码：<b style="color:#7c4a12">'+code+'</b>。之前做的计划在那条带邀请码的链接里，粘贴链接或直接填邀请码就能打开。本机打开过的也会列在下面。')+'</p>'+rows+'<input id="cloud-recovery-input" placeholder="粘贴之前的链接或邀请码" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%;box-sizing:border-box;margin-top:14px;padding:14px;border:1.5px solid #f2c063;border-radius:14px;background:#fff;font-size:16px;color:#33261a"><div style="display:flex;gap:8px;margin-top:10px"><button id="cloud-recovery-open-input" style="flex:1.4;border:0;background:#f59e0b;color:#fff;border-radius:999px;padding:13px;font-weight:800;font-size:15px">打开我的计划</button><button id="cloud-recovery-merge-input" style="flex:1;border:1px solid #f2c063;background:#fff;color:#b45309;border-radius:999px;padding:13px">合并到当前</button></div></div>';
    document.body.appendChild(box);
    document.getElementById('cloud-recovery-close').onclick=function(){box.remove()};
    box.onclick=function(e){if(e.target===box)box.remove()};
    box.querySelectorAll('[data-recover-open]').forEach(function(b){b.onclick=function(){location.search='?code='+b.dataset.recoverOpen}});
    box.querySelectorAll('[data-recover-merge]').forEach(function(b){b.onclick=function(){box.remove();mergeOther(b.dataset.recoverMerge)}});
-   document.getElementById('cloud-recovery-open-input').onclick=function(){var c=parseCodeInput(document.getElementById('cloud-recovery-input').value);if(c.length>=6)location.search='?code='+c};
+   document.getElementById('cloud-recovery-open-input').onclick=function(){var inp=document.getElementById('cloud-recovery-input');var c=parseCodeInput(inp.value);if(c.length>=6){rememberCode(c);location.search='?code='+c}else{inp.style.borderColor='#dc2626';inp.placeholder='没识别到邀请码，再粘贴一次链接试试';inp.focus()}};
    document.getElementById('cloud-recovery-merge-input').onclick=function(){var c=parseCodeInput(document.getElementById('cloud-recovery-input').value);box.remove();mergeOther(c)};
  }
- document.getElementById('cloud-join').onclick=openRecovery;
+ document.getElementById('cloud-join').onclick=function(){openRecovery(false)};
+ var _kc=knownCodes(),_titles=_kc.length?(_kc[0].titles||[]):[];
+ var _exampleOnly=!_titles.length||_titles.every(function(t){return String(t).indexOf('示例')>=0});
+ if(standaloneMode&&(codeFresh||(!codeFromUrl&&_exampleOnly)))setTimeout(function(){openRecovery(true)},600);
  function clone(x){return JSON.parse(JSON.stringify(x))}
  function chunkPrefix(rev){return rev?(rev.charAt(0)==='v'?rev+'c':'r'+rev+'c'):'c'}
  function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)+'-'+s.length}
