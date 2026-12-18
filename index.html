@@ -1217,6 +1217,55 @@ main .pinkcard{border-left:6px solid #f08300;margin-bottom:14px}
  main .settings-list .card{border-bottom-color:#453322}
 }
 
+/* v57 动效交互丰富：卡片错峰入场、页签/按钮弹性、进度流光、勾选弹跳、
+   弹窗背景淡入、底栏图标弹跳；同橙棕色系、干净、减弱晕染不回来 */
+main.page-in .card,main.page-in .pinkcard,main.page-in .guide,main.page-in .duo,main.page-in .ovday,main.page-in .summary-card{animation:v57rise .5s cubic-bezier(.22,.9,.3,1) both}
+main.page-in>*:nth-child(2){animation-delay:.03s}main.page-in>*:nth-child(3){animation-delay:.06s}
+main.page-in>*:nth-child(4){animation-delay:.09s}main.page-in>*:nth-child(5){animation-delay:.12s}
+main.page-in>*:nth-child(6){animation-delay:.15s}main.page-in>*:nth-child(7){animation-delay:.18s}
+main.page-in>*:nth-child(8){animation-delay:.21s}main.page-in>*:nth-child(n+9){animation-delay:.24s}
+@keyframes v57rise{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+.chip,.smallbtn,.btn,.selbtn,.daytab,.travel-tabs .chip,.find-tabs .chip{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background .25s ease,color .25s ease,box-shadow .25s ease}
+.chip:active,.smallbtn:active,.btn:active,.selbtn:active{transform:scale(.94)}
+.chip.on,.travel-tabs .chip.on,.find-tabs .chip.on{animation:v57chip .38s cubic-bezier(.34,1.8,.64,1);box-shadow:0 8px 18px rgba(240,131,0,.32)}
+@keyframes v57chip{0%{transform:scale(.88)}60%{transform:scale(1.07)}100%{transform:scale(1)}}
+.cellcheck.on,.selbtn.on{animation:v57check .42s cubic-bezier(.34,2,.64,1)}
+@keyframes v57check{0%{transform:scale(.5) rotate(-14deg)}60%{transform:scale(1.22) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+.bar i,.progressbar>div{background-image:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.45) 50%,rgba(255,255,255,0) 70%);background-size:200% 100%;animation:v57flow 1.8s linear infinite}
+@keyframes v57flow{from{background-position:180% 0}to{background-position:-80% 0}}
+.sheetwrap{animation:v57fade .28s ease both}
+@keyframes v57fade{from{background:rgba(58,38,16,0)}to{background:rgba(58,38,16,.45)}}
+.bottomnav button{transition:transform .2s cubic-bezier(.34,1.56,.64,1),color .2s ease}
+.bottomnav button:active{transform:scale(.92)}
+.bottomnav button.on .ic{animation:v57nav .45s cubic-bezier(.34,1.8,.64,1)}
+@keyframes v57nav{0%{transform:translateY(4px) scale(.75)}60%{transform:translateY(-3px) scale(1.14)}100%{transform:none}}
+.guide,.pinkcard,.ovrow,.poprow{transition:transform .2s cubic-bezier(.22,.9,.3,1),box-shadow .2s ease,background .25s ease}
+.guide:active,.pinkcard:active{transform:scale(.985)}
+.poprow:has(.selbtn.on){background:#fff3df}
+.duo h3{background-size:180% 100%;animation:v57band 7s ease-in-out infinite alternate}
+@keyframes v57band{from{background-position:0 0}to{background-position:100% 0}}
+.hero .doll{animation:v57float 4.2s ease-in-out infinite}
+@keyframes v57float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+.v57dot{position:fixed;z-index:10002;width:8px;height:8px;border-radius:50%;pointer-events:none}
+@media(prefers-reduced-motion:reduce){
+ main.page-in .card,main.page-in .pinkcard,main.page-in .guide,main.page-in .duo,main.page-in .ovday,main.page-in .summary-card,
+ .chip.on,.travel-tabs .chip.on,.find-tabs .chip.on,.cellcheck.on,.selbtn.on,.bar i,.progressbar>div,.sheetwrap,
+ .bottomnav button.on .ic,.duo h3,.hero .doll{animation:none}
+ .chip,.smallbtn,.btn,.selbtn,.guide,.pinkcard,.ovrow,.poprow,.bottomnav button{transition:none}
+}
+
+/* v58 出发准备度 + 空档 */
+.ready-num{font-size:22px;color:#c2570a}
+.ready-bar{height:12px;border-radius:99px}
+.ready-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.ready-cell{background:var(--soft,#fff4e5);border:1.5px solid rgba(194,87,10,.25);border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;gap:3px;align-items:center;font-size:12px;color:inherit;cursor:pointer;transition:transform .18s ease}
+.ready-cell:active{transform:scale(.94)}
+.ready-cell b{font-size:14px;color:#9a4a00}
+.ready-mini{display:block;width:100%;height:5px;border-radius:99px;background:rgba(194,87,10,.15);overflow:hidden}
+.ready-mini i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffb03a,#e8720c);transition:width .6s ease}
+.gapchip{display:inline-block;background:#fff1de;color:#9a4a00;border:1px solid rgba(194,87,10,.3);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin-bottom:4px}
+@media (prefers-reduced-motion:reduce){.ready-cell,.ready-mini i{transition:none}}
+
 </style>
 </head>
 <body>
@@ -1420,6 +1469,13 @@ function budgetAlert(t){var total=billTotal(t);if(!t.budgetCents)return"";var pc
  if(pct>=80)return '<div class="alert warn">⚠️ 预算提醒：已花 ¥'+yuan(total)+' / ¥'+yuan(t.budgetCents)+'，用了 '+pct+'%，只剩 ¥'+yuan(t.budgetCents-total)+'</div>';
  return '<div class="alert ok">💰 预算健康：已花 ¥'+yuan(total)+' / ¥'+yuan(t.budgetCents)+'（'+pct+'%），还剩 ¥'+yuan(t.budgetCents-total)+'</div>'}
 function reserveList(t){return S.items.filter(function(i){return i.tripId===t.id&&i.reserve&&!i.reserveDone}).sort(function(a,b){return (a.reserveDate||"9999")<(b.reserveDate||"9999")?-1:1})}
+function tMin(s){var m=/^(\d{1,2}):(\d{2})$/.exec(s||"");return m?(+m[1])*60+(+m[2]):null}
+function dayConflicts(list){var out=[],s=list.filter(function(i){return tMin(i.startTime)!=null}).slice().sort(function(x,y){return tMin(x.startTime)-tMin(y.startTime)});for(var k=1;k<s.length;k++){var prevEnd=tMin(s[k-1].endTime),cur=tMin(s[k].startTime);if(prevEnd!=null&&cur<prevEnd)out.push([s[k-1],s[k]])}return out}
+function readiness(t){var items=S.items.filter(function(i){return i.tripId===t.id});var pp=packProgress(t);var resAll=items.filter(function(i){return i.reserve});var foods=S.foods.filter(function(f){return f.tripId===t.id});
+ var parts=[["🗓️ 行程",items.length?Math.min(100,Math.round(items.filter(function(i){return i.startTime}).length/items.length*100)):0,"plan"],["🎫 预约",resAll.length?Math.round(resAll.filter(function(i){return i.reserveDone}).length/resAll.length*100):100,"plan"],["🧳 行李",pp.total?Math.round(pp.both/pp.total*100):0,"pack"],["🍜 美食",foods.length?Math.round(foods.filter(function(f){return f.done}).length/foods.length*100):0,"food"],["💰 预算",t.budgetCents?100:0,"bill"]];
+ var avg=Math.round(parts.reduce(function(s,p){return s+p[1]},0)/parts.length);
+ var tip=avg>=90?"准备得差不多了，安心等出发 🎉":avg>=60?"大半就绪，把没满的几项补一补":"慢慢来，先把行程和行李排上";
+ return '<section class="card ready" style="margin-top:14px"><div class="row"><b class="grow">出发准备度</b><b class="ready-num">'+avg+'%</b></div><div class="bar ready-bar"><i style="width:'+avg+'%"></i></div><p class="sm sub" style="margin:8px 0 10px">'+tip+'</p><div class="ready-grid">'+parts.map(function(p){return '<button class="ready-cell" data-act="go" data-v="'+p[2]+'"><span>'+p[0]+'</span><b>'+p[1]+'%</b><span class="ready-mini"><i style="width:'+p[1]+'%"></i></span></button>'}).join("")+'</div></section>'}
 
 /* ---------- 路线/距离/天气/周边 ---------- */
 var CITY_GEO={"北京":[39.9042,116.4074],"上海":[31.2304,121.4737],"成都":[30.5728,104.0668],"重庆":[29.563,106.5516],"西安":[34.3416,108.9398],"杭州":[30.2741,120.1551],"南京":[32.0603,118.7969],"青岛":[36.0671,120.3826],"厦门":[24.4798,118.0894],"长沙":[28.2282,112.9388],"武汉":[30.5928,114.3055],"广州":[23.1291,113.2644],"深圳":[22.5431,114.0579],"苏州":[31.2989,120.5853],"西宁":[36.6171,101.7782],"大理":[25.6065,100.2676],"南昌":[28.682,115.8579],"汕头":[23.3535,116.6822],"昆明":[25.0389,102.7183],"丽江":[26.8721,100.2299],"桂林":[25.2736,110.2900],"哈尔滨":[45.8038,126.5349],"天津":[39.3434,117.3616],"洛阳":[34.6197,112.4540],"泉州":[24.8741,118.6757],"威海":[37.5131,122.1204],"扬州":[32.3942,119.4129],"景德镇":[29.2687,117.1784],"张家界":[29.3153,110.4341],"贵阳":[26.6470,106.6302],"三亚":[18.2528,109.5119],"敦煌":[40.1421,94.6618],"合肥":[31.8206,117.2272],"兰州":[36.0611,103.8343],"福州":[26.0745,119.2965],"无锡":[31.4912,120.3119],"宁波":[29.8683,121.544],"郑州":[34.7466,113.6254],"沈阳":[41.8057,123.4315],"大连":[38.914,121.6147],"长春":[43.8868,125.3245],"太原":[37.8706,112.5489],"呼和浩特":[40.8426,111.7492],"乌鲁木齐":[43.8256,87.6168],"拉萨":[29.6525,91.1721],"银川":[38.4872,106.2309],"海口":[20.044,110.1999],"南宁":[22.817,108.3669],"香港":[22.3193,114.1694],"澳门":[22.1987,113.5439]};
@@ -1500,7 +1556,7 @@ function render(){
  var h='';
  if(S.trips.length>1){
    h+='<div class="wrap"><div class="tripchips" style="margin-top:calc(10px + env(safe-area-inset-top,0px))">'+S.trips.map(function(x){return '<button class="chip '+(t&&t.id===x.id?"on":"")+'" data-act="sel-trip" data-id="'+x.id+'">'+esc(x.title)+'</button>'}).join("")
-  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v56</span></div></div>';
+  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v58</span></div></div>';
  }
  var _pk=_pageKey;var _anim=!_samePage;window._lastPage=_pk;h+='<main class="wrap'+(_anim?' page-in':'')+'">';
  if(ui.tab==="home")h+=viewHome(t);
@@ -1592,7 +1648,7 @@ function viewHome(t){
  +(t?'':'<button class="smallbtn" style="padding:11px 18px" data-act="demo">先看示例</button>')
  +'</div><img class="doll" src="'+DOLL2+'" alt="咪和诺子Q版公仔"></section>';
  if(!t)return h+discoverEntry();
- h+=weatherCard(t);
+ h+=weatherCard(t);h+=readiness(t);
  var pp=packProgress(t),res=reserveList(t);
  var next=[];
  res.slice(0,2).forEach(function(i){next.push('<button class="nextrow" data-act="reserve-done" data-id="'+i.id+'"><span class="grow">🎫 「'+esc(i.title)+'」还没预约</span><b>约好了</b></button>')});
@@ -1648,7 +1704,8 @@ function viewPlan(t,placesAboveAdd){
    var times=di.map(function(i){return i.startTime}).filter(Boolean).sort();
    var range=times.length?(times[0]+(times.length>1&&times[times.length-1]!==times[0]?"–"+times[times.length-1]:"")):"时间待定";
    var needRes=di.filter(function(i){return i.reserve&&!i.reserveDone}).length;
-   h+='<section class="ovday"><div class="ovday-head"><span class="ovday-no">D'+dd+'</span><span class="grow"><b>'+dayLabel(t,dd)+'</b><br><span class="xs">'+di.length+' 个安排 · '+esc(range)+(needRes?' · 🎫 '+needRes+' 待预约':'')+'</span></span><button class="ovday-go" data-act="day" data-v="'+dd+'">看这天 ›</button>'+(days>1?'<button class="ovday-del" data-act="day-del" data-v="'+dd+'" aria-label="删除第 '+dd+' 天" title="删除这一天">🗑️</button>':"")+'</div><div class="ovday-body">';
+   var conf=dayConflicts(di);
+   h+='<section class="ovday"><div class="ovday-head"><span class="ovday-no">D'+dd+'</span><span class="grow"><b>'+dayLabel(t,dd)+'</b><br><span class="xs">'+di.length+' 个安排 · '+esc(range)+(needRes?' · 🎫 '+needRes+' 待预约':'')+(conf.length?' · ⚠️ '+conf.length+' 处时间重叠':'')+'</span></span><button class="ovday-go" data-act="day" data-v="'+dd+'">看这天 ›</button>'+(days>1?'<button class="ovday-del" data-act="day-del" data-v="'+dd+'" aria-label="删除第 '+dd+' 天" title="删除这一天">🗑️</button>':"")+'</div><div class="ovday-body">';
    uniq.forEach(function(u,idx){
     var i=u.item,k=KINDS[i.kind]||KINDS.other;
     if(idx){var dist=itemDist(uniq[idx-1].item,i);if(dist!=null)h+='<div class="ovdist">🔗 直线 '+fmtDist(dist)+'</div>'}
@@ -1666,11 +1723,14 @@ function viewPlan(t,placesAboveAdd){
   var dtimes=dayItems.map(function(i){return i.startTime}).filter(Boolean).sort();
   var drange=dtimes.length?(dtimes[0]+(dtimes.length>1&&dtimes[dtimes.length-1]!==dtimes[0]?"–"+dtimes[dtimes.length-1]:"")):"时间待定";
   var dRes=dayItems.filter(function(i){return i.reserve&&!i.reserveDone}).length;
+  var dConf=dayConflicts(dayItems);
+  if(dConf.length)h+='<div class="alert warn">⚠️ 时间重叠：'+dConf.map(function(c){return '「'+esc(c[0].title)+'」和「'+esc(c[1].title)+'」'}).join("、")+'，改一下时间吧</div>';
   h+='<section class="ovday"><div class="ovday-head"><span class="ovday-no">D'+ui.day+'</span><span class="grow"><b>第 '+ui.day+' 天'+(t.startDate?' · '+dayLabel(t,ui.day):"")+'</b><br><span class="xs">'+dayItems.length+' 个安排 · '+esc(drange)+(dayCost?' · 预计 ¥'+yuan(dayCost):"")+(dRes?' · 🎫 '+dRes+' 待预约':"")+'</span></span>'+(days>1?'<button class="ovday-del" data-act="day-del" data-v="'+ui.day+'" aria-label="删除第 '+ui.day+' 天" title="删除这一天">🗑️</button>':"")+'</div><div class="ovday-body">';
   dayItems.forEach(function(i,idx){
    var k=KINDS[i.kind]||KINDS.other;
    if(idx){var dist=itemDist(dayItems[idx-1],i);
-    h+='<div class="ovdist"><button class="distbtn" data-act="transport" data-from="'+dayItems[idx-1].id+'" data-to="'+i.id+'">🔗 '+(dist!=null?'直线 '+fmtDist(dist):'交通方式')+' ⌄</button> <a class="navlink" href="'+navUrl(i,t,"car")+'" target="_blank" rel="noopener">导航 ›</a></div>';}
+    var gap=(tMin(dayItems[idx-1].endTime)!=null&&tMin(i.startTime)!=null)?tMin(i.startTime)-tMin(dayItems[idx-1].endTime):null;
+    h+='<div class="ovdist">'+(gap!=null&&gap>=180?'<span class="gapchip">☕ 空档 '+Math.floor(gap/60)+' 小时'+(gap%60?(gap%60)+' 分':'')+'，可加个安排或休息</span> ':'')+'<button class="distbtn" data-act="transport" data-from="'+dayItems[idx-1].id+'" data-to="'+i.id+'">🔗 '+(dist!=null?'直线 '+fmtDist(dist):'交通方式')+' ⌄</button> <a class="navlink" href="'+navUrl(i,t,"car")+'" target="_blank" rel="noopener">导航 ›</a></div>';}
    h+='<div class="ovrow"><button class="ovmain" data-act="item-detail" data-id="'+i.id+'"><span class="kindic">'+k[2]+'</span><span class="grow"><b>'+esc((i.mood?i.mood+" ":"")+i.title)+'</b>'
    +(i.detail?'<br><span class="xs sub">'+esc(i.detail)+'</span>':"")
    +(i.note?'<br><span class="xs" style="color:#b45a00">'+esc(i.note)+'</span>':"")
@@ -1688,7 +1748,7 @@ function viewBill(t){
  var cny=function(e){return Math.round(e.amountCents*e.rate)};
  var total=billTotal(t),mem=members(t);
  var h='<div class="tabs">'+[["detail","账单明细"],["cat","类目统计"],["aa","AA 汇总"]].map(function(v){return '<button class="chip '+(ui.billView===v[0]?"on":"")+'" data-act="bill-view" data-v="'+v[0]+'">'+v[1]+'</button>'}).join("")+'</div>';
- h+='<div class="card" style="background:linear-gradient(130deg,#7c4c0e,#9a6015 55%,#c88937);color:#fff;position:relative;overflow:hidden"><div class="sm" style="color:rgba(255,255,255,.65)">总花费（折合人民币）</div><div style="font-size:36px;font-weight:900">¥ '+yuan(total)+'</div>';
+ h+='<div class="card" style="background:linear-gradient(130deg,#7c4c0e,#9a6015 55%,#c88937);color:#fff;position:relative;overflow:hidden"><div class="sm" style="color:rgba(255,255,255,.65)">总花费（折合人民币）</div><div style="font-size:36px;font-weight:900">¥ '+yuan(total)+'</div>'+(function(){var dates={};ex.forEach(function(e){if(e.date)dates[e.date]=1});var nd=Object.keys(dates).length;var td=new Date();var ts=td.getFullYear()+"-"+String(td.getMonth()+1).padStart(2,"0")+"-"+String(td.getDate()).padStart(2,"0");var todaySum=ex.filter(function(e){return e.date===ts}).reduce(function(s,e){return s+cny(e)},0);return ex.length?'<div class="sm" style="color:rgba(255,255,255,.78);margin-top:2px">'+(nd?'记了 '+nd+' 天 · 日均 ¥'+yuan(Math.round(total/nd)):'')+(todaySum?' · 今天 ¥'+yuan(todaySum):'')+'</div>':''})();
  if(t.budgetCents){var pct=Math.min(100,total/t.budgetCents*100);h+='<div class="bar" style="background:rgba(255,255,255,.7)"><i class="'+(total>t.budgetCents?"over":pct>=80?"warn":"")+'" style="width:'+pct+'%"></i></div><div class="sm" style="color:rgba(255,255,255,.72);margin-top:6px;padding-right:112px;line-height:2">预算 ¥'+yuan(t.budgetCents)+' · '+(total>t.budgetCents?"超了 ¥"+yuan(total-t.budgetCents):"还剩 ¥"+yuan(t.budgetCents-total))+' <button class="smallbtn" data-act="edit-trip" data-v="budget" style="margin-left:8px">改预算</button> <button class="smallbtn" data-act="budget-clear" style="margin-left:4px">删预算</button></div>'}
  else h+='<button class="smallbtn" data-act="edit-trip" data-v="budget">设个预算，超支提前提醒</button>';
  h+='<img src="'+DOLL1+'" alt="" aria-hidden="true" style="position:absolute;right:12px;bottom:0;width:104px;pointer-events:none"></div>';
@@ -2802,8 +2862,36 @@ function walkFinish(){
 })();
 render();
 
+/* v57 交互反馈：勾选轻震动、美食打卡/生成成功小庆祝（橙棕圆点，不花哨） */
+(function(){
+ var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function burst(x,y){
+  if(reduced)return;
+  var colors=["#f08300","#ffb03a","#9a6a35","#ec7948","#65401a"];
+  for(var i=0;i<14;i++){
+   var d=document.createElement("span");d.className="v57dot";
+   d.style.background=colors[i%colors.length];d.style.left=x+"px";d.style.top=y+"px";
+   document.body.appendChild(d);
+   var ang=(i/14)*Math.PI*2,dist=42+Math.random()*46;
+   d.animate([
+    {transform:"translate(-50%,-50%) scale(1)",opacity:1},
+    {transform:"translate("+(Math.cos(ang)*dist-4)+"px,"+(Math.sin(ang)*dist-18)+"px) scale(.35)",opacity:0}
+   ],{duration:620+Math.random()*260,easing:"cubic-bezier(.22,.9,.3,1)"}).onfinish=(function(el){return function(){el.remove()}})(d);
+  }
+ }
+ document.addEventListener("click",function(e){
+  var el=e.target.closest&&e.target.closest("[data-act]");if(!el)return;
+  var act=el.dataset.act;
+  if(/^(pack-toggle|spot-toggle|food-toggle|sou-toggle|pop-toggle)$/.test(act)&&navigator.vibrate)navigator.vibrate(10);
+  if(act==="food-toggle"||act==="pop-gen"||act==="guide-copy"||act==="plan-import"){
+   var r=el.getBoundingClientRect();
+   setTimeout(function(){burst(r.left+r.width/2,r.top+r.height/2)},60);
+  }
+ },true);
+})();
+
 </script>
-<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=56",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js?v=58",{updateViaCache:"none"}).then(function(r){r.update()}).catch(function(){})})}</script>
 <script>
 
 (function(){
@@ -2846,7 +2934,7 @@ render();
  var BASE='https://mi-nuozi-lvji.vercel.app/api/trip?code='+code;
  var MANTLE='https://mantledb.sh/v2/lvji-'+code+'/';
  var mode='',lastActivity=Date.now(); /* mode: vercel|mantle,自动选能连上的后端,两边同一份数据 */
- var ready=false,lastHash='',remoteHash='',base=null,initial=null,saveTimer=null,saving=false,queued=false,polling=false,loading=false,dirtySince=0,LS='lvji-backup-'+code;
+ var ready=false,lastHash='',remoteHash='',base=null,basePrev=null,basePrevHash='',initial=null,saveTimer=null,saving=false,queued=false,polling=false,loading=false,dirtySince=0,LS='lvji-backup-'+code;
  var bar=document.createElement('div');
  bar.id='cloud-bar';bar.style.cssText='position:fixed;right:10px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9999;background:#fff8ec;border:1px solid #f2c063;color:#7a4a00;border-radius:999px;padding:6px 8px;font:12px system-ui;box-shadow:0 4px 16px rgba(0,0,0,.15);display:flex;gap:6px;align-items:center;max-width:calc(100vw - 20px);flex-wrap:nowrap;box-sizing:border-box';
  bar.innerHTML='<span id="cloud-status">☁️ 连接中…</span><button id="cloud-copy" style="border:0;background:#f59e0b;color:#fff;border-radius:999px;padding:7px 14px;min-height:44px;white-space:nowrap;font-weight:700">复制链接</button><button id="cloud-join" aria-label="找回计划" style="display:none">找回计划</button><button id="cloud-hide" aria-label="隐藏分享弹窗" title="隐藏" style="border:0;background:transparent;color:#7a4a00;border-radius:50%;width:44px;height:44px;flex:none;font-size:18px;line-height:1">×</button>';
@@ -2878,7 +2966,7 @@ render();
    var base='https://mantledb.sh/v2/lvji-'+other+'/';
    var meta=await fetchJson(base+'meta','GET',null,10000);
    if(!meta||!meta.chunks)return null;
-   var prefix=meta.rev?('r'+meta.rev+'c'):'c',parts=[];
+   var prefix=chunkPrefix(meta.rev),parts=[];
    for(var i=0;i<meta.chunks;i++){var c=await fetchJson(base+prefix+i,'GET',null,10000);if(!c||typeof c.d!=='string')throw new Error('chunk missing');parts.push(c.d)}
    return JSON.parse(await unpack(parts.join('')));
  }
@@ -2933,6 +3021,7 @@ render();
  }
  document.getElementById('cloud-join').onclick=openRecovery;
  function clone(x){return JSON.parse(JSON.stringify(x))}
+ function chunkPrefix(rev){return rev?(rev.charAt(0)==='v'?rev+'c':'r'+rev+'c'):'c'}
  function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)+'-'+s.length}
  function stateHash(){return hash(JSON.stringify(S))}
  function b64(buf){var u=new Uint8Array(buf),s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
@@ -2973,11 +3062,11 @@ render();
      for(var attempt=0;attempt<2;attempt++){
        var meta=await fetchJson(MANTLE+'meta','GET',null,10000);
        if(!meta||!meta.chunks)return null;
-       var prefix=meta.rev?('r'+meta.rev+'c'):'c',parts=[];
+       var prefix=chunkPrefix(meta.rev),parts=[];
        for(var i=0;i<meta.chunks;i++){var c=await fetchJson(MANTLE+prefix+i,'GET',null,10000);if(!c||typeof c.d!=='string')throw new Error('chunk missing');parts.push(c.d)}
        var payload=parts.join('');
-       try{var str=await unpack(payload);if(hash(str)===meta.hash)return {updated:meta.updated,hash:meta.hash,payload:payload}}
-       catch(e){if(/parse-unsupported/.test(String(e&&e.message)))return {updated:meta.updated,hash:meta.hash,payload:payload}}
+       try{var str=await unpack(payload);if(hash(str)===meta.hash)return {updated:meta.updated,hash:meta.hash,baseHash:meta.baseHash||'',payload:payload}}
+       catch(e){if(/parse-unsupported/.test(String(e&&e.message)))return {updated:meta.updated,hash:meta.hash,baseHash:meta.baseHash||'',payload:payload}}
        /* 读到写一半的数据,重读一次 */
      }
      throw new Error('chunk mismatch');
@@ -2990,14 +3079,21 @@ render();
    if(payload.indexOf('gz:')===0&&typeof DecompressionStream!=='undefined'){
      try{var str=await unpack(payload);var raw='raw:'+b64(new TextEncoder().encode(str).buffer);if(raw.length<=50000)payload=raw}catch(e){}
    }
-   /* 固定键覆盖写,避免 Mantle 条目上限被 rev 新键打满 */
+   /* 版本化分片键:双人同秒保存时,旧版写入不会盖掉当前版分片(固定键会串版损坏);
+      写成功后删上一版分片,条目数不累积。 */
    var chunks=[];for(var j=0;j<payload.length;j+=40000)chunks.push(payload.slice(j,j+40000));
    if(!chunks.length)chunks.push('');
-   for(var k=0;k<chunks.length;k++)await fetchJson(MANTLE+'c'+k,'POST',{d:chunks[k]},10000);
+   var rev='v'+String(body.hash).replace(/[^a-z0-9]/gi,''),prefix=chunkPrefix(rev);
+   for(var k=0;k<chunks.length;k++)await fetchJson(MANTLE+prefix+k,'POST',{d:chunks[k]},10000);
    var now=Date.now();
-   await fetchJson(MANTLE+'meta','POST',{updated:now,chunks:chunks.length,hash:body.hash,rev:''},10000);
+   var recheck=await fetchJson(MANTLE+'meta','GET',null,10000);
+   if(recheck&&recheck.hash&&recheck.hash!==body.hash&&body.baseHash&&recheck.hash!==body.baseHash){
+     for(var d=0;d<chunks.length;d++)fetch(MANTLE+prefix+d,{method:'DELETE',mode:'no-cors'}).catch(function(){});
+     var e2=new Error('conflict');e2.conflict={hash:recheck.hash,updated:recheck.updated};throw e2}
+   await fetchJson(MANTLE+'meta','POST',{updated:now,chunks:chunks.length,hash:body.hash,baseHash:body.baseHash||'',rev:rev},10000);
+   if(cur&&cur.rev!==rev){var oldPrefix=chunkPrefix(cur.rev);for(var d2=0;d2<(cur.chunks||0);d2++)fetch(MANTLE+oldPrefix+d2,{method:'DELETE',mode:'no-cors'}).catch(function(){});}
    var verify=await fetchJson(MANTLE+'meta','GET',null,10000);
-   if(!verify||verify.hash!==body.hash||verify.chunks!==chunks.length)throw new Error('mantle verify mismatch');
+   if(!verify||verify.hash!==body.hash||verify.chunks!==chunks.length){var e3=new Error('conflict');e3.conflict={hash:verify?verify.hash:'',updated:verify?verify.updated:0};throw e3}
    return {ok:true,hash:body.hash,updated:now};
  }
  async function api(method,body){
@@ -3065,9 +3161,11 @@ render();
    if(!rec||typeof rec.payload!=='string')return null;
    var data=rec.data&&typeof rec.data==='object'?rec.data:JSON.parse(await unpack(rec.payload));
    if(!data||typeof data!=='object')throw new Error('bad data');
-   return {meta:{hash:rec.hash,updated:rec.updated},data:data};
+   return {meta:{hash:rec.hash,updated:rec.updated,baseHash:rec.baseHash||''},data:data};
  }
  function markSynced(meta,snapStr){rememberCode(code,S.trips.map(function(t){return t.title||t.destination||'未命名计划'}));
+   var newHash=snapStr?hash(snapStr):stateHash();
+   if(lastHash&&lastHash!==newHash&&base){basePrev=clone(base);basePrevHash=lastHash}
    if(snapStr){base=JSON.parse(snapStr);lastHash=hash(snapStr)}else{base=clone(S);lastHash=stateHash()}
    remoteHash=(meta&&meta.hash)||lastHash;dirtySince=0;clearBackup(lastHash);
  }
@@ -3075,11 +3173,32 @@ render();
    var remote=await loadRemote();
    if(!remote)return false;
    var local=clone(S),clean=stateHash()===lastHash;
-   var merged=clean?remote.data:merge3(base||initial||{},local,remote.data);
+   /* 对方基于上一版写入(没看到我刚保存的版本)时,双方是从同一旧版分叉:
+      用旧版做三方合并,两边修改都保留;对方基于我这版的正常修改则直接接受。 */
+   var diverged=clean&&basePrev&&remote.meta.baseHash&&basePrevHash&&remote.meta.baseHash===basePrevHash&&remote.meta.hash!==remoteHash;
+   var merged=diverged?merge3(basePrev,local,remote.data):(clean?remote.data:merge3(base||initial||{},local,remote.data));
    var foc=captureFocus();setState(merged);if(foc){origRender();restoreFocus(foc)}else renderWhenIdle();
    if(stateHash()===(remote.meta.hash||'')){markSynced(remote.meta);status('☁️ 已同步同伴修改 · '+S.trips.length+'个计划')}
    else{base=clone(remote.data);lastHash=remote.meta.hash||hash(JSON.stringify(remote.data));remoteHash=lastHash;status('☁️ 已合并双方修改，保存中…');schedule()}
    return true;
+ }
+ /* 双人同秒保存竞态:对方基于旧版的写入可能盖掉刚保存的版本(冲突检查与写入之间有窗口)。
+    保存后延迟回读一次:云端不是刚写的版本时,用保存前的 base 做三方合并再存回,谁的修改都不丢。 */
+ var verifyTimer=null;
+ function verifyAfterSave(h,prevBase){
+   clearTimeout(verifyTimer);
+   verifyTimer=setTimeout(async function(){
+     if(!ready||saving)return;
+     try{
+       var remote=await loadRemote();
+       if(!remote||remote.meta.hash===h)return;
+       if(remote.meta.hash===remoteHash&&stateHash()===lastHash)return;
+       var merged=merge3(prevBase||base||{},clone(S),remote.data);
+       var foc=captureFocus();setState(merged);if(foc){origRender();restoreFocus(foc)}else renderWhenIdle();
+       if(stateHash()===(remote.meta.hash||'')){markSynced(remote.meta);status('☁️ 已同步同伴修改 · '+S.trips.length+'个计划')}
+       else{base=clone(remote.data);lastHash=remote.meta.hash||'';remoteHash=lastHash;status('☁️ 已合并双方修改，保存中…');schedule(100)}
+     }catch(e){}
+   },900);
  }
  async function save(){
    if(!ready)return;
@@ -3091,8 +3210,10 @@ render();
      if(h===lastHash){saving=false;return}
      var payload=await pack(str);
      if(payload.length>2400000){status('☁️ 照片太多存不下，先导出备份');saving=false;return}
+     var prevBase=base?clone(base):null;
      await api('POST',{hash:h,payload:payload,baseHash:remoteHash||''});
      markSynced({hash:h},str);status('☁️ 已自动保存 · '+S.trips.length+'个计划');if(stateHash()!==h)schedule(200);
+     verifyAfterSave(h,prevBase);
    }catch(e){
      if(e&&e.conflict){saving=false;try{await reconcileRemote()}catch(_){}if(stateHash()!==lastHash)schedule();return}
      status('☁️ 保存失败，自动重试中');setTimeout(schedule,5000);

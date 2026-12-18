@@ -39,7 +39,7 @@
  var BASE='https://mi-nuozi-lvji.vercel.app/api/trip?code='+code;
  var MANTLE='https://mantledb.sh/v2/lvji-'+code+'/';
  var mode='',lastActivity=Date.now(); /* mode: vercel|mantle,自动选能连上的后端,两边同一份数据 */
- var ready=false,lastHash='',remoteHash='',base=null,initial=null,saveTimer=null,saving=false,queued=false,polling=false,loading=false,dirtySince=0,LS='lvji-backup-'+code;
+ var ready=false,lastHash='',remoteHash='',base=null,basePrev=null,basePrevHash='',initial=null,saveTimer=null,saving=false,queued=false,polling=false,loading=false,dirtySince=0,LS='lvji-backup-'+code;
  var bar=document.createElement('div');
  bar.id='cloud-bar';bar.style.cssText='position:fixed;right:10px;bottom:calc(88px + env(safe-area-inset-bottom,0px));z-index:9999;background:#fff8ec;border:1px solid #f2c063;color:#7a4a00;border-radius:999px;padding:6px 8px;font:12px system-ui;box-shadow:0 4px 16px rgba(0,0,0,.15);display:flex;gap:6px;align-items:center;max-width:calc(100vw - 20px);flex-wrap:nowrap;box-sizing:border-box';
  bar.innerHTML='<span id="cloud-status">☁️ 连接中…</span><button id="cloud-copy" style="border:0;background:#f59e0b;color:#fff;border-radius:999px;padding:7px 14px;min-height:44px;white-space:nowrap;font-weight:700">复制链接</button><button id="cloud-join" aria-label="找回计划" style="display:none">找回计划</button><button id="cloud-hide" aria-label="隐藏分享弹窗" title="隐藏" style="border:0;background:transparent;color:#7a4a00;border-radius:50%;width:44px;height:44px;flex:none;font-size:18px;line-height:1">×</button>';
@@ -71,7 +71,7 @@
    var base='https://mantledb.sh/v2/lvji-'+other+'/';
    var meta=await fetchJson(base+'meta','GET',null,10000);
    if(!meta||!meta.chunks)return null;
-   var prefix=meta.rev?('r'+meta.rev+'c'):'c',parts=[];
+   var prefix=chunkPrefix(meta.rev),parts=[];
    for(var i=0;i<meta.chunks;i++){var c=await fetchJson(base+prefix+i,'GET',null,10000);if(!c||typeof c.d!=='string')throw new Error('chunk missing');parts.push(c.d)}
    return JSON.parse(await unpack(parts.join('')));
  }
@@ -126,6 +126,7 @@
  }
  document.getElementById('cloud-join').onclick=openRecovery;
  function clone(x){return JSON.parse(JSON.stringify(x))}
+ function chunkPrefix(rev){return rev?(rev.charAt(0)==='v'?rev+'c':'r'+rev+'c'):'c'}
  function hash(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return h.toString(36)+'-'+s.length}
  function stateHash(){return hash(JSON.stringify(S))}
  function b64(buf){var u=new Uint8Array(buf),s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
@@ -166,11 +167,11 @@
      for(var attempt=0;attempt<2;attempt++){
        var meta=await fetchJson(MANTLE+'meta','GET',null,10000);
        if(!meta||!meta.chunks)return null;
-       var prefix=meta.rev?('r'+meta.rev+'c'):'c',parts=[];
+       var prefix=chunkPrefix(meta.rev),parts=[];
        for(var i=0;i<meta.chunks;i++){var c=await fetchJson(MANTLE+prefix+i,'GET',null,10000);if(!c||typeof c.d!=='string')throw new Error('chunk missing');parts.push(c.d)}
        var payload=parts.join('');
-       try{var str=await unpack(payload);if(hash(str)===meta.hash)return {updated:meta.updated,hash:meta.hash,payload:payload}}
-       catch(e){if(/parse-unsupported/.test(String(e&&e.message)))return {updated:meta.updated,hash:meta.hash,payload:payload}}
+       try{var str=await unpack(payload);if(hash(str)===meta.hash)return {updated:meta.updated,hash:meta.hash,baseHash:meta.baseHash||'',payload:payload}}
+       catch(e){if(/parse-unsupported/.test(String(e&&e.message)))return {updated:meta.updated,hash:meta.hash,baseHash:meta.baseHash||'',payload:payload}}
        /* 读到写一半的数据,重读一次 */
      }
      throw new Error('chunk mismatch');
@@ -183,14 +184,21 @@
    if(payload.indexOf('gz:')===0&&typeof DecompressionStream!=='undefined'){
      try{var str=await unpack(payload);var raw='raw:'+b64(new TextEncoder().encode(str).buffer);if(raw.length<=50000)payload=raw}catch(e){}
    }
-   /* 固定键覆盖写,避免 Mantle 条目上限被 rev 新键打满 */
+   /* 版本化分片键:双人同秒保存时,旧版写入不会盖掉当前版分片(固定键会串版损坏);
+      写成功后删上一版分片,条目数不累积。 */
    var chunks=[];for(var j=0;j<payload.length;j+=40000)chunks.push(payload.slice(j,j+40000));
    if(!chunks.length)chunks.push('');
-   for(var k=0;k<chunks.length;k++)await fetchJson(MANTLE+'c'+k,'POST',{d:chunks[k]},10000);
+   var rev='v'+String(body.hash).replace(/[^a-z0-9]/gi,''),prefix=chunkPrefix(rev);
+   for(var k=0;k<chunks.length;k++)await fetchJson(MANTLE+prefix+k,'POST',{d:chunks[k]},10000);
    var now=Date.now();
-   await fetchJson(MANTLE+'meta','POST',{updated:now,chunks:chunks.length,hash:body.hash,rev:''},10000);
+   var recheck=await fetchJson(MANTLE+'meta','GET',null,10000);
+   if(recheck&&recheck.hash&&recheck.hash!==body.hash&&body.baseHash&&recheck.hash!==body.baseHash){
+     for(var d=0;d<chunks.length;d++)fetch(MANTLE+prefix+d,{method:'DELETE',mode:'no-cors'}).catch(function(){});
+     var e2=new Error('conflict');e2.conflict={hash:recheck.hash,updated:recheck.updated};throw e2}
+   await fetchJson(MANTLE+'meta','POST',{updated:now,chunks:chunks.length,hash:body.hash,baseHash:body.baseHash||'',rev:rev},10000);
+   if(cur&&cur.rev!==rev){var oldPrefix=chunkPrefix(cur.rev);for(var d2=0;d2<(cur.chunks||0);d2++)fetch(MANTLE+oldPrefix+d2,{method:'DELETE',mode:'no-cors'}).catch(function(){});}
    var verify=await fetchJson(MANTLE+'meta','GET',null,10000);
-   if(!verify||verify.hash!==body.hash||verify.chunks!==chunks.length)throw new Error('mantle verify mismatch');
+   if(!verify||verify.hash!==body.hash||verify.chunks!==chunks.length){var e3=new Error('conflict');e3.conflict={hash:verify?verify.hash:'',updated:verify?verify.updated:0};throw e3}
    return {ok:true,hash:body.hash,updated:now};
  }
  async function api(method,body){
@@ -258,9 +266,11 @@
    if(!rec||typeof rec.payload!=='string')return null;
    var data=rec.data&&typeof rec.data==='object'?rec.data:JSON.parse(await unpack(rec.payload));
    if(!data||typeof data!=='object')throw new Error('bad data');
-   return {meta:{hash:rec.hash,updated:rec.updated},data:data};
+   return {meta:{hash:rec.hash,updated:rec.updated,baseHash:rec.baseHash||''},data:data};
  }
  function markSynced(meta,snapStr){rememberCode(code,S.trips.map(function(t){return t.title||t.destination||'未命名计划'}));
+   var newHash=snapStr?hash(snapStr):stateHash();
+   if(lastHash&&lastHash!==newHash&&base){basePrev=clone(base);basePrevHash=lastHash}
    if(snapStr){base=JSON.parse(snapStr);lastHash=hash(snapStr)}else{base=clone(S);lastHash=stateHash()}
    remoteHash=(meta&&meta.hash)||lastHash;dirtySince=0;clearBackup(lastHash);
  }
@@ -268,11 +278,32 @@
    var remote=await loadRemote();
    if(!remote)return false;
    var local=clone(S),clean=stateHash()===lastHash;
-   var merged=clean?remote.data:merge3(base||initial||{},local,remote.data);
+   /* 对方基于上一版写入(没看到我刚保存的版本)时,双方是从同一旧版分叉:
+      用旧版做三方合并,两边修改都保留;对方基于我这版的正常修改则直接接受。 */
+   var diverged=clean&&basePrev&&remote.meta.baseHash&&basePrevHash&&remote.meta.baseHash===basePrevHash&&remote.meta.hash!==remoteHash;
+   var merged=diverged?merge3(basePrev,local,remote.data):(clean?remote.data:merge3(base||initial||{},local,remote.data));
    var foc=captureFocus();setState(merged);if(foc){origRender();restoreFocus(foc)}else renderWhenIdle();
    if(stateHash()===(remote.meta.hash||'')){markSynced(remote.meta);status('☁️ 已同步同伴修改 · '+S.trips.length+'个计划')}
    else{base=clone(remote.data);lastHash=remote.meta.hash||hash(JSON.stringify(remote.data));remoteHash=lastHash;status('☁️ 已合并双方修改，保存中…');schedule()}
    return true;
+ }
+ /* 双人同秒保存竞态:对方基于旧版的写入可能盖掉刚保存的版本(冲突检查与写入之间有窗口)。
+    保存后延迟回读一次:云端不是刚写的版本时,用保存前的 base 做三方合并再存回,谁的修改都不丢。 */
+ var verifyTimer=null;
+ function verifyAfterSave(h,prevBase){
+   clearTimeout(verifyTimer);
+   verifyTimer=setTimeout(async function(){
+     if(!ready||saving)return;
+     try{
+       var remote=await loadRemote();
+       if(!remote||remote.meta.hash===h)return;
+       if(remote.meta.hash===remoteHash&&stateHash()===lastHash)return;
+       var merged=merge3(prevBase||base||{},clone(S),remote.data);
+       var foc=captureFocus();setState(merged);if(foc){origRender();restoreFocus(foc)}else renderWhenIdle();
+       if(stateHash()===(remote.meta.hash||'')){markSynced(remote.meta);status('☁️ 已同步同伴修改 · '+S.trips.length+'个计划')}
+       else{base=clone(remote.data);lastHash=remote.meta.hash||'';remoteHash=lastHash;status('☁️ 已合并双方修改，保存中…');schedule(100)}
+     }catch(e){}
+   },900);
  }
  async function save(){
    if(!ready)return;
@@ -284,8 +315,10 @@
      if(h===lastHash){saving=false;return}
      var payload=await pack(str);
      if(payload.length>2400000){status('☁️ 照片太多存不下，先导出备份');saving=false;return}
+     var prevBase=base?clone(base):null;
      await api('POST',{hash:h,payload:payload,baseHash:remoteHash||''});
      markSynced({hash:h},str);status('☁️ 已自动保存 · '+S.trips.length+'个计划');if(stateHash()!==h)schedule(200);
+     verifyAfterSave(h,prevBase);
    }catch(e){
      if(e&&e.conflict){saving=false;try{await reconcileRemote()}catch(_){}if(stateHash()!==lastHash)schedule();return}
      status('☁️ 保存失败，自动重试中');setTimeout(schedule,5000);
