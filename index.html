@@ -1266,6 +1266,25 @@ main.page-in>*:nth-child(8){animation-delay:.21s}main.page-in>*:nth-child(n+9){a
 .gapchip{display:inline-block;background:#fff1de;color:#9a4a00;border:1px solid rgba(194,87,10,.3);border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin-bottom:4px}
 @media (prefers-reduced-motion:reduce){.ready-cell,.ready-mini i{transition:none}}
 
+/* v61 进度明显：修复 v57 流光 background-image 覆盖实色渐变导致填充近乎透明；
+   全站进度条加粗、轨道加深描边、填充深橙实色+流光叠加，浅/深色都看得清 */
+.bar{height:14px;border-radius:99px;background:#f3ddba;border:1.5px solid #d9a55c;box-shadow:inset 0 1px 3px rgba(122,74,10,.25);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background-color:#e8720c;background-image:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.5) 50%,rgba(255,255,255,0) 70%),linear-gradient(90deg,#ff9a1f,#e05e00);background-size:200% 100%,100% 100%;box-shadow:inset 0 -2px 3px rgba(120,50,0,.35)}
+.bar i.ok{background-color:#b97e10;background-image:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.5) 50%,rgba(255,255,255,0) 70%),linear-gradient(90deg,#d9a62e,#9a6a00)}
+.bar i.warn{background-color:#d98a00;background-image:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.5) 50%,rgba(255,255,255,0) 70%),linear-gradient(90deg,#f5a301,#c77400)}
+.bar i.over{background-color:#d94f04;background-image:linear-gradient(115deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.5) 50%,rgba(255,255,255,0) 70%),linear-gradient(90deg,#ff7a2f,#c93e00)}
+.pack-pct{font-size:20px;font-weight:900;color:#c2570a;font-variant-numeric:tabular-nums}
+.pack-row{display:flex;align-items:baseline;gap:6px}
+.pack-row .pack-pct{margin-left:auto;font-size:17px}
+.ready-bar{height:16px}
+.ready-mini{height:8px;background:#f3ddba;border:1px solid #d9a55c}
+.ready-mini i{background:linear-gradient(90deg,#ff9a1f,#e05e00)}
+@media(prefers-color-scheme:dark){
+ .bar{background:#4a3418;border-color:#a97a35;box-shadow:inset 0 1px 3px rgba(0,0,0,.5)}
+ .ready-mini{background:#4a3418;border-color:#a97a35}
+ .pack-pct{color:#ffb03a}
+}
+
 </style>
 </head>
 <body>
@@ -1560,7 +1579,7 @@ function render(){
  var h='';
  if(S.trips.length>1){
    h+='<div class="wrap"><div class="tripchips" style="margin-top:calc(10px + env(safe-area-inset-top,0px))">'+S.trips.map(function(x){return '<button class="chip '+(t&&t.id===x.id?"on":"")+'" data-act="sel-trip" data-id="'+x.id+'">'+esc(x.title)+'</button>'}).join("")
-  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v60</span></div></div>';
+  +'<button class="chip dark" data-act="new-trip" aria-label="新建旅程">＋</button><span class="hsub" style="margin-left:auto">v61</span></div></div>';
  }
  var _pk=_pageKey;var _anim=!_samePage;window._lastPage=_pk;h+='<main class="wrap'+(_anim?' page-in':'')+'">';
  if(ui.tab==="home")h+=viewHome(t);
@@ -1816,10 +1835,11 @@ function viewPack(t){
  +'<span><span class="avatar" style="background:var(--bluecell)">🧢</span><b style="color:var(--blue)">'+esc(t.memberA)+'</b></span>'
  +'<span><span class="avatar" style="background:var(--pinkcell)">🌸</span><b style="color:#c2570a">'+esc(t.memberB)+'</b></span></div>';
  /* 打包进度 */
- h+='<section class="card" style="margin-bottom:14px"><div class="row"><b class="grow">打包进度</b><b>'+pp.both+'/'+pp.total+' 件两人装好</b></div>'
- +'<div class="bar" style="margin:10px 0"><i class="'+(pp.total&&pp.both===pp.total?"ok":"")+'" style="width:'+(pp.total?Math.round(pp.both/pp.total*100):0)+'%"></i></div>'
- +'<div class="grid2"><div class="sm"><span style="color:var(--blue);font-weight:800">🧢 '+esc(t.memberA)+'</span> '+pp.a+'/'+pp.total+'<div class="bar" style="margin-top:4px"><i style="width:'+(pp.total?Math.round(pp.a/pp.total*100):0)+'%"></i></div></div>'
- +'<div class="sm"><span style="color:#c2570a;font-weight:800">🌸 '+esc(t.memberB)+'</span> '+pp.b+'/'+pp.total+'<div class="bar" style="margin-top:4px"><i style="background:#f4a259;width:'+(pp.total?Math.round(pp.b/pp.total*100):0)+'%"></i></div></div></div>'
+ var pctBoth=pp.total?Math.round(pp.both/pp.total*100):0,pctA=pp.total?Math.round(pp.a/pp.total*100):0,pctB=pp.total?Math.round(pp.b/pp.total*100):0;
+ h+='<section class="card" style="margin-bottom:14px"><div class="row"><b class="grow">打包进度</b><span class="pack-pct">'+pctBoth+'%</span><b>'+pp.both+'/'+pp.total+' 件两人装好</b></div>'
+ +'<div class="bar" style="margin:10px 0 14px" role="progressbar" aria-valuenow="'+pctBoth+'" aria-valuemin="0" aria-valuemax="100"><i class="'+(pp.total&&pp.both===pp.total?"ok":"")+'" style="width:'+pctBoth+'%"></i></div>'
+ +'<div class="grid2"><div class="sm"><div class="pack-row"><span style="color:var(--blue);font-weight:800">🧢 '+esc(t.memberA)+'</span> '+pp.a+'/'+pp.total+'<span class="pack-pct">'+pctA+'%</span></div><div class="bar" style="margin-top:6px" role="progressbar" aria-valuenow="'+pctA+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pctA+'%"></i></div></div>'
+ +'<div class="sm"><div class="pack-row"><span style="color:#c2570a;font-weight:800">🌸 '+esc(t.memberB)+'</span> '+pp.b+'/'+pp.total+'<span class="pack-pct">'+pctB+'%</span></div><div class="bar" style="margin-top:6px" role="progressbar" aria-valuenow="'+pctB+'" aria-valuemin="0" aria-valuemax="100"><i style="background-color:#e05e00;width:'+pctB+'%"></i></div></div></div>'
  +(pp.total&&pp.both===pp.total?'<p class="b" style="color:var(--green);margin:10px 0 0">🎉 全部装好，可以出发了！</p>':"")
  +'</section>';
  h+=duoSection("不去的景点打×",S.spots.filter(function(s){return s.tripId===t.id}),"spot");
