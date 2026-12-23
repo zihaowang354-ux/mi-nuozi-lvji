@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AI内容评测平台</title>
+<meta name="description" content="同一选题多版本盲评：定标准、收反馈、做判断">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#f6f4ee;color:#17202a;font-size:16px;line-height:1.55}
+button,input,select,textarea{font:inherit}button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid #d8d2c4;background:#fff;padding:9px 16px;font-weight:700;color:#17202a}
+button.primary{background:#0f766e;border-color:#0f766e;color:#fff}button.danger{color:#b91c1c;border-color:#f0c9c9}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d8d2c4;border-radius:12px;background:#fff;font-size:16px}label{display:block;font-weight:700;margin:12px 0 5px}
+header{background:#10201d;color:#f6f4ee;padding:34px 20px 26px}header .wrap,main{max-width:1060px;margin:auto}h1{font-size:clamp(30px,6vw,52px);line-height:1.12;margin:0 0 10px}header p{margin:0;color:#cfe3de;max-width:680px}
+.syncbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px}.pill{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #3d5a54;border-radius:999px;color:#e8f2ef;font-weight:700}
+main{padding:22px 16px calc(40px + env(safe-area-inset-bottom))}section{background:#fff;border:1px solid #e3ddcf;border-radius:20px;padding:22px;margin:0 0 18px}h2{margin:0 0 6px;font-size:24px}h3{margin:0 0 6px}.sub{color:#5b6672;margin:0 0 16px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{background:#eef6f3;border-radius:16px;padding:16px}.stat b{display:block;font-size:30px;line-height:1}.stat span{color:#47635c;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}.card{border:1px solid #e3ddcf;border-radius:16px;padding:16px;background:#fffdf8}.card p{white-space:pre-wrap;word-break:break-word}.tag{display:inline-block;background:#fef3c7;color:#92400e;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.grow{flex:1 1 220px}
+.dims{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin:12px 0}.dim label{margin:0 0 4px}.scorebtns{display:flex;gap:6px}.scorebtns button{flex:1;padding:8px 0;min-width:44px}.scorebtns button.on{background:#f59e0b;border-color:#f59e0b;color:#231400}
+.bar{height:12px;background:#e8e2d4;border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:#0f766e}.rank{display:grid;gap:14px}.rankrow{border:1px solid #e3ddcf;border-radius:16px;padding:16px}.dimline{display:grid;grid-template-columns:86px 1fr 44px;gap:10px;align-items:center;margin:6px 0}
+.empty{border:1.5px dashed #cfc7b2;border-radius:16px;padding:22px;text-align:center;color:#5b6672;background:#fffdf8}dialog{border:0;border-radius:20px;padding:0;max-width:min(560px,calc(100vw - 28px));width:100%}dialog::backdrop{background:rgba(16,32,29,.55)}.dlg{padding:22px}.note{font-size:14px;color:#5b6672}table{width:100%;border-collapse:collapse}td,th{padding:9px 6px;border-bottom:1px solid #eee6d6;text-align:left;vertical-align:top}
+@media(max-width:640px){.stats{grid-template-columns:1fr 1fr}.dims{grid-template-columns:1fr}section{padding:18px 14px}header{padding:28px 16px 22px}}
+</style></head><body>
+<header><div class="wrap">
+<h1>AI内容评测平台</h1>
+<p>同一选题，多个版本，盲评打分。定标准、收反馈、做判断——哪个版本更好，用真实分数说话。</p>
+<div class="syncbar"><span class="pill" id="syncStatus">☁️ 连接云端中…</span>
+<button id="copyLink" type="button">复制分享链接</button>
+<button id="fillCode" type="button">填评测码找回</button>
+<span class="pill" id="codePill"></span></div>
+</div></header>
+<main>
+<section><h2>总览</h2><p class="sub">分数从真实评测来，没有评测就是 0，不编数据。示例选题已明确标注，可直接删除。</p>
+<div class="stats"><div class="stat"><b id="stTopics">0</b><span>选题</span></div><div class="stat"><b id="stVersions">0</b><span>版本</span></div><div class="stat"><b id="stRatings">0</b><span>评测份数</span></div><div class="stat"><b id="stRaters">0</b><span>评测人</span></div></div></section>
+<section><h2>盲评打分</h2><p class="sub">打分时看不到版本来源和名称，只看内容本身。四个维度各 1–5 分。</p>
+<label for="blindTopic">选择选题</label><select id="blindTopic"></select>
+<label for="raterName">你的名字（评测人）</label><input id="raterName" autocomplete="name" placeholder="例如：小王">
+<div id="blindList" class="grid" style="margin-top:16px"></div></section>
+<section><h2>排行榜</h2><p class="sub">按四维平均分排序，同时看每个维度赢在哪、输在哪。</p>
+<label for="boardTopic">选择选题</label><select id="boardTopic"></select>
+<div id="boardList" class="rank" style="margin-top:16px"></div></section>
+<section><h2>选题与版本管理</h2><p class="sub">新增、编辑、删除都在这里。每条都能删，删选题会连同它的版本和评测一起删。</p>
+<div class="row"><button class="primary" id="addTopic" type="button">＋ 新增选题</button>
+<button id="exportCsv" type="button">导出评测 CSV</button><button id="exportJson" type="button">导出全部 JSON</button></div>
+<div id="topicList" style="margin-top:16px;display:grid;gap:16px"></div></section>
+<section><h2>评测记录</h2><p class="sub">每一份真实评测都在这里，可逐条删除。</p><div id="ratingList"></div></section>
+<p class="note">使用方法：把顶部「复制分享链接」发给评测人，他们打开同一链接打分，分数自动存云端，你刷新就能看到。换设备时用同一链接，或点「填评测码找回」输入评测码。版本 v1</p>
+</main>
+<dialog id="dlg"><form method="dialog" class="dlg" id="dlgForm"><h3 id="dlgTitle"></h3><div id="dlgBody"></div>
+<div class="row" style="margin-top:18px"><button class="primary grow" value="ok" type="submit">保存</button><button class="grow" value="cancel" formnovalidate type="submit">取消</button></div></form></dialog>
+<script>
+"use strict";
+var DIMS=[["acc","准确性"],["attr","吸引力"],["conv","转化意愿"],["comp","合规"]];
+var qs=new URLSearchParams(location.search);
+function cleanCode(c){return String(c||"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+var code=cleanCode(qs.get("code"));
+if(code.length<6){try{code=cleanCode(localStorage.getItem("aieval-last-code"))}catch(e){}}
+if(code.length<6){var A="abcdefghjkmnpqrstuvwxyz23456789";code="";for(var i=0;i<12;i++)code+=A[Math.floor(Math.random()*A.length)]}
+try{localStorage.setItem("aieval-last-code",code)}catch(e){}
+if(cleanCode(qs.get("code"))!==code){qs.set("code",code);history.replaceState(null,"",location.pathname+"?"+qs.toString())}
+document.getElementById("codePill").textContent="评测码 "+code;
+var MANTLE="https://mantledb.sh/v2/aieval-"+code+"/",LS="aieval-backup-"+code;
+var S={topics:[],versions:[],ratings:[]},base=null,baseHash="",ready=false,dirty=false,saving=false,saveTimer=null,blindOrder={},picked={};
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function hash(str){var h=5381;for(var i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))>>>0;return h.toString(36)}
+function setStatus(t){document.getElementById("syncStatus").textContent=t}
+function fetchJson(url,method,body){
+ var ctl=typeof AbortController!=="undefined"?new AbortController():null,timer=ctl?setTimeout(function(){ctl.abort()},10000):null;
+ var opt={method:method||"GET",cache:"no-store"};if(ctl)opt.signal=ctl.signal;
+ if(body){opt.headers={"Content-Type":"application/json"};opt.body=JSON.stringify(body)}
+ return fetch(url,opt).then(function(r){if(timer)clearTimeout(timer);if(r.status===404)return null;if(!r.ok)throw new Error("http "+r.status);return r.json()},
+ function(e){if(timer)clearTimeout(timer);throw e});
+}
+function seed(){
+ var t1=uid(),t2=uid(),t3=uid(),now=Date.now();
+ return {topics:[
+  {id:t1,title:"示例选题：手机里藏着多少种元素（科普脚本开头）",category:"科普脚本",note:"示例，可删除",created:now},
+  {id:t2,title:"示例选题：新款耳机海报标题",category:"海报标题",note:"示例，可删除",created:now+1},
+  {id:t3,title:"示例选题：探店短视频开场文案",category:"短视频文案",note:"示例，可删除",created:now+2}],
+ versions:[
+  {id:uid(),topicId:t1,label:"版本一",source:"示例",content:"你手里的手机，藏着一张元素周期表的大半壁江山。今天我们拆开它，一种一种数给你看。",created:now},
+  {id:uid(),topicId:t1,label:"版本二",source:"示例",content:"手机为什么这么贵？因为里面有金、有银，还有你听都没听过的稀有金属。",created:now},
+  {id:uid(),topicId:t2,label:"版本一",source:"示例",content:"听见世界，也听见自己",created:now},
+  {id:uid(),topicId:t2,label:"版本二",source:"示例",content:"降噪拉满，安静到只剩音乐",created:now},
+  {id:uid(),topicId:t3,label:"版本一",source:"示例",content:"这家店藏在巷子最里面，排队的人却拐了两个弯，到底好吃在哪？",created:now},
+  {id:uid(),topicId:t3,label:"版本二",source:"示例",content:"人均三十吃到撑，本地人从小吃到大的小馆子，今天带你去看看。",created:now}],
+ ratings:[]};
+}
+async function cloudGet(){
+ var meta=await fetchJson(MANTLE+"meta","GET");
+ if(!meta||!meta.chunks)return null;
+ var parts=[];for(var i=0;i<meta.chunks;i++){var c=await fetchJson(MANTLE+"c"+i,"GET");if(!c||typeof c.d!=="string")throw new Error("chunk");parts.push(c.d)}
+ var str=parts.join("");if(hash(str)!==meta.hash)throw new Error("mismatch");
+ return {data:JSON.parse(str),hash:meta.hash};
+}
+async function cloudPut(data,expectHash){
+ var cur=await fetchJson(MANTLE+"meta","GET");
+ if(cur&&cur.hash&&expectHash&&cur.hash!==expectHash){var e=new Error("conflict");e.conflict=true;throw e}
+ var str=JSON.stringify(data),h=hash(str),chunks=[];
+ for(var j=0;j<str.length;j+=35000)chunks.push(str.slice(j,j+35000));
+ if(!chunks.length)chunks.push("");
+ for(var k=0;k<chunks.length;k++)await fetchJson(MANTLE+"c"+k,"POST",{d:chunks[k]});
+ await fetchJson(MANTLE+"meta","POST",{updated:Date.now(),chunks:chunks.length,hash:h});
+ return h;
+}
+function merge3(b,l,r){
+ var out={};
+ ["topics","versions","ratings"].forEach(function(k){
+  var bm={},lm={},pos={},res=[];
+  (b[k]||[]).forEach(function(x){bm[x.id]=JSON.stringify(x)});
+  (l[k]||[]).forEach(function(x){lm[x.id]=x});
+  (r[k]||[]).forEach(function(x){if(bm[x.id]!=null&&!lm[x.id])return;pos[x.id]=res.length;res.push(clone(x))});
+  (l[k]||[]).forEach(function(x){
+   if(bm[x.id]==null||bm[x.id]!==JSON.stringify(x)){
+    if(pos[x.id]!=null)res[pos[x.id]]=clone(x);else{pos[x.id]=res.length;res.push(clone(x))}
+   }});
+  out[k]=res;
+ });
+ return out;
+}
+function persistLocal(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
+function scheduleSave(){dirty=true;persistLocal();setStatus("☁️ 保存中…");clearTimeout(saveTimer);saveTimer=setTimeout(save,600)}
+async function save(){
+ if(!ready||saving)return;saving=true;
+ try{var h=await cloudPut(S,baseHash);base=clone(S);baseHash=h;dirty=false;setStatus("☁️ 已保存到云端")}
+ catch(e){
+  if(e&&e.conflict){
+   try{var remote=await cloudGet();if(remote){S=merge3(base||{topics:[],versions:[],ratings:[]},S,remote.data);base=clone(remote.data);baseHash=remote.hash;render();saving=false;return save()}}catch(e2){}
+  }
+  setStatus("⚠️ 保存失败，检查网络后改动任意内容重试");
+ }
+ saving=false;
+}
+async function load(){
+ setStatus("☁️ 连接云端中…");
+ try{
+  var remote=await cloudGet();
+  if(remote){S=remote.data;base=clone(remote.data);baseHash=remote.hash}
+  else{
+   var local=null;try{local=JSON.parse(localStorage.getItem(LS)||"null")}catch(e){}
+   S=(local&&local.topics&&local.topics.length)?local:seed();
+   base={topics:[],versions:[],ratings:[]};baseHash=await cloudPut(S,"");base=clone(S);
+  }
+  ready=true;persistLocal();setStatus("☁️ 已连接云端");render();
+ }catch(e){
+  var local2=null;try{local2=JSON.parse(localStorage.getItem(LS)||"null")}catch(e2){}
+  if(local2&&local2.topics){S=local2;render()}
+  setStatus("⚠️ 云端读取失败，未覆盖云端数据");
+  var b=document.createElement("button");b.textContent="重新连接";b.type="button";b.onclick=function(){b.remove();load()};
+  document.querySelector(".syncbar").appendChild(b);
+ }
+}
+setInterval(async function(){
+ if(!ready||dirty||saving)return;
+ try{var meta=await fetchJson(MANTLE+"meta","GET");
+  if(meta&&meta.hash&&meta.hash!==baseHash){var remote=await cloudGet();if(remote){S=remote.data;base=clone(remote.data);baseHash=remote.hash;persistLocal();render();setStatus("☁️ 已同步最新数据")}}
+ }catch(e){}
+},8000);
+function topicVersions(tid){return S.versions.filter(function(v){return v.topicId===tid})}
+function versionRatings(vid){return S.ratings.filter(function(r){return r.versionId===vid})}
+function avg(list,key){if(!list.length)return null;var s=0;list.forEach(function(r){s+=Number(r.scores[key]||0)});return s/list.length}
+function totalAvg(list){if(!list.length)return null;var s=0;DIMS.forEach(function(d){s+=avg(list,d[0])});return s/DIMS.length}
+function fillSelect(id){
+ var el=document.getElementById(id),cur=el.value;
+ el.innerHTML=S.topics.length?S.topics.map(function(t){return '<option value="'+esc(t.id)+'">'+esc(t.title)+"</option>"}).join(""):'<option value="">暂无选题</option>';
+ if(cur&&S.topics.some(function(t){return t.id===cur}))el.value=cur;
+}
+function render(){
+ document.getElementById("stTopics").textContent=S.topics.length;
+ document.getElementById("stVersions").textContent=S.versions.length;
+ document.getElementById("stRatings").textContent=S.ratings.length;
+ var raters={};S.ratings.forEach(function(r){if(r.rater)raters[r.rater]=1});
+ document.getElementById("stRaters").textContent=Object.keys(raters).length;
+ fillSelect("blindTopic");fillSelect("boardTopic");renderBlind();renderBoard();renderManage();renderRatings();
+}
+function renderBlind(){
+ var tid=document.getElementById("blindTopic").value,box=document.getElementById("blindList"),vs=topicVersions(tid);
+ if(!vs.length){box.innerHTML='<div class="empty">这个选题还没有版本。去下面「选题与版本管理」添加版本后再来打分。</div>';return}
+ if(!blindOrder[tid]||blindOrder[tid].length!==vs.length)blindOrder[tid]=vs.map(function(v){return v.id}).sort(function(){return Math.random()-.5});
+ box.innerHTML=blindOrder[tid].map(function(vid,idx){
+  var v=S.versions.find(function(x){return x.id===vid});if(!v)return"";
+  var dims=DIMS.map(function(d){
+   var btns=[1,2,3,4,5].map(function(n){
+    var on=picked[vid]&&picked[vid][d[0]]===n;
+    return '<button type="button" class="'+(on?"on":"")+'" data-pick="'+vid+"|"+d[0]+"|"+n+'" aria-label="'+d[1]+" "+n+'分">'+n+"</button>"}).join("");
+   return '<div class="dim"><label>'+d[1]+'</label><div class="scorebtns">'+btns+"</div></div>"}).join("");
+  return '<article class="card"><span class="tag">代号 '+("ABCDEFGH"[idx]||idx+1)+'</span><p>'+esc(v.content)+'</p><div class="dims">'+dims+'</div>'+
+   '<label>一句话理由（可选）</label><input id="cmt-'+vid+'" placeholder="为什么这样打分">'+
+   '<div class="row" style="margin-top:12px"><button class="primary grow" type="button" data-rate="'+vid+'">提交这一份评测</button></div></article>';
+ }).join("");
+}
+function renderBoard(){
+ var tid=document.getElementById("boardTopic").value,box=document.getElementById("boardList"),vs=topicVersions(tid);
+ if(!vs.length){box.innerHTML='<div class="empty">这个选题还没有版本，添加版本并完成评测后这里会出现排行榜。</div>';return}
+ var rows=vs.map(function(v){var rs=versionRatings(v.id);return{v:v,rs:rs,total:totalAvg(rs)}}).sort(function(a,b){return (b.total||0)-(a.total||0)});
+ box.innerHTML=rows.map(function(row,idx){
+  if(!row.rs.length)return '<div class="rankrow"><h3>'+(idx+1)+". "+esc(row.v.label)+'</h3><p class="note">暂无评测，去盲评区打分后这里会出分。</p></div>';
+  var lines=DIMS.map(function(d){var a=avg(row.rs,d[0]);
+   return '<div class="dimline"><span>'+d[1]+'</span><span class="bar"><i style="width:'+(a/5*100)+'%"></i></span><b>'+a.toFixed(2)+"</b></div>"}).join("");
+  return '<div class="rankrow"><h3>'+(idx+1)+". "+esc(row.v.label)+' · 综合 '+row.total.toFixed(2)+' 分</h3><p class="note">'+row.rs.length+' 份评测</p>'+lines+"</div>";
+ }).join("");
+}
+function renderManage(){
+ var box=document.getElementById("topicList");
+ if(!S.topics.length){box.innerHTML='<div class="empty">暂无选题。点「新增选题」创建第一个。</div>';return}
+ box.innerHTML=S.topics.map(function(t){
+  var vs=topicVersions(t.id);
+  var vhtml=vs.length?vs.map(function(v){
+   return '<div class="card"><span class="tag">'+esc(v.label)+'</span> <span class="note">来源：'+esc(v.source||"未填")+'（盲评时隐藏）</span><p>'+esc(v.content)+'</p>'+
+   '<div class="row"><button type="button" data-edit-version="'+v.id+'">编辑版本</button><button type="button" class="danger" data-del-version="'+v.id+'">删除版本</button></div></div>'}).join("")
+   :'<div class="empty">还没有版本，点「添加版本」。</div>';
+  return '<article class="card"><span class="tag">'+esc(t.category||"未分类")+'</span><h3 style="margin-top:8px">'+esc(t.title)+'</h3>'+
+   (t.note?'<p class="note">'+esc(t.note)+"</p>":"")+
+   '<div class="row"><button type="button" data-add-version="'+t.id+'">＋ 添加版本</button><button type="button" data-edit-topic="'+t.id+'">编辑选题</button><button type="button" class="danger" data-del-topic="'+t.id+'">删除选题</button></div>'+
+   '<div class="grid" style="margin-top:14px">'+vhtml+"</div></article>";
+ }).join("");
+}
+function renderRatings(){
+ var box=document.getElementById("ratingList");
+ if(!S.ratings.length){box.innerHTML='<div class="empty">暂无评测记录。分享链接给评测人，分数会实时出现在这里。</div>';return}
+ var rows=S.ratings.slice().sort(function(a,b){return b.created-a.created}).map(function(r){
+  var t=S.topics.find(function(x){return x.id===r.topicId}),v=S.versions.find(function(x){return x.id===r.versionId});
+  var scores=DIMS.map(function(d){return d[1]+" "+r.scores[d[0]]}).join(" · ");
+  return "<tr><td><b>"+esc(r.rater||"匿名")+"</b><br><span class='note'>"+new Date(r.created).toLocaleString()+"</span></td>"+
+   "<td>"+esc(t?t.title:"（选题已删）")+"<br>"+esc(v?v.label:"（版本已删）")+"</td><td>"+esc(scores)+(r.comment?"<br><span class='note'>"+esc(r.comment)+"</span>":"")+"</td>"+
+   '<td><button type="button" class="danger" data-del-rating="'+r.id+'">删除</button></td></tr>';
+ }).join("");
+ box.innerHTML="<div style='overflow-x:auto'><table><thead><tr><th>评测人</th><th>选题 / 版本</th><th>分数</th><th></th></tr></thead><tbody>"+rows+"</tbody></table></div>";
+}
+var dlg=document.getElementById("dlg"),dlgCb=null;
+function openDlg(title,fields,cb){
+ document.getElementById("dlgTitle").textContent=title;
+ document.getElementById("dlgBody").innerHTML=fields.map(function(f){
+  return '<label for="f-'+f.k+'">'+f.label+"</label>"+(f.area?'<textarea id="f-'+f.k+'" rows="4">'+esc(f.v||"")+"</textarea>":'<input id="f-'+f.k+'" value="'+esc(f.v||"")+'">');
+ }).join("");
+ dlgCb=function(){var out={};fields.forEach(function(f){out[f.k]=document.getElementById("f-"+f.k).value.trim()});cb(out)};
+ if(typeof dlg.showModal==="function")dlg.showModal();else dlg.setAttribute("open","");
+}
+document.getElementById("dlgForm").addEventListener("submit",function(e){
+ if(e.submitter&&e.submitter.value==="ok"&&dlgCb)dlgCb();dlgCb=null;
+});
+function download(name,text,type){
+ var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+document.addEventListener("click",function(e){
+ var el=e.target.closest("[data-pick],[data-rate],[data-add-version],[data-edit-version],[data-del-version],[data-edit-topic],[data-del-topic],[data-del-rating]");
+ if(!el)return;
+ if(el.dataset.pick){var p=el.dataset.pick.split("|");picked[p[0]]=picked[p[0]]||{};picked[p[0]][p[1]]=Number(p[2]);renderBlind();return}
+ if(el.dataset.rate){
+  var vid=el.dataset.rate,rater=document.getElementById("raterName").value.trim();
+  if(!rater){alert("先填你的名字，评测要能追溯是谁打的");document.getElementById("raterName").focus();return}
+  var sc=picked[vid]||{};
+  if(DIMS.some(function(d){return !sc[d[0]]})){alert("四个维度都要打分");return}
+  var v=S.versions.find(function(x){return x.id===vid});
+  S.ratings.push({id:uid(),topicId:v.topicId,versionId:vid,rater:rater,scores:clone(sc),
+   comment:(document.getElementById("cmt-"+vid)||{}).value||"",created:Date.now()});
+  delete picked[vid];render();scheduleSave();alert("评测已提交，分数已存云端");return;
+ }
+ if(el.dataset.addVersion){var tid=el.dataset.addVersion;
+  openDlg("添加版本",[{k:"label",label:"版本名称（盲评时隐藏）"},{k:"source",label:"来源（盲评时隐藏）"},{k:"content",label:"内容",area:true}],function(o){
+   if(!o.content){alert("内容不能为空");return}
+   S.versions.push({id:uid(),topicId:tid,label:o.label||"未命名版本",source:o.source,content:o.content,created:Date.now()});
+   delete blindOrder[tid];render();scheduleSave()});return}
+ if(el.dataset.editVersion){var v2=S.versions.find(function(x){return x.id===el.dataset.editVersion});
+  openDlg("编辑版本",[{k:"label",label:"版本名称",v:v2.label},{k:"source",label:"来源",v:v2.source},{k:"content",label:"内容",v:v2.content,area:true}],function(o){
+   v2.label=o.label||v2.label;v2.source=o.source;v2.content=o.content;render();scheduleSave()});return}
+ if(el.dataset.delVersion){if(!confirm("删除这个版本？它的评测也会一起删。"))return;
+  var id=el.dataset.delVersion;S.versions=S.versions.filter(function(x){return x.id!==id});
+  S.ratings=S.ratings.filter(function(r){return r.versionId!==id});render();scheduleSave();return}
+ if(el.dataset.editTopic){var t=S.topics.find(function(x){return x.id===el.dataset.editTopic});
+  openDlg("编辑选题",[{k:"title",label:"选题",v:t.title},{k:"category",label:"分类",v:t.category},{k:"note",label:"备注",v:t.note}],function(o){
+   t.title=o.title||t.title;t.category=o.category;t.note=o.note;render();scheduleSave()});return}
+ if(el.dataset.delTopic){if(!confirm("删除这个选题？它的版本和评测都会一起删。"))return;
+  var tid2=el.dataset.delTopic;S.topics=S.topics.filter(function(x){return x.id!==tid2});
+  S.versions=S.versions.filter(function(x){return x.topicId!==tid2});
+  S.ratings=S.ratings.filter(function(r){return r.topicId!==tid2});render();scheduleSave();return}
+ if(el.dataset.delRating){if(!confirm("删除这条评测记录？"))return;
+  S.ratings=S.ratings.filter(function(r){return r.id!==el.dataset.delRating});render();scheduleSave();return}
+});
+document.getElementById("addTopic").onclick=function(){
+ openDlg("新增选题",[{k:"title",label:"选题"},{k:"category",label:"分类（科普脚本/海报标题/短视频文案…）"},{k:"note",label:"备注（可选）"}],function(o){
+  if(!o.title){alert("选题不能为空");return}
+  S.topics.push({id:uid(),title:o.title,category:o.category,note:o.note,created:Date.now()});render();scheduleSave()});
+};
+document.getElementById("blindTopic").onchange=renderBlind;
+document.getElementById("boardTopic").onchange=renderBoard;
+document.getElementById("exportCsv").onclick=function(){
+ var head="评测人,选题,版本,准确性,吸引力,转化意愿,合规,理由,时间\n";
+ var rows=S.ratings.map(function(r){
+  var t=S.topics.find(function(x){return x.id===r.topicId}),v=S.versions.find(function(x){return x.id===r.versionId});
+  return [r.rater,t?t.title:"",v?v.label:"",r.scores.acc,r.scores.attr,r.scores.conv,r.scores.comp,r.comment,new Date(r.created).toISOString()]
+   .map(function(x){return '"'+String(x==null?"":x).replace(/"/g,'""')+'"'}).join(",");
+ }).join("\n");
+ download("ai-content-eval-ratings.csv","\ufeff"+head+rows,"text/csv;charset=utf-8");
+};
+document.getElementById("exportJson").onclick=function(){download("ai-content-eval.json",JSON.stringify(S,null,2),"application/json")};
+document.getElementById("copyLink").onclick=function(){
+ var url=location.origin+location.pathname+"?code="+code;
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){alert("分享链接已复制：\n"+url)},function(){prompt("复制这个链接",url)});
+ else prompt("复制这个链接",url);
+};
+document.getElementById("fillCode").onclick=function(){
+ var c=cleanCode(prompt("输入评测码，找回那份评测数据",code));
+ if(c.length>=6&&c!==code){try{localStorage.setItem("aieval-last-code",c)}catch(e){}location.href=location.pathname+"?code="+c}
+};
+load();
+</script></body></html>
